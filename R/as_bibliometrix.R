@@ -32,7 +32,7 @@
 #' )
 #' bdf <- as_bibliometrix(df, dbsource = "scielo")
 #' class(bdf)
-as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr", "redalyc", "lareferencia", "omnisearch")) {
+as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr", "redalyc", "lareferencia", "dialnet", "teseo", "omnisearch")) {
   if (!is.data.frame(df)) {
     stop("df precisa ser um data.frame/tibble.", call. = FALSE)
   }
