@@ -1,4 +1,22 @@
-# bibliolatam (development version)
+# bibliolatam 1.1.0
+
+- **Structured Boolean Search, Exclusion Filters & Cross-Lingual Expansion (`build_bibliolatam_query`, `expand_query_multilingual`, `omnisearch_bibliolatam`)**:
+  - Added `build_bibliolatam_query()` and backend-specific compilation (`crossref`, `vufind`, `openalex`) supporting OR synonyms, field scoping (`all`, `title`, `author`, `source`), and deterministic post-retrieval `NOT` topic exclusions (`exclude_terms`) across Title, Abstract, and Keywords (even on APIs without native `NOT` support such as Crossref).
+  - Added `expand_query_multilingual()` with an embedded trilingual scientific lexicon (`PT`/`ES`/`EN`) and optional open Wikidata lookup, plus editable expansion previews in the Search Studio UI.
+- **New Repositories & SPELL v2 (`download_dialnet`, `read_dialnet`, `download_teseo`, `read_teseo`, `download_spell`, `read_spell`)**:
+  - Added Dialnet integration via OpenAlex source `S4306401293` (`download_dialnet()`) and native RIS/BibTeX/CSV parser (`read_dialnet()`).
+  - Added TESEO / Spanish Doctoral Theses integration via OpenAlex Spanish dissertations (`download_teseo()`) and CSV/HTML/RIS/BibTeX parser (`read_teseo()`), mapping `Director` to `RP` and `DT = "THESIS"`.
+  - Upgraded `read_spell()` with UTF-8 BOM handling, quote-aware delimiter detection, page range splitting (`BP`/`EP`), RIS/BibTeX/multi-file support, and added `download_spell()` querying Crossref filtered by curated SPELL-indexed journal ISSNs (`inst/extdata/spell_issns.csv`).
+- **Redesigned Scientometric Workbench UI, Dynamic Per-Source Sub-Configs & PRISMA Screening (`run_app`, `omnisearchUI`, `omnisearchServer`, `importHubUI`, `settingsUI`, `export_ris`, `export_bibtex`, `export_prisma_report`, `read_bibliolatam`)**:
+  - Redesigned `run_app()` as a viewport-locked 3-pane scientometric workbench with draggable splitters (`#dwResizerLeft`, `#dwResizerRight`), 1-click sidebar minimize/focus mode (`Modo Foco`), full light/dark themes, multi-step `A- / A / A+` root `rem` scaling (`80%`–`140%`), a simplified `Omnisearch` topbar, and a clean empty-state canvas that opens the `Ficha Bibliográfica` inspector automatically once records load.
+  - Added dynamic per-source sub-configuration panels in the `Fontes` tab backed by real connector arguments: SciELO national collections + JATS `CR`, SPELL catalog area/custom ISSN filtering (`spell_issns`), BDTD academic degree filtering (`download_bdtd(..., degree = ...)` / `bdtd_degree`), and Dialnet/TESEO OpenAlex filters (`work_type`, `open_access_only` / `openalex_oa_only`).
+  - Added 3-state PRISMA pre-download screening (`Incluir [I]`, `Dúvida [M]`, `Excluir [E]`, bulk exclusion, undo stack, Trash view, full-height `Ficha Bibliográfica` with highlighted abstracts, keyword chips, record navigation, expanded reading modal, ambiguous duplicate pair auditor, VOSviewer thesaurus export, analytical readiness matrix, PRISMA-S report, and synchronized CSV/RData/RIS/BibTeX exports).
+  - Added `read_bibliolatam()` auto-detecting multi-file importer/unifier and `settingsUI()`/`settingsServer()` with live API endpoint health checks and optional OpenAlex API key / Crossref Polite Pool configuration.
+- **Real-Time Progress Streaming & Terminal Crash/Issue Diagnostics (`bibliolatam_last_run`, `omnisearch_bibliolatam`)**:
+  - Added `progress_callback` and live connector message streaming in `omnisearch_bibliolatam()` so the Shiny progress bar displays per-source and per-page progress in real time.
+  - Added incremental on-disk execution tracing (`last_run.rds` / `last_run.log`) and exported `bibliolatam_last_run()` to inspect the last execution from the R terminal (including where an interrupted or failed run stopped), redact sensitive API keys, format a GitHub Issue Markdown report, and copy it automatically to the system clipboard (also accessible via the `Log / Issue` modal in the UI).
+
+# bibliolatam 1.0.1 (previous development cycle)
 
 - **Scientific audit guardrails & methodological transparency (`merge_bibliolatam`, `omnisearch_bibliolatam`, `normalize_authors`, `as_bibliometrix`)**:
   - Implemented explicit DOI conflict guardrail in `merge_bibliolatam()`: candidate matches in Step 2 (fuzzy title matching) are strictly rejected if both records carry non-empty valid DOIs and `d1 != d2`, preventing false positive merges between articles and separate errata, comments, or institutional theses with distinct persistent identifiers.

@@ -4,7 +4,10 @@
 \alias{bl_i18n_script}
 \title{Generate Client-Side JavaScript for Trilingual Dynamic Switching}
 \usage{
-bl_i18n_script()
+bl_i18n_script(default_lang = "en")
+}
+\arguments{
+\item{default_lang}{Character. Fallback language code when no localStorage preference exists.}
 }
 \value{
 A Shiny HTML tag with the embedded JavaScript logic.

@@ -7,7 +7,7 @@
 as_bibliometrix(
   df,
   dbsource = c("spell", "scielo", "bdtd", "oasisbr", "redalyc", "lareferencia",
-    "omnisearch")
+    "dialnet", "teseo", "omnisearch")
 )
 }
 \arguments{

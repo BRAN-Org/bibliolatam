@@ -11,7 +11,8 @@ download_bdtd(
   convert = TRUE,
   progress = TRUE,
   normalize_authors = TRUE,
-  timeout = 30
+  timeout = 30,
+  degree = c("all", "doctoralThesis", "masterThesis")
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ download_bdtd(
 \item{normalize_authors}{Logical. If \code{TRUE} (default), normalizes author names.}
 
 \item{timeout}{Numeric. Maximum seconds before connection timeout. Default is 30.}
+
+\item{degree}{Character scalar. Degree filter: \code{"all"} (default), \code{"doctoralThesis"}
+(doctoral theses only), or \code{"masterThesis"} (master's dissertations only).}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})

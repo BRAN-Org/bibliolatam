@@ -71,36 +71,22 @@
       - SciELO Peru: `10.17843`
       - SciELO Uruguai: `10.26461`
     - Adicionar parâmetro opcional `collections` / `prefixes` em `download_scielo_search()` para permitir buscar em toda a rede SciELO ibero-americana simultaneamente ou filtrar por país específico.
-  - [ ] **Limitação 2 — Desenhar Solução de Busca Online para Redalyc/AmeliCA e SPELL (além de arquivo local)**:
-    - Estudar e arquitetar estratégia para integrar Redalyc/AmeliCA e SPELL na descoberta online (`omnisearch_bibliolatam`), avaliando:
-      - Resolução via **OpenAlex REST API / Crossref** filtrada por conjunto de ISSNs indexados no Redalyc/AmeliCA e SPELL; ou
-      - Coleta via endpoints **OAI-PMH** / APIs públicas disponíveis nessas plataformas sem violar rate-limits.
-  - [ ] **Limitação 3 — Desenhar Solução para Fontes Complementares e Especializadas (Dialnet, Biblat/CLASE, LILACS/PePSIC e Latindex)**:
-    - Projetar arquitetura de cobertura para as bases regionais e disciplinares que ainda não possuem conector dedicado:
-      - **Dialnet (Espanha / Ibero-América)** e **Biblat / CLASE / PERIÓDICA (UNAM - México)**: Criar parsers dedicados (`read_dialnet`, `read_biblat`) para exportações RIS/BibTeX/CSV e avaliar busca automatizada via OAI-PMH / OpenAlex.
-      - **LILACS (BVS / BIREME)** e **PePSIC**: Criar parser dedicado (`read_lilacs`) para exportações RIS/CSV da BVS e investigar integração com a API/formato de busca iAHx da BVS.
-      - **Latindex (Diretório e Catálogo 2.0)**: Projetar módulo de enriquecimento/validação de periódicos por ISSN (`SN`) para identificar e classificar revistas ibero-americanas de Acesso Aberto Diamante dentro de coleções `bibliometrixDB`.
-- [ ] **Passo 6 (Menu de Configurações / Settings & Diagnóstico na Tela Inicial `run_app()` — Proposta em Análise)**:
-  - [ ] **6.1. Arquitetura de Estado & Conformidade CRAN (Sem escrita em `~/`)**:
-    - Criar container reativo `settings <- shiny::reactiveValues(...)` injetado nos módulos Server do `run_app()`, com persistência opcional apenas via `localStorage` no navegador (client-side) e suporte em scripts via `options(bibliolatam.*)`.
-  - [ ] **6.2. Configurações de Rede & APIs (Network & Polite Pool)**:
-    - Timeout HTTP global configurável (`15s` a `120s`, padrão `30s`) para lidar com lentidão intermitente do IBICT/Oasisbr.
-    - Campo opcional de e-mail para o **Crossref Polite Pool** (`mailto:` no `User-Agent`, melhorando taxa e prioridade na API do SciELO/Crossref).
-    - Número de retentativas em falhas transitórias (`1` a `5`, padrão `3`) e botão **"Verificar Status das APIs"** (ping leve em SciELO/Crossref, BDTD, Oasisbr e LA Referencia com indicador verde/vermelho).
-  - [ ] **6.3. Padrões de Busca, Normalização & Deduplicação**:
-    - Limite padrão de registros por fonte (`20`, `50`, `100`, `200`, `500`) e coleções SciELO padrão ativas (BR, CL, ES, CR, PE, UY).
-    - Limiar padrão de similaridade de títulos (`similarity_threshold`: `0.85`–`0.98`, padrão `0.90`) e toggle global de normalização onomástica luso-hispânica (`normalize_authors`).
-  - [ ] **6.4. Exportação & Reprodutibilidade Científica (FAIR)**:
-    - Escolha do separador CSV padrão (`,` internacional vs. `;` para Microsoft Excel PT/ES) e opção de codificação **UTF-8 com BOM** (evita acentos corrompidos no Excel).
-    - Toggle para espelhamento `DE -> ID` quando `ID` (Keywords Plus) estiver ausente.
-    - Gerador de **Código R Reprodutível** correspondente à busca executada na GUI (para colar em scripts/artigos científicos).
-  - [ ] **6.5. Gerenciamento de Sessão & Cabeçalho da Tela Inicial**:
-    - Indicador discreto de coleção ativa no cabeçalho (ex.: contagem de registros em `values$M`), botão de acesso rápido **Settings** (aba dedicada ou modal), botão **"Resetar Padrões"**, botão **"Limpar Sessão Ativa"** e painel de diagnóstico do ambiente (versão R, `bibliolatam` e detecção de `bibliometrix`).
-- [ ] **Passo 7 (Busca Multilíngue Automática / Cross-Lingual Query Expansion PT <-> ES <-> EN)**:
-  - Permitir que o pesquisador informe uma palavra-chave ou tema em **um único idioma** (ex.: `"saude publica"`) e ative a expansão multilíngue automática para buscar simultaneamente o mesmo conceito em **Português, Espanhol e Inglês** (ex.: `"saude publica" OR "salud publica" OR "public health"`) sem precisar repetir a busca manualmente em 3 idiomas.
-  - Avaliar fontes abertas e reprodutíveis para resolução conceitual trilíngue (sem chaves pagas e 100% compatível com CRAN):
-    - **Vocabulários controlados abertos**: API **DeCS/MeSH** (BIREME/OPAS), **Tesauro da UNESCO** (SKOS) e **OpenAlex Topics/Concepts / Wikidata** (mapeamento nativo PT/ES/EN por conceito científico).
-    - **Transparência & Reprodutibilidade (FAIR)**: Exibir e permitir edição dos termos expandidos na interface (`omnisearchUI` / *Advanced Settings*) e registrar a query booleana expandida nos atributos do objeto `bibliometrixDB` para auditoria científica.
+  - [x] **Limitação 2 — Busca Online SPELL (`download_spell`) e Hardening do `read_spell`**:
+    - `download_spell()` consulta a API REST do Crossref filtrada pelo catálogo curado de ISSNs de periódicos indexados no SPELL (`inst/extdata/spell_issns.csv`).
+    - `read_spell()` atualizado para multi-arquivo, UTF-8 BOM, `.ris`/`.bib`/`.csv`/`.tsv`, separação `BP`/`EP` e campos `SN`/`LA`/`C1`/`DT`.
+  - [x] **Limitação 3 — Fontes Dialnet e TESEO (`download_dialnet`, `read_dialnet`, `download_teseo`, `read_teseo`)**:
+    - **Dialnet**: Conector online via OpenAlex (`S4306401293`) + parser offline RIS/BibTeX/CSV.
+    - **TESEO**: Conector online para teses doutorais espanholas via OpenAlex + parser offline CSV/HTML/RIS/BibTeX mapeando `Director` -> `RP` e `DT = "THESIS"`.
+    - [ ] **Biblat/CLASE, LILACS/PePSIC e Latindex**: Pendente para próximas iterações.
+- [x] **Passo 6 (Workbench Cientométrico Unificado, Sub-Configurações por Base & Diagnóstico de Execução `bibliolatam_last_run()`)**:
+  - [x] Workbench 3-painéis com divisores arrastáveis, `Modo Foco`, escala `A- / A / A+` (`80%`–`140%`), tema claro/escuro, topbar focada no `Omnisearch`, estado inicial limpo e abertura automática da `Ficha Bibliográfica` após a coleta.
+  - [x] Sub-configurações dinâmicas por base marcada na aba `Fontes` (SciELO coleções + JATS CR, SPELL áreas/ISSNs, BDTD grau Mestrado/Doutorado, Dialnet/TESEO Acesso Aberto + tipologia).
+  - [x] `settingsUI()` / `settingsServer()` com timeout, e-mail Crossref Polite Pool, chave opcional OpenAlex, ping de status das APIs e diagnóstico do ambiente.
+  - [x] `importHubUI()` / `importHubServer()` com `read_bibliolatam()` multi-arquivo auto-detectável.
+  - [x] Triagem PRISMA pré-download (3 estados `[I]`/`[M]`/`[E]`, exclusão em lote, desfazer, lixeira, `Ficha Bibliográfica` completa + modal expandido, auditoria de quase-duplicatas, tesauro VOSviewer, exportação CSV/RData/RIS/BibTeX/PRISMA + gerador de código R).
+  - [x] Barra de progresso em tempo real por base/página (`progress_callback`) e comando de terminal `bibliolatam::bibliolatam_last_run()` (+ modal `Log / Issue`) com gravação incremental em disco e cópia automática para issue no GitHub.
+- [x] **Passo 7 (Busca Multilíngue Automática / Cross-Lingual Query Expansion PT <-> ES <-> EN + Exclusão `NOT`)**:
+  - [x] `expand_query_multilingual()` (léxico científico trilíngue + Wikidata API opcional) e `build_bibliolatam_query()` com sinônimos (`OR`), exclusão de temas (`NOT` determinístico pós-coleta) e escopo de campo.
 - [x] **Passo 8 (Auditoria Científica: Blindagem Anti-Falso Positivo Residual, Normalização Hispânica & Transparência Metodológica)**:
   - [x] **Achado #1 — Conflito explícito de DOIs distintos no Passo 2 (`R/merge_bibliolatam.R`)**: Bloquear o matching aproximado por título sempre que **ambos** os registros possuírem DOI válido não-vazio e `dois1[i] != dois2[c_idx]` (evitando fundir artigo + errata/comentário ou tese com DOI institucional + artigo publicado derivado com DOI de periódico).
   - [x] **Achado #2 — Transparência metodológica para imputação `TC = 0` e espelhamento `ID <- DE` (`R/as_bibliometrix.R`)**: Documentar explicitamente em `vignettes/introduction-to-bibliolatam.Rmd`, na aba *About* (`R/shiny_info.R`) e na seção de Metodologia do artigo que `df$TC[is.na(df$TC)] <- 0` é convenção técnica de compatibilidade com `bibliometrix` (em bases sem índice de citações como BDTD, Oasisbr, LA Referencia e SPELL significa *"citação não indexada nesta fonte"*, e não *"zero citações reais"*) e que `df$ID <- df$DE` espelha *Author Keywords* em *Keywords Plus* quando ausente.
