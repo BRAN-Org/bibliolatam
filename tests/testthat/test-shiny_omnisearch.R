@@ -20,6 +20,7 @@ test_that("omnisearchUI returns valid Shiny tags, clean title, 2-column Advanced
   expect_true(grepl("omniEnrichCR", ui_str))
   expect_true(grepl("omniSearchBtn", ui_str))
   expect_true(grepl("omniMetricsCards", ui_str))
+  expect_true(grepl("dw-table-viewport", ui_str, fixed = TRUE))
   expect_true(grepl("omniPreviewTable", ui_str))
   expect_true(grepl("omniLoadSection", ui_str))
 
@@ -120,7 +121,7 @@ test_that("omnisearchServer does not use destructive removeUI on toggle and pres
     expect_equal(nrow(omni_data()), 2L)
     expect_equal(preview_filtered_data()$TI, c("Artigo Toggle 1", "Artigo Toggle 2"))
     expect_false(is.null(output$omniPreviewTable))
-    expect_true(grepl("overflow-x: auto", output$omniPreviewTable$html, fixed = TRUE))
+    expect_true(grepl("dw-corpus-table", output$omniPreviewTable$html, fixed = TRUE))
     expect_false(is.null(output$omniMetricsCards))
     expect_true(grepl("2022 - 2023", output$omniMetricsCards$html, fixed = TRUE))
   })
@@ -326,4 +327,188 @@ test_that("omnisearchServer forwards Advanced Settings to omnisearch_bibliolatam
       })
     }
   )
+})
+
+test_that("omnisearchServer PRISMA screening excludes individual/bulk records, supports undo/restore, and exports curated corpus only", {
+  skip_if_not_installed("shiny")
+
+  mock_df <- as_bibliometrix(
+    data.frame(
+      TI = c("Keep Study A", "Drop Covid Study B", "Drop Veterinary Study C", "Keep Study D"),
+      AU = c("SILVA J", "GAMA G", "PEREZ M", "COSTA A"),
+      SO = c("REV 1", "REV 2", "REV 3", "REV 4"),
+      PY = c(2022, 2023, 2023, 2024),
+      DI = c("10.1590/k1", "10.1590/d1", "10.1590/d2", "10.1590/k2"),
+      AB = c("Abstract A.", "Covid abstract.", "Veterinary abstract.", "Abstract D."),
+      DB = c("scielo", "dialnet", "spell", "teseo"),
+      stringsAsFactors = FALSE
+    ),
+    dbsource = "omnisearch"
+  )
+
+  shiny::testServer(omnisearchServer, {
+    omni_data(ensure_bl_ids(mock_df))
+    omni_stats(list(total = 4L, sources = "scielo: 1", timespan = "2022 - 2024", unique_authors = 4L))
+    omni_audit(list(raw_query = "study", boolean_string = "study", raw_total = 5L, duplicates_removed = 1L, sources_queried = c("scielo", "dialnet")))
+    session$flushReact()
+
+    expect_equal(nrow(active_included_data()), 4L)
+    expect_false(is.null(output$omniInsightsPanel))
+    expect_true(grepl("Annual Production", output$omniInsightsPanel$html))
+
+    # 1. Exclude individual record
+    session$setInputs(omniToggleExcludeRow = "rec_2")
+    session$flushReact()
+    expect_equal(nrow(active_included_data()), 3L)
+    expect_equal(nrow(active_excluded_data()), 1L)
+
+    # 2. Undo exclusion
+    session$setInputs(omniUndoExcludeBtn = 1L)
+    session$flushReact()
+    expect_equal(nrow(active_included_data()), 4L)
+
+    # 3. Bulk exclude filtered records matching "Drop"
+    session$setInputs(omniPreviewSearchInput = "Drop")
+    session$flushReact()
+    expect_equal(nrow(preview_filtered_data()), 2L)
+    session$setInputs(omniBulkExcludeBtn = 1L)
+    session$flushReact()
+    session$setInputs(omniPreviewSearchInput = "")
+    session$flushReact()
+
+    expect_equal(nrow(active_included_data()), 2L)
+    expect_equal(nrow(active_excluded_data()), 2L)
+
+    # 4. Verify CSV / RData / RIS / BibTeX export ONLY the 2 included records without _bl_id
+    csv_f <- output$omniDownloadCSV
+    csv_df <- utils::read.csv(csv_f, stringsAsFactors = FALSE)
+    expect_equal(nrow(csv_df), 2L)
+    expect_false("_bl_id" %in% names(csv_df))
+    expect_true(all(csv_df$TI %in% c("Keep Study A", "Keep Study D")))
+
+    rdata_f <- output$omniDownloadRData
+    env <- new.env()
+    load(rdata_f, envir = env)
+    expect_equal(nrow(env$M), 2L)
+    expect_false("_bl_id" %in% names(env$M))
+
+    ris_f <- output$omniDownloadRIS
+    expect_equal(sum(grepl("^ER  -", readLines(ris_f))), 2L)
+
+    bib_f <- output$omniDownloadBib
+    expect_true(file.exists(bib_f))
+
+    prisma_f <- output$omniDownloadPrisma
+    pr_json <- jsonlite::fromJSON(prisma_f)
+    expect_equal(pr_json$prisma_flow$records_excluded_screening, 2L)
+    expect_equal(pr_json$prisma_flow$studies_included_final, 2L)
+
+    # 5. Inspect modal and R code modal run without error
+    expect_no_error({
+      session$setInputs(omniInspectRow = "rec_1")
+      session$setInputs(omniShowRCodeBtn = 1L)
+      session$flushReact()
+    })
+
+    # 6. Restore all
+    session$setInputs(omniRestoreAllBtn = 1L)
+    session$flushReact()
+    expect_equal(nrow(active_included_data()), 4L)
+  })
+})
+
+test_that("omnisearchUI and omnisearchServer wire dynamic per-source sub-configurations", {
+  skip_if_not_installed("shiny")
+
+  ui_str <- as.character(omnisearchUI())
+  for (tok in c(
+    "dwSourceSubconfigsWrap", "dwCondScielo", "dwCondSpell",
+    "dwCondBdtd", "dwCondOpenAlex", "omniSpellAreas",
+    "omniSpellIssns", "omniBdtdDegree", "omniOpenAlexOA", "omniDialnetType"
+  )) {
+    expect_true(grepl(tok, ui_str, fixed = TRUE), info = paste("Missing UI element:", tok))
+  }
+
+  captured_args <- NULL
+  mock_df <- as_bibliometrix(
+    data.frame(
+      TI = "Subconfig Test",
+      AU = "SILVA A",
+      SO = "REV SUB",
+      PY = 2024,
+      DI = "10.1590/sub1",
+      stringsAsFactors = FALSE
+    ),
+    dbsource = "spell"
+  )
+
+  testthat::with_mocked_bindings(
+    omnisearch_bibliolatam = function(...) {
+      captured_args <<- list(...)
+      mock_df
+    },
+    .package = "bibliolatam",
+    {
+      shiny::testServer(omnisearchServer, {
+        session$setInputs(
+          current_lang = "pt",
+          omniQuery = "gestao publica",
+          omniSources = c("spell", "bdtd", "dialnet"),
+          omniLimit = 20L,
+          omniSpellAreas = "contab",
+          omniSpellIssns = "0034-7590, 1982-7849",
+          omniBdtdDegree = "doctoralThesis",
+          omniDialnetType = "article",
+          omniOpenAlexOA = TRUE,
+          omniSearchBtn = 1L
+        )
+        session$flushReact()
+
+        expect_equal(captured_args$spell_issns, c("0034-7590", "1982-7849"))
+        expect_equal(captured_args$bdtd_degree, "doctoralThesis")
+        expect_equal(captured_args$dialnet_type, "article")
+        expect_true(captured_args$openalex_oa_only)
+      })
+    }
+  )
+})
+
+test_that("right-pane inspector renders full readable abstract without 190px cutoff and exposes navigation/expand buttons", {
+  skip_if_not_installed("shiny")
+
+  ui_str <- as.character(omnisearchUI())
+  expect_true(grepl("dw-workbench-grid right-collapsed", ui_str, fixed = TRUE))
+  expect_true(grepl("dwExpandInspectorBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("omniShowDiagBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwPrevRecBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwNextRecBtn", ui_str, fixed = TRUE))
+
+  mock_df <- as_bibliometrix(
+    data.frame(
+      TI = "Sustentabilidade organizacional em larga escala",
+      AU = "FEIL AA; SCHREIBER D",
+      SO = "CADERNOS EBAPE.BR",
+      PY = 2017,
+      AB = paste(rep("Resumo extenso de sustentabilidade corporativa.", 10L), collapse = " "),
+      DE = "SUSTENTABILIDADE; GESTAO AMBIENTAL",
+      DI = "10.1590/1679-395157473",
+      UT = "https://www.scielo.br/j/cebape/a/test",
+      CR = "REF A 2010; REF B 2012",
+      stringsAsFactors = FALSE
+    ),
+    dbsource = "scielo"
+  )
+
+  shiny::testServer(omnisearchServer, {
+    omni_data(mock_df)
+    session$setInputs(omniQuery = "sustentabilidade")
+    session$flushReact()
+
+    insp_html <- output$omniSideInspectorUI$html
+    expect_false(is.null(insp_html))
+    expect_false(grepl("max-height:190px", insp_html, fixed = TRUE))
+    expect_true(grepl("dw-insp-abstract", insp_html, fixed = TRUE))
+    expect_true(grepl("dw-insp-meta", insp_html, fixed = TRUE))
+    expect_true(grepl("dw-kw-chip", insp_html, fixed = TRUE))
+  })
 })

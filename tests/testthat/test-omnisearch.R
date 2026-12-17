@@ -223,3 +223,157 @@ test_that("omnisearch_bibliolatam applies post-retrieval quality filters accurat
     }
   )
 })
+
+test_that("omnisearch_bibliolatam dispatches Dialnet, TESEO, SPELL, enforces exclude_terms and language expansion", {
+  mk <- function(ti, ab, db, dt = "ARTICLE") {
+    as_bibliometrix(
+      data.frame(
+        TI = ti,
+        AU = "SILVA J",
+        SO = toupper(db),
+        PY = 2024,
+        AB = ab,
+        DT = dt,
+        stringsAsFactors = FALSE
+      ),
+      dbsource = db
+    )
+  }
+
+  captured_queries <- list()
+  testthat::with_mocked_bindings(
+    download_dialnet = function(query, ...) {
+      captured_queries$dialnet <<- query
+      mk("Salud publica en Iberoamerica", "Estudio regional.", "dialnet")
+    },
+    download_teseo = function(query, ...) {
+      captured_queries$teseo <<- query
+      mk("Tesis sobre salud publica y covid", "Analisis pandemico.", "teseo", dt = "THESIS")
+    },
+    download_spell = function(query, ...) {
+      captured_queries$spell <<- query
+      mk("Gestao em saude publica", "Artigo de gestao.", "spell")
+    },
+    .package = "bibliolatam",
+    {
+      res <- omnisearch_bibliolatam(
+        query = "saude publica",
+        sources = c("dialnet", "teseo", "spell"),
+        limit_per_source = 5L,
+        exclude_terms = "covid",
+        expand_languages = TRUE,
+        progress = FALSE
+      )
+
+      expect_true(grepl("public health", captured_queries$spell, fixed = TRUE))
+      expect_true(grepl("NOT", captured_queries$dialnet, fixed = TRUE))
+      # Record containing "covid" from teseo must be deterministically excluded
+      expect_equal(nrow(res), 2L)
+      expect_false(any(grepl("covid", res$TI, ignore.case = TRUE)))
+
+      aud <- attr(res, "search_audit")
+      expect_true(is.list(aud))
+      expect_true(isTRUE(aud$expand_languages))
+      expect_equal(aud$exclude_terms, "covid")
+      expect_equal(aud$source_status$dialnet$status, "ok")
+      expect_equal(aud$source_status$spell$status, "ok")
+    }
+  )
+})
+
+test_that("per-source sub-configuration filters work across SPELL, BDTD, Dialnet, and TESEO", {
+  expect_null(bibliolatam:::resolve_spell_issns(areas = c("admin", "contab", "turismo"), custom_issns = ""))
+  expect_length(bibliolatam:::resolve_spell_issns(areas = "contab"), 9L)
+  expect_length(bibliolatam:::resolve_spell_issns(areas = "turismo"), 7L)
+  expect_equal(
+    bibliolatam:::resolve_spell_issns(areas = "admin", custom_issns = "0034-7590; 1982-7849 invalid"),
+    c("0034-7590", "1982-7849")
+  )
+
+  # Verify Dialnet & TESEO pass work_type / is_oa filters to OpenAlex
+  captured_oa_urls <- character(0L)
+  empty_oa <- '{"meta":{"count":0},"results":[]}'
+  testthat::with_mocked_bindings(
+    bl_http_get_text = function(url, ...) {
+      captured_oa_urls <<- c(captured_oa_urls, url)
+      empty_oa
+    },
+    .package = "bibliolatam",
+    {
+      suppressWarnings(download_dialnet("bibliometria", limit = 2L, progress = FALSE, work_type = "article", open_access_only = TRUE))
+      suppressWarnings(download_teseo("educacion", limit = 2L, progress = FALSE, open_access_only = TRUE))
+    }
+  )
+  expect_true(grepl("type:article", captured_oa_urls[1L], fixed = TRUE))
+  expect_true(grepl("is_oa:true", captured_oa_urls[1L], fixed = TRUE))
+  expect_true(grepl("is_oa:true", captured_oa_urls[2L], fixed = TRUE))
+
+  # Verify BDTD sends format filter to VuFind API
+  captured_bdtd_url <- NULL
+  testthat::with_mocked_bindings(
+    url = function(description, ...) {
+      captured_bdtd_url <<- description
+      textConnection('{"status":"OK","resultCount":0,"records":[]}')
+    },
+    .package = "base",
+    {
+      suppressWarnings(download_bdtd("saude", limit = 2L, progress = FALSE, degree = "doctoralThesis"))
+    }
+  )
+  expect_true(grepl("filter[]=format:doctoralThesis", captured_bdtd_url, fixed = TRUE))
+})
+
+test_that("omnisearch_bibliolatam emits real-time progress callbacks and records diagnostics for bibliolatam_last_run", {
+  prog_log <- list()
+  mock_df <- as_bibliometrix(
+    data.frame(
+      TI = "Estudo Diagnostico",
+      AU = "SILVA A",
+      SO = "REV TEST",
+      PY = 2024,
+      DI = "10.1590/diag1",
+      stringsAsFactors = FALSE
+    ),
+    dbsource = "scielo"
+  )
+
+  testthat::with_mocked_bindings(
+    download_scielo_search = function(query, ...) {
+      message("[SciELO API] Consultando pagina 1...")
+      mock_df
+    },
+    download_bdtd = function(query, ...) {
+      stop("Timeout simulado na BDTD", call. = FALSE)
+    },
+    .package = "bibliolatam",
+    {
+      res <- suppressWarnings(
+        omnisearch_bibliolatam(
+          query = "saude publica",
+          sources = c("scielo", "bdtd"),
+          limit_per_source = 5L,
+          openalex_api_key = "secret_demo_key_123",
+          progress = FALSE,
+          progress_callback = function(val, msg, detail) {
+            prog_log[[length(prog_log) + 1L]] <<- list(val = val, msg = msg, detail = detail)
+          }
+        )
+      )
+      expect_equal(nrow(res), 1L)
+    }
+  )
+
+  # Real-time progress captured query, per-source messages, errors, and completion
+  expect_true(length(prog_log) >= 5L)
+  all_details <- paste(vapply(prog_log, function(x) paste(x$msg, x$detail), character(1L)), collapse = "\n")
+  expect_true(grepl("Consultando pagina 1", all_details, fixed = TRUE))
+  expect_true(grepl("Timeout simulado na BDTD", all_details, fixed = TRUE))
+
+  diag <- bibliolatam_last_run(copy = FALSE, print = FALSE)
+  expect_true(is.list(diag))
+  expect_equal(diag$run$status, "partial")
+  expect_true(grepl("Timeout simulado na BDTD", diag$issue_markdown, fixed = TRUE))
+  expect_true(grepl("***REDACTED***", diag$issue_markdown, fixed = TRUE))
+  expect_false(grepl("secret_demo_key_123", diag$issue_markdown, fixed = TRUE))
+  expect_true(file.exists(diag$log_file))
+})
