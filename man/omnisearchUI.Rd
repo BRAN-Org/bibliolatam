@@ -2,7 +2,7 @@
 % Please edit documentation in R/shiny_omnisearch.R
 \name{omnisearchUI}
 \alias{omnisearchUI}
-\title{Omnisearch UI Component for Biblioshiny}
+\title{Omnisearch UI Component for Biblioshiny and Scientometric Workbench}
 \usage{
 omnisearchUI(lang = "en")
 }
@@ -13,7 +13,12 @@ omnisearchUI(lang = "en")
 A Shiny tag list (\code{shiny.tag.list}) containing UI elements and controls for the Omnisearch panel.
 }
 \description{
-Renders the Latin American scientific Omnisearch panel compatible with biblioshiny.
+Renders the unified Ibero-American scientometric workbench styled after
+Datawrapper and Zotero: flush 3-pane master-detail architecture, 28px
+horizontal property controls, 1px cell-bordered \code{Check & Describe} data grid,
+keyboard-driven 3-state PRISMA screening (\code{Included} / \code{Maybe} / \code{Excluded}),
+ambiguous duplicate pair auditing, VOSviewer thesaurus editor, and PRISMA-S
+methodological reporting.
 }
 \examples{
 if (interactive()) {

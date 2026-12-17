@@ -28,9 +28,9 @@ Because the core `bibliometrix` package deliberately restricts its native parser
 ### 1. Standalone Mode (Independent)
 * **No `bibliometrix` dependency**: Operates using only base R and lightweight packages (`shiny`, `jsonlite`, `utils`, `tools`).
 * **Self-Contained Web App (`run_app()`)**: Features a complete interactive dashboard with **live trilingual support** (🇬🇧 English, 🇧🇷 Portuguese, and 🇪🇸 Spanish).
-* **Flexible Harvesting & Ingestion**: Harvests live data from public REST APIs (SciELO, BDTD, Oasisbr, LA Referencia) or parses local files (JATS XML, CSV, TSV, RIS, BibTeX).
+* **Flexible Harvesting & Ingestion**: Harvests live data from public REST APIs (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia) or parses local files (JATS XML, CSV, TSV, RIS, BibTeX, HTML).
 * **Regional Entity Resolution**: Vectorized normalization of Brazilian generational suffixes and Hispanic compound surnames, plus cross-database entity deduplication (canonical DOI + fuzzy title distance).
-* **Universal Export**: Exports harmonized datasets directly to `.csv` or `.RData` for immediate use in R, Python, Excel, VOSviewer, or Gephi.
+* **Universal Export & Diagnostics**: Exports harmonized datasets directly to `.csv`, `.RData`, `.ris`, `.bib`, and PRISMA JSON reports, with real-time progress tracking and `bibliolatam::bibliolatam_last_run()` terminal diagnostics for GitHub Issues.
 
 ### 2. Integrated Mode (with `bibliometrix` & `biblioshiny`)
 * **Canonical S3 `bibliometrixDB` Contract**: Normalizes and validates all standard tags (`TI`, `AU`, `SO`, `PY`, `CR`, `DE`, `DI`, etc.) for seamless compatibility with `bibliometrix` routines.
@@ -62,11 +62,13 @@ Because the core `bibliometrix` package deliberately restricts its native parser
 
 ```text
 [ Latin American & Iberian Repositories ]
-├── SciELO          (Files: CSV, JATS XML | APIs: Crossref works, NLM XMLs)
-├── BDTD / Oasisbr  (Files: CSV, TSV      | APIs: IBICT VuFind Solr)
+├── SciELO          (Files: CSV, JATS XML      | APIs: Crossref works, NLM XMLs)
+├── SPELL / ANPAD   (Files: CSV, RIS, BibTeX   | APIs: Crossref curated ISSNs)
+├── Dialnet         (Files: RIS, BibTeX, CSV   | APIs: OpenAlex S4306401293)
+├── BDTD / Oasisbr  (Files: CSV, TSV           | APIs: IBICT VuFind Solr)
+├── TESEO           (Files: CSV, HTML, RIS/Bib | APIs: OpenAlex ES Dissertations)
 ├── LA Referencia   (APIs: VuFind REST v1 across 12 national networks)
-├── Redalyc         (Files: BibTeX, RIS, CSV)
-└── SPELL / ANPAD   (Files: CSV)
+└── Redalyc         (Files: BibTeX, RIS, CSV)
          │
          ▼
 [ bibliolatam Engine (Independent) ]

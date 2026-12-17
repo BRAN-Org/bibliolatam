@@ -2,21 +2,26 @@
 % Please edit documentation in R/read_spell.R
 \name{read_spell}
 \alias{read_spell}
-\title{Parse export files from SPELL / ANPAD}
+\title{Parse Export Files from SPELL / ANPAD}
 \usage{
-read_spell(file, convert = TRUE)
+read_spell(file, convert = TRUE, normalize_authors = TRUE)
 }
 \arguments{
-\item{file}{Path to the CSV file exported from SPELL.}
+\item{file}{Character vector of one or more file paths exported from SPELL (\code{.csv}, \code{.tsv}, \code{.ris}, \code{.bib}).}
 
-\item{convert}{Logical. If TRUE, directly wraps output with \code{as_bibliometrix()}. Default is TRUE.}
+\item{convert}{Logical. If \code{TRUE} (default), directly wraps output with \code{\link[=as_bibliometrix]{as_bibliometrix()}}.}
+
+\item{normalize_authors}{Logical. If \code{TRUE} (default), normalizes author names via \code{\link[=normalize_authors]{normalize_authors()}}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 or a standard \code{data.frame} (when \code{convert = FALSE}) containing parsed SPELL/ANPAD article records.
 }
 \description{
-Parse export files from SPELL / ANPAD
+Reads and standardizes one or more export files from SPELL / ANPAD in CSV, TSV,
+RIS (\code{.ris}), or BibTeX (\code{.bib}) formats, handling UTF-8 BOM, Latin-1 encoding,
+page range splitting (\code{BP}/\code{EP}), ISSN/language/affiliation mapping, and optional
+Luso-Hispanic author normalization.
 }
 \examples{
 sample_file <- system.file("extdata", "spell_sample.csv", package = "bibliolatam")

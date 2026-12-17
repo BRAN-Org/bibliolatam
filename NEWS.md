@@ -1,3 +1,53 @@
+# bibliolatam 1.1.0
+
+- **Structured Boolean Search, Exclusion Filters & Cross-Lingual Expansion (`build_bibliolatam_query`, `expand_query_multilingual`, `omnisearch_bibliolatam`)**:
+  - Added `build_bibliolatam_query()` and backend-specific compilation (`crossref`, `vufind`, `openalex`) supporting OR synonyms, field scoping (`all`, `title`, `author`, `source`), and deterministic post-retrieval `NOT` topic exclusions (`exclude_terms`) across Title, Abstract, and Keywords (even on APIs without native `NOT` support such as Crossref).
+  - Added `expand_query_multilingual()` with an embedded trilingual scientific lexicon (`PT`/`ES`/`EN`) and optional open Wikidata lookup, plus editable expansion previews in the Search Studio UI.
+- **New Repositories & SPELL v2 (`download_dialnet`, `read_dialnet`, `download_teseo`, `read_teseo`, `download_spell`, `read_spell`)**:
+  - Added Dialnet integration via OpenAlex source `S4306401293` (`download_dialnet()`) and native RIS/BibTeX/CSV parser (`read_dialnet()`).
+  - Added TESEO / Spanish Doctoral Theses integration via OpenAlex Spanish dissertations (`download_teseo()`) and CSV/HTML/RIS/BibTeX parser (`read_teseo()`), mapping `Director` to `RP` and `DT = "THESIS"`.
+  - Upgraded `read_spell()` with UTF-8 BOM handling, quote-aware delimiter detection, page range splitting (`BP`/`EP`), RIS/BibTeX/multi-file support, and added `download_spell()` querying Crossref filtered by curated SPELL-indexed journal ISSNs (`inst/extdata/spell_issns.csv`).
+- **Redesigned Scientometric Workbench UI, Dynamic Per-Source Sub-Configs & PRISMA Screening (`run_app`, `omnisearchUI`, `omnisearchServer`, `importHubUI`, `settingsUI`, `export_ris`, `export_bibtex`, `export_prisma_report`, `read_bibliolatam`)**:
+  - Redesigned `run_app()` as a viewport-locked 3-pane scientometric workbench with draggable splitters (`#dwResizerLeft`, `#dwResizerRight`), 1-click sidebar minimize/focus mode (`Modo Foco`), full light/dark themes, multi-step `A- / A / A+` root `rem` scaling (`80%`–`140%`), a simplified `Omnisearch` topbar, and a clean empty-state canvas that opens the `Ficha Bibliográfica` inspector automatically once records load.
+  - Added dynamic per-source sub-configuration panels in the `Fontes` tab backed by real connector arguments: SciELO national collections + JATS `CR`, SPELL catalog area/custom ISSN filtering (`spell_issns`), BDTD academic degree filtering (`download_bdtd(..., degree = ...)` / `bdtd_degree`), and Dialnet/TESEO OpenAlex filters (`work_type`, `open_access_only` / `openalex_oa_only`).
+  - Added 3-state PRISMA pre-download screening (`Incluir [I]`, `Dúvida [M]`, `Excluir [E]`, bulk exclusion, undo stack, Trash view, full-height `Ficha Bibliográfica` with highlighted abstracts, keyword chips, record navigation, expanded reading modal, ambiguous duplicate pair auditor, VOSviewer thesaurus export, analytical readiness matrix, PRISMA-S report, and synchronized CSV/RData/RIS/BibTeX exports).
+  - Added `read_bibliolatam()` auto-detecting multi-file importer/unifier and `settingsUI()`/`settingsServer()` with live API endpoint health checks and optional OpenAlex API key / Crossref Polite Pool configuration.
+- **Real-Time Progress Streaming & Terminal Crash/Issue Diagnostics (`bibliolatam_last_run`, `omnisearch_bibliolatam`)**:
+  - Added `progress_callback` and live connector message streaming in `omnisearch_bibliolatam()` so the Shiny progress bar displays per-source and per-page progress in real time.
+  - Added incremental on-disk execution tracing (`last_run.rds` / `last_run.log`) and exported `bibliolatam_last_run()` to inspect the last execution from the R terminal (including where an interrupted or failed run stopped), redact sensitive API keys, format a GitHub Issue Markdown report, and copy it automatically to the system clipboard (also accessible via the `Log / Issue` modal in the UI).
+
+# bibliolatam 1.0.1 (previous development cycle)
+
+- **Scientific audit guardrails & methodological transparency (`merge_bibliolatam`, `omnisearch_bibliolatam`, `normalize_authors`, `as_bibliometrix`)**:
+  - Implemented explicit DOI conflict guardrail in `merge_bibliolatam()`: candidate matches in Step 2 (fuzzy title matching) are strictly rejected if both records carry non-empty valid DOIs and `d1 != d2`, preventing false positive merges between articles and separate errata, comments, or institutional theses with distinct persistent identifiers.
+  - Implemented document type incompatibility guardrail (`THESIS`/`DISSERTATION` vs `ARTICLE`/`JOURNAL ARTICLE`): fuzzy title matching between differing document types is blocked unless confirmed by an identical DOI, preserving distinct scientometric artifacts.
+  - Added intra-source deduplication support in `merge_bibliolatam()` when `df2 = NULL`, enabling single-collection self-deduplication, and integrated intra-source deduplication into `omnisearch_bibliolatam()` prior to federated cross-source merging to eliminate multi-repository mirror duplicates (Oasisbr / LA Referencia).
+  - Enhanced Hispanic compound surname normalization in `normalize_authors()`: added support for uncomma'd names with connective particles (`y`, `e`, `del`, `de la`) such as "Jose Ortega y Gasset" -> `ORTEGA Y GASSET J` and "Fernando Gomez del Castillo" -> `GOMEZ DEL CASTILLO F`, ensuring consistent author entity resolution across citation indexes.
+  - Documented methodological conventions in `as_bibliometrix()`, package vignettes, and UI About panel: explicitly clarified that `TC = 0` denotes unindexed citation counts rather than zero real-world citations in repositories without citation indexes (BDTD, Oasisbr, LA Referencia, SPELL), and that `ID <- DE` mirrors Author Keywords into Keywords Plus when absent for full bibliometrix algorithm compatibility.
+  - Expanded adversarial test benchmarks in `test-adversarial_merge_benchmark.R`, `test-merge_bibliolatam.R`, and `test-author_normalization.R`, confirming 2,265 passing tests with 0.0% False Positive Rate.
+- **Omnisearch Advanced Settings drawer & multi-country SciELO DOI prefixes (`omnisearchUI`, `omnisearchServer`, `omnisearch_bibliolatam`, `download_scielo_search`)**:
+  - Simplified the Omnisearch page heading (`Omnisearch Engine`) while retaining regional scope in the info banner, and fixed `output$omniPreviewTable` so the empty-filter notice no longer appears prior to running a search.
+  - Added a collapsible **Advanced Settings** drawer organized in two balanced columns with square `[?]` trilingual hover tooltips (EN/PT/ES) next to each control, keeping the empirically validated deduplication settings (`match_by = c("doi", "title")`, `similarity_threshold = 0.90`) locked internally while exposing post-retrieval corpus quality filters (`doc_types`, `languages`, `require_doi`, `require_abstract`), Luso-Hispanic author normalization (`normalize_authors`), SciELO national DOI prefix selection, configurable API `timeout` across all four downloaders, semicolon/UTF-8 BOM CSV export for Excel, and a **Reset Defaults** action.
+  - Expanded `download_scielo_search()` with the `collections` parameter supporting six SciELO Crossref DOI prefixes: Brazil (`10.1590`), Chile (`10.4067`), Spain (`10.4321`), Costa Rica (`10.15517`), Peru (`10.17843`), and Uruguay (`10.26461`).
+- **Reversible Omnisearch panel collapse toggle (`omnisearchUI`, `omnisearchServer`)**: Replaced the destructive `shiny::removeUI(selector = "#omnisearchContent", immediate = TRUE)` observer with a reversible client-side jQuery `slideToggle(300)` toggle and `data-i18n-title="btn_collapse"`, preserving reactive state across collapse/expand cycles, accompanied by expanded unit tests in `test-shiny_omnisearch.R`.
+- **Anti-false-positive guardrails in `merge_bibliolatam()`**:
+  - Added series and part discrepancy detection (`extract_part_token`), preventing articles belonging to sequential series (e.g. "Part I" vs "Part II") from falsely merging despite high string similarity.
+  - Added cross-database ordinal normalization mapping Roman numerals to Arabic equivalents ("Part 1" vs "Part I"), preserving correct entity resolution.
+  - Added author surname overlap guardrail (`extract_author_surnames`, `surnames_compatible`) requiring at least one compatible author surname before title matching, with a 1-character edit distance tolerance for common Portuguese and Spanish phonetic spelling variations (e.g., "Sousa" vs "Souza").
+  - Added adaptive similarity threshold enforcing $\ge 0.95$ when either record lacks author metadata.
+- **Paginated and filtered preview controls in Omnisearch (`omnisearchUI`, `omnisearchServer`)**:
+  - Added live text search filtering across title, author, journal, and DOI.
+  - Added source repository dropdown filter (SciELO, BDTD, Oasisbr, LA Referencia).
+  - Added page size selector (5, 10, 20, 50) and previous/next page navigation controls.
+  - Added trilingual localization keys in `R/i18n.R`.
+- **Harmonização de abreviações de séries em `normalize_title_str()`**: expansão automática de `vol` para `volume`, `pt` para `parte` e `sec` para `secao` antes da medição de distâncias de string.
+- **Asymptotic merge optimizations in `merge_bibliolatam()`**:
+  - Implemented metric *Length Bound Filter* ($O(1)$) derived from the Levenshtein metric triangle inequality ($\lceil |t_1| \theta \rceil \le |t_2| \le \lfloor |t_1| / \theta \rfloor$), pruning 80% to 90% of candidates in nanoseconds before edit distance evaluation.
+  - Implemented vectorized *Exact Match Fast-Path* ($O(1)$) with priority given to candidates possessing explicit compatible author metadata, bypassing Levenshtein calculation for identical titles with a 230x speedup.
+  - Added *Significant Content Word Canopy* token filtering for dense candidate clusters (> 15 candidates).
+  - Precalculated title character lengths to avoid repeated `nchar()` calls inside nested matching loops.
+- **Adversarial merge benchmark and confusion matrix suite**: Added `test-adversarial_merge_benchmark.R` evaluating multi-part 4-sequence articles, inverted author order, and an automated confusion matrix test comparing 50 true duplicate pairs with synthetic noise against 50 adversarial traps, validating a False Positive Rate of 0.0% and Recall of 100%, alongside stress benchmarks for candidate pool scaling.
+
 # bibliolatam 1.0.0
 
 - **Initial repository structure and governance**: Scaffolded package infrastructure, dual licensing (GPL-3.0 for code and CC BY-NC-SA 4.0 for scientometric fixtures), and standard BRAN Org community health files.

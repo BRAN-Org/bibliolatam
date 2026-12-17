@@ -2,7 +2,7 @@
 % Please edit documentation in R/omnisearch_bibliolatam.R
 \name{omnisearch_bibliolatam}
 \alias{omnisearch_bibliolatam}
-\title{Unified Latin American Scientific Omnisearch}
+\title{Unified Ibero-American Scientific Omnisearch}
 \usage{
 omnisearch_bibliolatam(
   query,
@@ -12,14 +12,35 @@ omnisearch_bibliolatam(
   enrich_references = FALSE,
   deduplicate = TRUE,
   progress = TRUE,
-  timeout = 30
+  timeout = 30,
+  match_by = c("doi", "title"),
+  similarity_threshold = 0.9,
+  normalize_authors = TRUE,
+  scielo_collections = c("br", "cl", "es", "cr", "pe", "uy"),
+  doc_types = NULL,
+  languages = NULL,
+  require_doi = FALSE,
+  require_abstract = FALSE,
+  synonyms = NULL,
+  exclude_terms = NULL,
+  field = c("all", "title", "author", "source"),
+  expand_languages = FALSE,
+  expand_targets = c("pt", "es", "en"),
+  custom_expansions = NULL,
+  openalex_api_key = getOption("bibliolatam.openalex_api_key", NULL),
+  crossref_mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com"),
+  spell_issns = NULL,
+  bdtd_degree = c("all", "doctoralThesis", "masterThesis"),
+  dialnet_type = c("all", "article", "article|review"),
+  openalex_oa_only = FALSE,
+  progress_callback = NULL
 )
 }
 \arguments{
 \item{query}{Character. Unified search terms or query expression (e.g. \code{"inteligencia artificial"}).}
 
 \item{sources}{Character vector. Databases to query. Defaults to \code{c("scielo", "bdtd", "oasisbr", "lareferencia")}.
-Supported choices: \code{"scielo"}, \code{"bdtd"}, \code{"oasisbr"}, \code{"lareferencia"}.}
+Supported choices: \code{"scielo"}, \code{"bdtd"}, \code{"oasisbr"}, \code{"lareferencia"}, \code{"dialnet"}, \code{"teseo"}, \code{"spell"}.}
 
 \item{limit_per_source}{Integer. Maximum records to retrieve per database. Default is 50.}
 
@@ -34,16 +55,72 @@ to resolve duplicate DOIs and fuzzy titles, and fuse metadata tags.}
 \item{progress}{Logical. If \code{TRUE} (default), prints progress status for each database queried.}
 
 \item{timeout}{Numeric. Maximum seconds allowed per API request. Default is 30.}
+
+\item{match_by}{Character vector. Matching criteria passed to \code{\link[=merge_bibliolatam]{merge_bibliolatam()}}:
+\code{"doi"} and/or \code{"title"}. Defaults to \code{c("doi", "title")}.}
+
+\item{similarity_threshold}{Numeric between 0 and 1. Minimum normalized string similarity
+passed to \code{\link[=merge_bibliolatam]{merge_bibliolatam()}} for fuzzy title matching. Default is 0.90.}
+
+\item{normalize_authors}{Logical. If \code{TRUE} (default), normalizes Luso-Hispanic author names
+across all queried repositories via \code{\link[=normalize_authors]{normalize_authors()}}.}
+
+\item{scielo_collections}{Character vector. SciELO national collections passed to
+\code{\link[=download_scielo_search]{download_scielo_search()}} (\code{"br"}, \code{"cl"}, \code{"es"}, \code{"cr"}, \code{"pe"}, \code{"uy"}, or \code{"all"}).
+Defaults to all six collections.}
+
+\item{doc_types}{Character vector or \code{NULL}. Optional post-retrieval filter on Document Type (\code{DT}),
+e.g. \code{c("ARTICLE", "THESIS", "DISSERTATION")}. Default is \code{NULL} (keep all types).}
+
+\item{languages}{Character vector or \code{NULL}. Optional post-retrieval filter on Language (\code{LA}),
+e.g. \code{c("PORTUGUESE", "SPANISH", "ENGLISH")}. Default is \code{NULL} (keep all languages).}
+
+\item{require_doi}{Logical. If \code{TRUE}, retains only records carrying a non-empty \code{DI} field. Default is \code{FALSE}.}
+
+\item{require_abstract}{Logical. If \code{TRUE}, retains only records carrying a non-empty \code{AB} field. Default is \code{FALSE}.}
+
+\item{synonyms}{Optional character vector (or semicolon/comma-separated string) of OR synonyms.}
+
+\item{exclude_terms}{Optional character vector (or semicolon/comma-separated string) of topics/terms to exclude (NOT).}
+
+\item{field}{Character scalar. Field scope: \code{"all"} (default), \code{"title"}, \code{"author"}, or \code{"source"}.}
+
+\item{expand_languages}{Logical. If \code{TRUE}, expands search terms across Portuguese, Spanish, and English.}
+
+\item{expand_targets}{Character vector of languages for cross-lingual expansion (\code{"pt"}, \code{"es"}, \code{"en"}).}
+
+\item{custom_expansions}{Optional character vector of user-edited expanded terms.}
+
+\item{openalex_api_key}{Optional OpenAlex API key passed to \code{download_dialnet()} and \code{download_teseo()}.}
+
+\item{crossref_mailto}{Optional contact email for the Crossref Polite Pool.}
+
+\item{spell_issns}{Optional character vector of ISSNs passed to \code{\link[=download_spell]{download_spell()}}.}
+
+\item{bdtd_degree}{Character scalar degree filter passed to \code{\link[=download_bdtd]{download_bdtd()}}: \code{"all"} (default),
+\code{"doctoralThesis"}, or \code{"masterThesis"}.}
+
+\item{dialnet_type}{Character scalar work type filter passed to \code{\link[=download_dialnet]{download_dialnet()}}: \code{"all"} (default),
+\code{"article"}, or \code{"article|review"}.}
+
+\item{openalex_oa_only}{Logical. If \code{TRUE}, restricts Dialnet and TESEO queries via OpenAlex to
+Open Access records (\code{is_oa:true}). Default is \code{FALSE}.}
+
+\item{progress_callback}{Optional function \verb{function(value, message, detail)} invoked in real time
+during query compilation, per-source fetching, deduplication, and filtering. Default is \code{NULL}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} containing the
-deduplicated and harmonized bibliographic records aggregated across the queried Latin American databases.
+deduplicated and harmonized bibliographic records aggregated across the queried databases,
+with a \code{"search_audit"} attribute containing query, source telemetry, and deduplication counts.
 }
 \description{
-Queries multiple Latin American bibliographic repositories (SciELO via Crossref API,
-BDTD, Oasisbr, and LA Referencia via VuFind API), parses and harmonizes their metadata
-into canonical \code{bibliometrixDB} format, and performs automated cross-database deduplication
-and metadata fusion using \code{\link[=merge_bibliolatam]{merge_bibliolatam()}}.
+Queries multiple Ibero-American bibliographic repositories (SciELO via Crossref API,
+SPELL via Crossref ISSN catalog, Dialnet and TESEO via OpenAlex, and BDTD, Oasisbr,
+and LA Referencia via VuFind API), supports structured boolean refinement
+(\code{synonyms}, \code{exclude_terms}, \code{field}), optional cross-lingual PT/ES/EN expansion,
+harmonizes metadata into canonical \code{bibliometrixDB} format, and performs automated
+cross-database deduplication and metadata fusion via \code{\link[=merge_bibliolatam]{merge_bibliolatam()}}.
 }
 \examples{
 \donttest{
