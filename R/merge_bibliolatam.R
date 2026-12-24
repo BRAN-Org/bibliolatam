@@ -95,6 +95,49 @@ clean_bib_locator <- function(x) {
   s
 }
 
+#' Transliterate Common Latin Accents to Pure ASCII Deterministically Across OSes
+#'
+#' Avoids platform-specific `iconv(..., to = "ASCII//TRANSLIT")` discrepancies on
+#' macOS `libiconv` (which returns `NA` on typographic punctuation or inserts
+#' apostrophes like `"secci'on"`).
+#'
+#' @param x Character vector.
+#' @return Lowercase ASCII-safe character vector (`NA` only where input is `NA`).
+#' @noRd
+bl_strip_accents_ascii <- function(x) {
+  if (is.null(x) || length(x) == 0L) return(character(0L))
+  out <- as.character(x)
+  is_na <- is.na(out)
+  if (all(is_na)) return(out)
+  s <- out[!is_na]
+  s <- tolower(enc2utf8(s))
+  from_chars <- paste0(
+    "\u00e1\u00e0\u00e2\u00e3\u00e4\u00e5",
+    "\u00e9\u00e8\u00ea\u00eb",
+    "\u00ed\u00ec\u00ee\u00ef",
+    "\u00f3\u00f2\u00f4\u00f5\u00f6",
+    "\u00fa\u00f9\u00fb\u00fc",
+    "\u00e7\u00f1\u00fd\u00ff"
+  )
+  to_chars <- paste0(
+    "aaaaaa",
+    "eeee",
+    "iiii",
+    "ooooo",
+    "uuuu",
+    "cnyy"
+  )
+  s <- chartr(from_chars, to_chars, s)
+  s <- gsub("\u00df", "ss", s, fixed = TRUE)
+  s <- gsub("[\u00e6]", "ae", s)
+  s <- gsub("[\u0153]", "oe", s)
+  # Replace any remaining non-ASCII bytes/punctuation safely with spaces (never NA)
+  s <- suppressWarnings(iconv(s, from = "UTF-8", to = "ASCII", sub = " "))
+  s[is.na(s)] <- ""
+  out[!is_na] <- s
+  out
+}
+
 #' Normalize title strings for fuzzy comparison
 #'
 #' @param titles Character vector of titles.
@@ -102,9 +145,7 @@ clean_bib_locator <- function(x) {
 #' @noRd
 normalize_title_str <- function(titles) {
   if (is.null(titles)) return(character(0L))
-  t <- tolower(trimws(as.character(titles)))
-  # remove acentos
-  t <- iconv(t, to = "ASCII//TRANSLIT")
+  t <- bl_strip_accents_ascii(trimws(as.character(titles)))
   # remove pontuacao e espacos multiplos
   t <- gsub("[^a-z0-9]", " ", t)
   t <- gsub("\\s+", " ", t)
@@ -113,6 +154,7 @@ normalize_title_str <- function(titles) {
   t <- gsub("\\bvol\\b", "volume", t)
   t <- gsub("\\bpt\\b", "parte", t)
   t <- gsub("\\bsecc?\\b", "secao", t)
+  t[is.na(t)] <- ""
   trimws(t)
 }
 
@@ -185,8 +227,7 @@ detect_pt_es_lang <- function(raw_titles, la_col = NULL, is_bilingual = NULL) {
   need_detect <- is.na(out) & !is_bilingual & !is.na(raw_titles) & nzchar(trimws(as.character(raw_titles)))
   if (any(need_detect)) {
     raw_low <- tolower(as.character(raw_titles[need_detect]))
-    ascii_low <- tolower(iconv(raw_low, to = "ASCII//TRANSLIT"))
-    ascii_low[is.na(ascii_low)] <- raw_low[is.na(ascii_low)]
+    ascii_low <- bl_strip_accents_ascii(raw_low)
 
     pt_ortho <- grepl("[\u00e7\u00e3\u00f5\u00ea\u00f4]", raw_low)
     pt_digraph <- grepl("(nh|lh)[aeiou]", ascii_low)
@@ -296,8 +337,7 @@ extract_author_surnames <- function(au_str) {
       }
     }
 
-    sn_norm <- tolower(trimws(sn))
-    sn_norm <- iconv(sn_norm, to = "ASCII//TRANSLIT")
+    sn_norm <- bl_strip_accents_ascii(trimws(sn))
     sn_clean <- gsub("[^a-z]", "", sn_norm)
     non_distinctive <- c("anonymous", "anonimo", "desconhecido", "na", sufixos,
                          "san", "santa", "santo", "sao", "van", "von")
@@ -894,10 +934,10 @@ merge_bibliolatam <- function(df1,
     if (similarity_threshold > 0 && length(unmatched_1) > 0L) {
       for (i_l in unmatched_1) {
         l1_i <- titles1_lens[i_l]
-        if (l1_i >= 15L) {
+        if (!is.na(l1_i) && l1_i >= 15L) {
           min_l_i <- ceiling(l1_i * similarity_threshold)
           max_l_i <- floor(l1_i / similarity_threshold)
-          total_cartesian_len_pruned <- total_cartesian_len_pruned + sum(titles2_lens < min_l_i | titles2_lens > max_l_i)
+          total_cartesian_len_pruned <- total_cartesian_len_pruned + sum(titles2_lens < min_l_i | titles2_lens > max_l_i, na.rm = TRUE)
         }
       }
     }
