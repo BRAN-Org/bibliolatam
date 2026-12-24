@@ -1,51 +1,48 @@
 # CRAN Submission Comments
 
-## Package: bibliolatam 1.0.0
+## Package: bibliolatam 1.1.0
 
-## Resubmission Summary
+## Release Summary
 
-This is a resubmission addressing reviewer feedback from Leonore Hochhauser.
+This is a minor feature and compatibility update to `bibliolatam` (`1.0.0 -> 1.1.0`):
 
-### Changes made in response to reviewer comments:
+1. **New data sources & SPELL v2 API**:
+   - Added Dialnet (`download_dialnet()`, `read_dialnet()`) and TESEO (`download_teseo()`, `read_teseo()`) via OpenAlex and local RIS/BibTeX/CSV/HTML parsers.
+   - Added `download_spell()` querying Crossref with a curated ISSN catalog (`inst/extdata/spell_issns.csv`), plus academic degree filtering in `download_bdtd()`.
+2. **Structured query engine & exporters**:
+   - Added `build_bibliolatam_query()`, `expand_query_multilingual()`, `read_bibliolatam()`, `export_ris()`, `export_bibtex()`, `export_prisma_report()`, and `bibliolatam_last_run()`.
+   - Escaped LaTeX special characters (`&`, `%`, `_`) in `export_bibtex()` text fields and ensured POSIX trailing newline in `export_prisma_report()` JSON output.
+3. **Redesigned standalone Shiny workbench (`run_app()`)**:
+   - Externalized modular CSS/JS assets under `inst/app/www/` via `htmltools::htmlDependency()`, split sidebar/inspector modules, added Simple vs. Advanced search modes, PRISMA 3-state screening, local sessions (redirected to `tempdir()` during `TESTTHAT` and `R CMD check`), and portable `.rds` snapshots.
+4. **CRAN policy & `bibliometrix` compatibility fixes**:
+   - Fixed mixed-case Latin American affiliation extraction in `as_bibliometrix()` (`AU_UN`, `AU1_UN`, `AU_CO`, `AU1_CO`) so `bibliometrix::biblioAnalysis()` runs cleanly without `Affiliation_frac$Frequency` errors.
+   - Restored explicit `\value{}` documentation in `man/as_bibliometrix.Rd` (all exported function `.Rd` files include `\value{}`).
+   - Replaced hardcoded package user-agent strings with dynamic `utils::packageVersion("bibliolatam")`.
 
-1. **Missing `\value` tags and output structure documentation**:
-   - Added explicit `\value{No return value, called for side effects (registers reactive observers in the Shiny session).}` to all Shiny server modules, specifically fixing `bibliolatamMergeServer.Rd`, `omnisearchServer.Rd`, and `redalycServer.Rd` as requested, as well as `scieloServer.Rd`, `bdtdServer.Rd`, and `oasisbrServer.Rd`.
-   - Documented the exact S3 class (`shiny.tag.list`) and HTML layout for all UI modules (`bibliolatamMergeUI`, `omnisearchUI`, `redalycUI`, `scieloUI`, `bdtdUI`, `oasisbrUI`, `bibliolatamInfoUI`).
-   - Expanded `@return` descriptions across all parsing and conversion functions (`read_redalyc`, `read_scielo`, `read_scielo_jats`, `read_bdtd`, `read_oasisbr`, `read_spell`, `as_bibliometrix`, `merge_bibliolatam`, `export_biblioshiny`, `download_scielo_jats`, `download_scielo_search`, `download_bdtd`, `download_oasisbr`, `download_lareferencia`, `omnisearch_bibliolatam`), detailing the output S3 class (`c("bibliometrixDB", "data.frame")`), standard WoS/bibliometrix field tags (`AU`, `TI`, `SO`, `PY`, `CR`, `UT`, etc.), and their semantic meaning.
+### Rationale for `\donttest{}`
 
-2. **Interactive functions wrapped in `if (interactive())`**:
-   - Replaced `\dontrun{}` with `if (interactive()) { ... }` in `run_app()` and all Shiny UI and server module examples so users and automated checkers clearly see that these functions are meant for interactive sessions.
+`\donttest{}` is used exclusively in the 9 functions that query remote public REST APIs over HTTP:
+- `download_scielo_search()` (Crossref REST API)
+- `download_scielo_jats()` (SciELO XML endpoint)
+- `download_spell()` (Crossref REST API with curated ISSNs)
+- `download_dialnet()` (OpenAlex REST API)
+- `download_teseo()` (OpenAlex REST API)
+- `download_bdtd()` (IBICT VuFind API)
+- `download_oasisbr()` (IBICT VuFind API)
+- `download_lareferencia()` (LA Referencia VuFind API)
+- `omnisearch_bibliolatam()` (Federated multi-source queries across the endpoints above)
 
-3. **Removal of commented-out code lines in `\examples{}`**:
-   - In `read_redalyc.Rd`, removed all commented-out code lines. Added a representative Latin American BibTeX toy fixture (`inst/extdata/redalyc_sample.bib`) and an active, regularly executed toy example using `system.file("extdata", "redalyc_sample.bib", package = "bibliolatam")`.
-   - Verified that no commented-out code lines exist in any `.Rd` files across the package.
-
-4. **Rationale for `\donttest{}`**:
-   - `\donttest{}` is used exclusively in the 6 functions that query remote public REST APIs over HTTP:
-     - `download_scielo_search()` (Crossref REST API)
-     - `download_scielo_jats()` (SciELO XML endpoint)
-     - `download_bdtd()` (IBICT VuFind API)
-     - `download_oasisbr()` (IBICT VuFind API)
-     - `download_lareferencia()` (LA Referencia VuFind API)
-     - `omnisearch_bibliolatam()` (Federated multi-source queries across the endpoints above)
-   - These functions depend on external public web services and live internet connections. They are wrapped in `\donttest{}` with defensive `tryCatch()` to prevent check failures when internet access is unavailable or when remote servers exceed 5 seconds due to network latency or rate limits.
-   - All local parsing functions (`read_scielo`, `read_scielo_jats`, `read_spell`, `read_bdtd`, `read_oasisbr`, `read_redalyc`, `as_bibliometrix`, `merge_bibliolatam`, `normalize_authors`) execute unconditionally using bundled toy files in `inst/extdata/` in less than 0.1 seconds.
-
-5. **GPL-3.0 URL in `README.md`**:
-   - The URL `https://www.gnu.org/licenses/gpl-3.0` was originally included in `README.md` to reference the GNU General Public License v3.0 terms in the context of the repository's dual licensing (GPL-3.0 for software code, CC BY-NC-SA 4.0 for scientometric fixtures).
-   - In response to the reviewer's query and to eliminate transient network connection resets by `gnu.org` during CRAN's incoming URL check (`libcurl error 35`), this external URL has been removed from `README.md`, replacing it with standard plain-text references and internal anchor links.
+All local parsers, query builders, exporters, diagnostics, and merge routines execute unconditionally against bundled fixtures in `inst/extdata/` and temporary directories.
 
 ---
 
 ## Test Environments
-- Ubuntu 24.04 LTS (x86_64-pc-linux-gnu), R 4.4.x / R-devel 4.6.x (Docker & GitHub Actions CI)
-- Windows 11 (x86_64-w64-mingw32), R 4.4.x
-- macOS 14 Sonoma (aarch64-apple-darwin23), R 4.4.x
+- Ubuntu 24.04 LTS (x86_64-pc-linux-gnu), R-release & R-devel (Docker & GitHub Actions)
+- Windows (x86_64-w64-mingw32), R-release (GitHub Actions)
+- macOS (aarch64-apple-darwin), R-release (GitHub Actions)
 
 ## R CMD check Results
-Status: 0 ERRORS | 0 WARNINGS | 1 NOTE
-
-- 1 NOTE: New submission (incoming feasibility check).
+Status: 0 ERRORS | 0 WARNINGS | 0 NOTES
 
 ## Downstream Dependencies
-There are currently no reverse dependencies (initial release).
+There are currently no reverse dependencies.

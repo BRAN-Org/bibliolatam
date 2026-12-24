@@ -6,6 +6,8 @@
   <a href="https://github.com/BRAN-Org/bibliolatam/blob/main/README.es.md"><img src="https://raw.githubusercontent.com/BRAN-Org/bibliolatam/main/docs/assets/badge-espanol.svg" alt="Versión en Español" height="28" /></a>
 </p>
 
+[![CRAN status](https://www.r-pkg.org/badges/version/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23623700.svg)](https://doi.org/10.5281/zenodo.23623700)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](#gobernanza-y-principios)
 
@@ -46,7 +48,7 @@ Debido a que el núcleo de `bibliometrix` restringe deliberadamente sus converti
 |:---|:---:|:---:|
 | **¿Requiere `bibliometrix` instalado?** | ❌ No (Solo R + Shiny/jsonlite) | ✅ Sí (`bibliometrix` >= 4.0.0) |
 | **Aplicación Web Interactiva** | ✅ `bibliolatam::run_app()` (Trilingüe EN/PT/ES) | ✅ Interfaz de `biblioshiny` |
-| **Búsqueda Federada en Línea (Omnisearch)** | ✅ Sí (SciELO, BDTD, Oasisbr, LA Referencia) | ✅ Sí |
+| **Búsqueda Federada en Línea (Omnisearch)** | ✅ Sí (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia) | ✅ Sí |
 | **Carga de Archivos Locales (XML/CSV/RIS/BibTeX)** | ✅ Sí | ✅ Sí |
 | **Extracción de Referencias Citadas (`CR`)** | ✅ Sí (XML JATS SciELO) | ✅ Sí |
 | **Normalización de Autores Regionales** | ✅ Sí (`normalize_authors`) | ✅ Sí |
@@ -62,11 +64,13 @@ Debido a que el núcleo de `bibliometrix` restringe deliberadamente sus converti
 
 ```text
 [ Fuentes Latinoamericanas e Ibéricas ]
-├── SciELO          (Archivos: CSV, JATS XML | APIs: Crossref works, XMLs NLM)
-├── BDTD / Oasisbr  (Archivos: CSV, TSV      | APIs: IBICT VuFind Solr)
+├── SciELO          (Archivos: CSV, JATS XML      | APIs: Crossref works, XMLs NLM)
+├── SPELL / ANPAD   (Archivos: CSV, RIS, BibTeX   | APIs: Crossref ISSNs curados)
+├── Dialnet         (Archivos: RIS, BibTeX, CSV   | APIs: OpenAlex S4306401293)
+├── BDTD / Oasisbr  (Archivos: CSV, TSV           | APIs: IBICT VuFind Solr)
+├── TESEO           (Archivos: CSV, HTML, RIS/Bib | APIs: OpenAlex tesis ES)
 ├── LA Referencia   (APIs: VuFind REST v1 para 12 redes nacionales)
-├── Redalyc         (Archivos: BibTeX, RIS, CSV)
-└── SPELL / ANPAD   (Archivos: CSV)
+└── Redalyc         (Archivos: BibTeX, RIS, CSV)
          │
          ▼
 [ Motor bibliolatam (Independiente) ]
@@ -90,7 +94,13 @@ Debido a que el núcleo de `bibliometrix` restringe deliberadamente sus converti
 
 ## Instalación
 
-Instale la versión estable de desarrollo directamente desde GitHub:
+Instale la versión oficial directamente desde CRAN:
+
+```r
+install.packages("bibliolatam")
+```
+
+O instale la versión de desarrollo desde GitHub:
 
 ```r
 # Usando remotes
@@ -114,13 +124,15 @@ pak::pkg_install("BRAN-Org/bibliolatam")
 
 | Fuente | Ámbito Geográfico | Tipología | Modo de Ingesta | Capacidades Clave |
 |:---|:---|:---|:---|:---|
-| **SciELO** | América Latina, Caribe, Península Ibérica | Artículos de Revistas | Archivo (`read_scielo`, `read_scielo_jats`) y API (`download_scielo_search`, `download_scielo_jats`) | Referencias citadas (`CR`) extraídas de XML NLM/JATS; búsqueda en línea por DOI vía Crossref (`10.1590`). |
-| **BDTD** | Brasil | Tesis y Disertaciones | Archivo (`read_bdtd`) y API REST (`download_bdtd`) | Asesores académicos (`RP`), mapeo de grado (`DT` como THESIS/DISSERTATION), paginación VuFind Solr. |
+| **SciELO** | América Latina, Caribe, Península Ibérica | Artículos de Revistas | Archivo (`read_scielo`, `read_scielo_jats`) y API (`download_scielo_search`, `download_scielo_jats`) | Referencias citadas (`CR`) extraídas de XML NLM/JATS; búsqueda vía Crossref en 6 prefijos DOI nacionales (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`). |
+| **SPELL (ANPAD)** | Brasil | Administración, Contabilidad y Turismo | Archivo (`read_spell`) y API (`download_spell`) | Catálogo curado de ISSNs vía Crossref con filtro por área/ISSN, detección de delimitadores y separación de páginas (`BP`/`EP`). |
+| **Dialnet** | Iberoamérica | Revistas y Revisiones | Archivo (`read_dialnet`) y API (`download_dialnet`) | Búsqueda en línea vía OpenAlex (`S4306401293`) con filtro de acceso abierto/tipología y parser nativo RIS/BibTeX/CSV. |
+| **BDTD** | Brasil | Tesis y Disertaciones | Archivo (`read_bdtd`) y API REST (`download_bdtd`) | Asesores académicos (`RP`), filtro de grado (`masterThesis`/`doctoralThesis`), paginación VuFind Solr. |
+| **TESEO** | España | Tesis Doctorales | Archivo (`read_teseo`) y API (`download_teseo`) | Tesis doctorales españolas vía OpenAlex y parser CSV/HTML/RIS/BibTeX mapeando directores en `RP`. |
 | **Oasisbr** | Brasil | Artículos, Tesis, Informes | Archivo (`read_oasisbr`) y API REST (`download_oasisbr`) | Portal brasileño de publicaciones en acceso abierto, normalización tipológica. |
 | **LA Referencia** | 12 Países (AR, BR, CL, CO, CR, EC, ES, MX, PA, PE, SV, UY) | Redes Nacionales de Repositorios | API REST (`download_lareferencia`) | Consulta federada cosechando de las redes nacionales de repositorios latinoamericanos. |
 | **Redalyc / AmeliCA** | Iberoamérica | Revistas Diamante | Archivo (`read_redalyc`) | Formatos BibTeX (`.bib`), RIS (`.ris`) y CSV con normalización de apellidos compuestos. |
-| **SPELL (ANPAD)** | Brasil | Administración y Economía | Archivo (`read_spell`) | Exportaciones tabulares, detección automática de delimitadores (`;`, `,`, `\t`) y codificación (Latin-1/UTF-8). |
-| **Omnisearch** | Regional (Multi-Base) | Todas las Tipologías | Función R y Panel Shiny | Búsqueda federada simultánea (SciELO, BDTD, Oasisbr, LA Referencia) con filtro temporal en la API y desduplicación. |
+| **Omnisearch** | Regional (Multi-Base) | Todas las Tipologías | Función R y Workbench Shiny | Búsqueda federada simultánea (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr y LA Referencia) con constructor booleano/trilingüe, cribado PRISMA y exportación CSV/RData/RIS/BibTeX/PRISMA-S. |
 
 ---
 
