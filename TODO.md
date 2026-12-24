@@ -1,13 +1,65 @@
 # TODO - bibliolatam
 
+## Roadmap v1.1.1 — Hardening, Arquitetura Modular, Encoding Multi-OS & Resiliência de APIs
+
+Planejamento baseado na auditoria pós-`v1.1.0` (merge/arquitetura, suporte multilíngue/encoding e contratos de APIs), na ordem recomendada de execução:
+
+### Etapa 1 — Encoding Determinístico Multi-OS & Suporte Multilíngue
+- [ ] Promover `bl_strip_accents_ascii()` a helper interno compartilhado do pacote em `R/utils_sources.R` e substituir todas as chamadas restantes de `iconv(..., to = "ASCII//TRANSLIT")` em:
+  - `R/read_bdtd.R:63`
+  - `R/read_scielo.R:56`
+  - `R/read_spell.R:66`
+  - `R/read_dialnet.R:60`
+  - `R/read_redalyc.R:251`
+  - `R/read_teseo.R:119`
+  - `R/query_engine.R:79`
+  - `R/mod_omnisearch_inspector.R:169`
+  - `R/shiny_omnisearch.R:664`
+  (evita `NA` e apóstrofos do `libiconv` no macOS ao mapear cabeçalhos acentuados e termos de busca).
+- [ ] Eliminar todo `iconv(..., from = "")` (dependente do locale do sistema em Windows não-UTF-8), trocando por `enc2utf8()` e `from = "UTF-8"` explícito.
+- [ ] Endurecer a detecção de encoding na leitura de arquivos antes do fallback para `latin1`: validar UTF-8 (`validUTF8()` / checagem estrita de bytes ou `readr::guess_encoding`) antes de cair para `latin1`, prevenindo corrupção silenciosa em catalão, galego, quéchua e outros idiomas multibyte.
+- [ ] Refinar a heurística lexical `PT/ES` (`detect_pt_es_lang()`) para evitar falsos positivos em títulos em catalão e galego.
+- [ ] Preservar tokens de alfabetos não-latinos (grego, cirílico, etc.) na normalização de títulos para que registros distintos não colapsem em strings vazias.
+
+### Etapa 2 — Unificação do Cliente HTTP (`VuFind`), Rate-Limit (`HTTP 429`) & Paginação por Cursor (`OpenAlex`)
+- [ ] Refatorar `query_vufind_api()` (`R/download_vufind.R`, base de `download_bdtd()`, `download_oasisbr()` e `download_lareferencia()`) para usar `bl_http_get_text()` em vez de `url()` direto sem retry, herdando timeout unificado, retries com backoff exponencial e `bl_user_agent()`.
+- [ ] Adicionar tratamento de `HTTP 429 Too Many Requests` e leitura do cabeçalho `Retry-After` em `bl_http_get_text()` (`R/utils_sources.R`).
+- [ ] Migrar os conectores OpenAlex (`download_dialnet()` e `download_teseo()`) de paginação por `page` (cap de 10.000 resultados no OpenAlex) para paginação por cursor (`cursor=*` -> `meta$next_cursor`).
+
+### Etapa 3 — Extração Única de Guardrails no Merge & Normalização Canônica de `DT`
+- [ ] Extrair helper único `apply_guardrails(i, cand_indices, ctx)` para unificar as regras de conflito de DOI, incompatibilidade de `DT`, janela de ano (`PY`), partes/volumes/séries, colisão `PT <-> ES` e compatibilidade de sobrenomes, eliminando a duplicação atual entre os estágios de título e estrutural em `deduplicate_internal()` (~400 linhas) e `merge_bibliolatam()`.
+- [ ] Normalizar canonicamente `DT` na entrada antes dos guardrails (`"Tese"`, `"doctoralThesis"`, `"Dissertação"`, `"article"`, etc. -> `"THESIS"`, `"DISSERTATION"`, `"ARTICLE"` em inglês maiúsculo), impedindo que saídas não-normalizadas de parsers escapem do bloqueio documental.
+
+### Etapa 4 — Modularização de Arquivos Grandes & Blocking Sub-Quadrático
+- [ ] Dividir `R/merge_bibliolatam.R` (1.322 linhas) em:
+  - `R/merge_normalize.R` (helpers de normalização de DOI, título, autor, `DT` e acentos)
+  - `R/merge_dedup.R` (`apply_guardrails`, blocking, `deduplicate_internal`, `merge_bibliolatam`)
+  - `R/merge_fuse.R` (fusão de metadados)
+- [ ] Modularizar `R/shiny_omnisearch.R` (2.602 linhas), extraindo a etapa `Qualidade & PRISMA-S`, gráficos de síntese e modais de exportação para submódulos `R/mod_omnisearch_*.R`.
+- [ ] Implementar *blocking* pré-loop por `(ano_bucket, primeira_palavra_significativa)` (com suporte aos segmentos de títulos bilíngues) para evitar varredura $O(n^2)$ em corpora com dezenas de milhares de registros.
+
+### Etapa 5 — Fusão de Metadados com Prioridade por Fonte e Completude
+- [ ] Substituir a fusão ingênua em `R/merge_fuse.R` ("apenas preenche campo vazio + união de `CR` e `DE`") por fusão guiada por prioridade de fonte e completude de metadados (ex.: priorizar `AB`, `SO`, `VL`/`IS`/`BP`/`EP` e `C1` estruturados de SciELO/Crossref sobre metadados rasos de repositórios, escolhendo o `C1`/`AB` mais completo em caso de empate).
+
+### Etapa 6 — Testes de Contrato Offline, Monitor Semanal de APIs na CI & Check Pré-CRAN `1.1.1`
+- [x] Limpar artefatos locais antigos fora de versão (`bibliolatam_0.1.0.9000.tar.gz`, `bibliolatam.Rcheck/` e `..Rcheck/`).
+- [ ] Criar testes de contrato offline por API com fixtures reais gravadas (`httptest2` ou `vcr`/JSON+XML reais) para Crossref/SciELO, Crossref/SPELL, OpenAlex/Dialnet (`S4306401293`), OpenAlex/TESEO e VuFind BDTD/Oasisbr/LA Referencia, permitindo que a CI padrão detecte mudanças de formato sem rede.
+- [ ] Adicionar validação explícita de existência e cobertura dos Source IDs do OpenAlex (ex.: `S4306401293` para Dialnet).
+- [ ] Adicionar workflow agendado semanal (`.github/workflows/api-contract-monitor.yml`) que chama cada API ao vivo e abre issue automática no GitHub caso o schema mude.
+- [ ] Executar `R CMD check --as-cran` limpo para `1.1.1` (gerando `00check.log` atualizado com `gabrielngama@gmail.com`).
+- [ ] Rodar pré-voo no Win-Builder (`R-release` e `R-devel`) e submeter atualização `1.1.1` no CRAN (`cransubmit`).
+
 ## Parsers & Data Adapters
-- [x] SPELL / ANPAD parser (`read_spell`)
+- [x] SPELL / ANPAD parser (`read_spell`) and Crossref ISSN search client (`download_spell`)
 - [x] SciELO tabular CSV parser (`read_scielo`)
 - [x] SciELO NLM/JATS XML parser (`read_scielo_jats`) with Cited References (`CR`) extraction
 - [x] Direct automated XML retrieval helper (`download_scielo_jats`): download raw XMLs from official SciELO endpoints by vector of DOIs or PID article identifiers
 - [x] BDTD / Oasisbr tabular and OAI-PMH thesis/dissertation parser (`read_bdtd` / `read_oasisbr`)
 - [x] Redalyc / AmeliCA metadata parser (`read_redalyc`)
 - [x] LA Referencia regional aggregator parser and API client (`download_lareferencia`)
+- [x] Dialnet OpenAlex connector and offline parser (`download_dialnet` / `read_dialnet`)
+- [x] TESEO OpenAlex connector and offline parser (`download_teseo` / `read_teseo`)
+- [x] Unified multi-file auto-detecting reader (`read_bibliolatam`)
 - [x] SciELO Crossref search client (`download_scielo_search`)
 - [x] Federated Latin American Omnisearch engine (`omnisearch_bibliolatam`)
 - [x] Cross-database deduplication & metadata fusion engine (`merge_bibliolatam`)
@@ -22,7 +74,7 @@
 
 ## CRAN Submission Readiness
 - [x] Standardize `DESCRIPTION` (`Imports` for `jsonlite`/`utils`/`tools`, compliant Description text)
-- [x] Harmonize versioning across code, docs, and HTTP User-Agents (`1.0.0`)
+- [x] Harmonize versioning across code, docs, and dynamic HTTP User-Agents (`utils::packageVersion("bibliolatam")`, `1.1.0+`)
 - [x] Update maintainer details (`Gabriel Gama <gabrielngama@gmail.com>`), ORCID (`0009-0000-3113-9820`), and institutional contribution (`BRAN Org` as `ctb`) across `DESCRIPTION`, `CITATION`, `CITATION.cff`, and `.zenodo.json`
 - [x] Archive package on Zenodo and register permanent DOI (`10.5281/zenodo.23623700`)
 - [x] Add executable `@examples` to all 28 exported functions in Roxygen documentation
@@ -31,11 +83,10 @@
 - [x] Make Shiny server modules resilient to standalone mode (`values = NULL` fallback)
 - [x] Create `cran-comments.md` documenting testing environments and check results
 - [x] Create introductory package vignette (`vignettes/introduction-to-bibliolatam.Rmd`)
-- [ ] Pre-flight submission check via Win-Builder (`R-release` and `R-devel`)
-- [ ] Official CRAN submission form submission (`cransubmit`)
+- [x] Publish initial CRAN release (`1.0.0`)
 
 ## Developer Tooling & Agent Guidelines
-- [x] Create `AGENTS.md`: repository architecture, code standards, and execution protocols for AI coding agents
+- [x] Maintain local `AGENTS.md` (unversioned via `.gitignore` and `.Rbuildignore`, never distributed in the repository or CRAN tarball)
 
 ## Internationalization (i18n) & Multilingual Documentation
 - [x] Dedicated trilingual engine (`R/i18n.R`) supporting English (`en`), Portuguese (`pt`), and Spanish (`es`)
@@ -43,7 +94,7 @@
 - [x] Full Spanish documentation (`README.es.md`) and trilingual navigation badges across all README files
 - [x] Unit test coverage for translations and localized UI components (`test-i18n.R`)
 
-## Post-CRAN Roadmap (v1.1.0+)
+## Post-CRAN Roadmap (v1.1.0)
 - [x] **Passo 1 (Anti-Falso Positivo)**: Guardrails determinísticos no `merge_bibliolatam`:
   - Detecção e bloqueio de discrepância entre séries e numerais ordinais (`Parte I` vs `Parte II`, `Parte 1` vs `Parte 2`).
   - Bloqueio por sobreposição de sobrenomes de autores com tolerância fonética a grafias comuns (ex.: `Sousa` vs `Souza`).
