@@ -14,3 +14,9 @@
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Local agent & design scratch files
+AGENTS.md
+agent.md
+design/
+..Rcheck/
