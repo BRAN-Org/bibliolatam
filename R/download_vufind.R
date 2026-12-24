@@ -62,7 +62,7 @@ query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NU
   req_url <- paste0(base_url, "?", params)
 
   conn <- tryCatch(
-    url(req_url, open = "rb", headers = c("User-Agent" = "bibliolatam/1.0.0 (https://github.com/BRAN-Org/bibliolatam)")),
+    url(req_url, open = "rb", headers = c("User-Agent" = bl_user_agent(contact = "https://github.com/BRAN-Org/bibliolatam"))),
     error = function(e) {
       stop(sprintf("Falha de conexao com o endpoint IBICT (%s): %s", base_url, e$message), call. = FALSE)
     }

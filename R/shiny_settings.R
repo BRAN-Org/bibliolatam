@@ -73,8 +73,7 @@ settingsUI <- function(lang = "en") {
             ),
             shiny::actionButton(
               "settingsCheckApisBtn",
-              label = shiny::tags$span(bl_i18n("settings_check_apis", lang), `data-i18n` = "settings_check_apis"),
-              icon = shiny::icon("heartbeat"),
+              label = shiny::tagList(bl_icon("check-circle", 14), shiny::tags$span(bl_i18n("settings_check_apis", lang), `data-i18n` = "settings_check_apis")),
               class = "btn-primary-clean"
             ),
             shiny::uiOutput("settingsApiStatusUI")
@@ -102,14 +101,12 @@ settingsUI <- function(lang = "en") {
               style = "display:flex;gap:8px;flex-wrap:wrap;",
               shiny::actionButton(
                 "settingsResetBtn",
-                label = shiny::tags$span(bl_i18n("omni_adv_reset", lang), `data-i18n` = "omni_adv_reset"),
-                icon = shiny::icon("undo"),
+                label = shiny::tagList(bl_icon("rotate-ccw", 14), shiny::tags$span(bl_i18n("omni_adv_reset", lang), `data-i18n` = "omni_adv_reset")),
                 class = "btn-subtle"
               ),
               shiny::actionButton(
                 "settingsClearSessionBtn",
-                label = shiny::tags$span(bl_i18n("settings_clear_session", lang), `data-i18n` = "settings_clear_session"),
-                icon = shiny::icon("trash"),
+                label = shiny::tagList(bl_icon("trash", 14), shiny::tags$span(bl_i18n("settings_clear_session", lang), `data-i18n` = "settings_clear_session")),
                 class = "btn-subtle",
                 style = "color: var(--danger-accent, #b91c1c);"
               )
@@ -235,7 +232,7 @@ settingsServer <- function(input, output, session, values = NULL, settings = NUL
         shiny::span(
           shiny::tags$span(style = sprintf("display:inline-block;width:6px;height:6px;border-radius:50%%;background:%s;margin-right:6px;", dot)),
           lbl,
-          style = "font-family:var(--font-mono);font-size:0.786rem;color:var(--text-muted);"
+          style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:0.786rem;font-weight:500;color:var(--text-muted);"
         )
       )
     })

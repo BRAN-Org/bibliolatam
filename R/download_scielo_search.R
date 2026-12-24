@@ -146,7 +146,7 @@ download_scielo_search <- function(query,
       "&offset=", as.integer(offset)
     )
 
-    h <- c("User-Agent" = "bibliolatam/1.0.0 (mailto:gabrielngama@gmail.com)")
+    h <- c("User-Agent" = bl_user_agent())
 
     conn <- tryCatch(
       url(req_url, open = "rb", headers = h),

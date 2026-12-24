@@ -33,7 +33,13 @@ test_that("omnisearchUI returns valid Shiny tags, clean title, 2-column Advanced
   expect_true(grepl("omniAdvancedPanel", ui_str, fixed = TRUE))
   expect_true(grepl("display: none;", ui_str, fixed = TRUE))
   expect_true(grepl("omniAdvancedChevron", ui_str, fixed = TRUE))
-  expect_true(grepl("slideToggle(250)", ui_str, fixed = TRUE))
+  expect_true(grepl("dw-acc-body-wrap", ui_str, fixed = TRUE))
+  wb_js_path <- system.file("app", "www", "js", "workbench.js", package = "bibliolatam")
+  expect_true(nzchar(wb_js_path) && file.exists(wb_js_path))
+  wb_js <- paste(readLines(wb_js_path, warn = FALSE), collapse = "\n")
+  expect_true(grepl("omniToggleAdvanced", wb_js, fixed = TRUE))
+  expect_true(grepl("bl-prog-card", wb_js, fixed = TRUE))
+  expect_false(grepl("addCustomMessageHandler\\([^,]+,\\s*function\\s*\\(\\s*\\)", wb_js, perl = TRUE))
   expect_true(grepl("omniDocTypeFilter", ui_str, fixed = TRUE))
   expect_true(grepl("omniLanguageFilter", ui_str, fixed = TRUE))
   expect_true(grepl("omniRequireDoi", ui_str, fixed = TRUE))
@@ -53,8 +59,11 @@ test_that("omnisearchUI returns valid Shiny tags, clean title, 2-column Advanced
   # Square '?' hover tooltip badges & instant popover boxes for every setting
   expect_true(grepl('class="bl-help-badge"', ui_str, fixed = TRUE))
   expect_true(grepl('class="bl-help-tooltip"', ui_str, fixed = TRUE))
-  expect_true(grepl(".bl-help-badge:hover .bl-help-tooltip", ui_str, fixed = TRUE))
-  expect_true(grepl("bl-tip-bottom", ui_str, fixed = TRUE))
+  comp_css_path <- system.file("app", "www", "css", "components.css", package = "bibliolatam")
+  expect_true(nzchar(comp_css_path) && file.exists(comp_css_path))
+  comp_css <- paste(readLines(comp_css_path, warn = FALSE), collapse = "\n")
+  expect_true(grepl(".bl-help-badge:hover .bl-help-tooltip", comp_css, fixed = TRUE))
+  expect_true(grepl("bl-tip-bottom", wb_js, fixed = TRUE))
   expected_tooltips <- c(
     "omni_help_dedup", "omni_help_enrich_cr",
     "omni_help_doc_types", "omni_help_languages",
@@ -69,13 +78,29 @@ test_that("omnisearchUI returns valid Shiny tags, clean title, 2-column Advanced
     )
   }
 
-  # Reversible collapse toggle contract (matches other bibliolatam Shiny modules)
-  expect_true(grepl("omnisearchTogglePanel", ui_str))
-  expect_true(grepl("omnisearchContent", ui_str))
-  expect_true(grepl('data-i18n-title="btn_collapse"', ui_str, fixed = TRUE))
-  expect_true(grepl("slideToggle(300)", ui_str, fixed = TRUE))
-  expect_true(grepl("fa-chevron-down", ui_str, fixed = TRUE))
-  expect_true(grepl("fa-chevron-up", ui_str, fixed = TRUE))
+  # Obsolete panel collapse toggle removed; Simple/Advanced sidebar controls present
+  expect_false(grepl("omnisearchTogglePanel", ui_str, fixed = TRUE))
+  expect_true(grepl("omnisearchContent", ui_str, fixed = TRUE))
+  expect_true(grepl("dwSearchModeSeg", ui_str, fixed = TRUE))
+  expect_true(grepl("dwModeSimpleBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwModeAdvBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwScopePresetSeg", ui_str, fixed = TRUE))
+  expect_true(grepl("dwSourcePillsWrap", ui_str, fixed = TRUE))
+  expect_true(grepl("dwExtraQueryRows", ui_str, fixed = TRUE))
+  expect_true(grepl("dwAddAndRowBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwAddOrRowBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwAddNotRowBtn", ui_str, fixed = TRUE))
+  expect_true(grepl("dwLiveFormulaPreview", ui_str, fixed = TRUE))
+  expect_true(grepl("dwHistoryDrawer", ui_str, fixed = TRUE))
+  expect_true(grepl("omniDownloadProject", ui_str, fixed = TRUE))
+  expect_true(grepl("omniProjectUpload", ui_str, fixed = TRUE))
+  expect_true(grepl("dwAccFilters", ui_str, fixed = TRUE))
+  expect_true(grepl("dwAccTech", ui_str, fixed = TRUE))
+  expect_true(grepl("dwAccLocalFiles", ui_str, fixed = TRUE))
+  expect_false(grepl("dwLPanelQuery", ui_str, fixed = TRUE))
+  expect_false(grepl("dwLTabSources", ui_str, fixed = TRUE))
+  expect_false(grepl("dwCenterDupBtn", ui_str, fixed = TRUE))
+  expect_false(grepl("dwStepDedup", ui_str, fixed = TRUE))
 })
 
 test_that("omnisearchServer hides preview empty-match message before any search is run", {
@@ -113,10 +138,12 @@ test_that("omnisearchServer does not use destructive removeUI on toggle and pres
     omni_stats(list(total = 2L, sources = "scielo: 2", timespan = "2022 - 2023", unique_authors = 2L))
     session$flushReact()
 
-    session$setInputs(omnisearchTogglePanel = 1L)
-    session$setInputs(omnisearchTogglePanel = 2L)
-    session$setInputs(omnisearchTogglePanel = 3L)
+    session$setInputs(omniScopePreset = "articles")
     session$flushReact()
+    expect_equal(omni_scope_preset(), "articles")
+    session$setInputs(omniScopePreset = "all")
+    session$flushReact()
+    expect_equal(omni_scope_preset(), "all")
 
     expect_equal(nrow(omni_data()), 2L)
     expect_equal(preview_filtered_data()$TI, c("Artigo Toggle 1", "Artigo Toggle 2"))
@@ -206,14 +233,14 @@ test_that("omnisearchServer preview filtering, search, pagination, and bounds wo
 
     expect_equal(nrow(preview_filtered_data()), 12L)
     expect_equal(omni_preview_page(), 1L)
-    expect_true(grepl("Page 1 of 2 \\(12 items\\)", output$omniPreviewPageInfoText$html))
+    expect_true(grepl("Page 1 of 2 \u00b7 12 records", output$omniPreviewPageInfoText$html, fixed = TRUE))
 
     session$setInputs(omniPreviewPrevBtn = 1L)
     expect_equal(omni_preview_page(), 1L)
 
     session$setInputs(omniPreviewNextBtn = 1L)
     expect_equal(omni_preview_page(), 2L)
-    expect_true(grepl("Page 2 of 2 \\(12 items\\)", output$omniPreviewPageInfoText$html))
+    expect_true(grepl("Page 2 of 2 \u00b7 12 records", output$omniPreviewPageInfoText$html, fixed = TRUE))
 
     session$setInputs(omniPreviewNextBtn = 2L)
     expect_equal(omni_preview_page(), 2L)
@@ -221,7 +248,7 @@ test_that("omnisearchServer preview filtering, search, pagination, and bounds wo
     session$setInputs(omniPreviewPageSizeSelect = "5")
     expect_equal(omni_preview_page(), 1L)
     expect_equal(omni_preview_page_size(), 5L)
-    expect_true(grepl("Page 1 of 3 \\(12 items\\)", output$omniPreviewPageInfoText$html))
+    expect_true(grepl("Page 1 of 3 \u00b7 12 records", output$omniPreviewPageInfoText$html, fixed = TRUE))
 
     session$setInputs(omniPreviewNextBtn = 3L)
     expect_equal(omni_preview_page(), 2L)
@@ -480,8 +507,9 @@ test_that("right-pane inspector renders full readable abstract without 190px cut
   expect_true(grepl("dw-workbench-grid right-collapsed", ui_str, fixed = TRUE))
   expect_true(grepl("dwExpandInspectorBtn", ui_str, fixed = TRUE))
   expect_true(grepl("omniShowDiagBtn", ui_str, fixed = TRUE))
-  expect_true(grepl("dwPrevRecBtn", ui_str, fixed = TRUE))
-  expect_true(grepl("dwNextRecBtn", ui_str, fixed = TRUE))
+  expect_false(grepl("dwPrevRecBtn", ui_str, fixed = TRUE))
+  expect_false(grepl("dwNextRecBtn", ui_str, fixed = TRUE))
+  expect_false(grepl("dwRightMinBtn", ui_str, fixed = TRUE))
 
   mock_df <- as_bibliometrix(
     data.frame(
@@ -510,5 +538,193 @@ test_that("right-pane inspector renders full readable abstract without 190px cut
     expect_true(grepl("dw-insp-abstract", insp_html, fixed = TRUE))
     expect_true(grepl("dw-insp-meta", insp_html, fixed = TRUE))
     expect_true(grepl("dw-kw-chip", insp_html, fixed = TRUE))
+  })
+})
+
+test_that("local sessions CRUD, pruning, bare data.frame import, and PRISMA round-trip work in isolated temp dir", {
+  skip_if_not_installed("shiny")
+
+  tmp_dir <- tempfile("bl_sessions_test_")
+  dir.create(tmp_dir, recursive = TRUE, showWarnings = FALSE)
+  old_opt <- getOption("bibliolatam.sessions_dir")
+  options(bibliolatam.sessions_dir = tmp_dir)
+  on.exit({
+    options(bibliolatam.sessions_dir = old_opt)
+    unlink(tmp_dir, recursive = TRUE)
+  }, add = TRUE)
+
+  mock_df <- as_bibliometrix(
+    data.frame(
+      TI = c("Estudo A sobre saude", "Estudo B sobre gestao"),
+      AU = c("SILVA J", "SOUZA M"),
+      SO = c("REV A", "REV B"),
+      PY = c(2023, 2024),
+      DI = c("10.1590/ses1", "10.1590/ses2"),
+      stringsAsFactors = FALSE
+    ),
+    dbsource = "scielo"
+  )
+  mock_df$`_bl_id` <- c("rec_1", "rec_2")
+
+  snap1 <- bl_make_project_snapshot(
+    label = "saude publica",
+    scope_preset = "articles",
+    query_state = list(
+      query = "saude publica",
+      block2_and = "gestao",
+      extra_and_blocks = c("avaliacao"),
+      synonyms = "atencao primaria",
+      exclude_terms = "veterinaria",
+      sources = c("scielo", "spell")
+    ),
+    corpus_df = mock_df,
+    stats = list(total = 2L, sources = "scielo: 2", timespan = "2023 - 2024", unique_authors = 2L),
+    excluded_ids = "rec_2",
+    maybe_ids = character(0L),
+    exclusion_reasons = list(rec_2 = "out_of_scope"),
+    record_tags = list(rec_1 = "empirico"),
+    dismissed_pairs = "rec_1__rec_2",
+    thesaurus_text = "sus; sistema unico de saude"
+  )
+
+  saved1 <- bl_session_save(snap1, max_keep = 2L)
+  expect_s3_class(saved1, "bibliolatam_project")
+  expect_equal(saved1$number, 1L)
+
+  # Updating same session preserves number
+  saved1_upd <- bl_session_save(saved1, max_keep = 2L)
+  expect_equal(saved1_upd$number, 1L)
+
+  # Bare data.frame validation works for .rds compatibility
+  bare_proj <- bl_project_validate(mock_df[, c("TI", "AU", "SO", "PY", "DI", "DB")])
+  expect_s3_class(bare_proj, "bibliolatam_project")
+  expect_equal(nrow(bare_proj$corpus$data), 2L)
+  expect_null(bl_project_validate(list(foo = "bar")))
+
+  # Round-trip in shiny::testServer
+  shiny::testServer(omnisearchServer, {
+    session$setInputs(omniLoadSessionId = saved1$session_id)
+    session$flushReact()
+
+    expect_equal(nrow(omni_data()), 2L)
+    expect_equal(omni_excluded_ids(), "rec_2")
+    expect_equal(omni_exclusion_reasons()$rec_2, "out_of_scope")
+    expect_equal(omni_record_tags()$rec_1, "empirico")
+    expect_equal(omni_dismissed_pairs(), "rec_1__rec_2")
+    expect_equal(omni_scope_preset(), "articles")
+    expect_equal(omni_active_session_num(), 1L)
+  })
+
+  # Pruning beyond max_keep = 2 removes oldest session
+  s2 <- bl_session_save(bl_make_project_snapshot(label = "query 2", corpus_df = mock_df), max_keep = 2L)
+  Sys.sleep(0.05)
+  s3 <- bl_session_save(bl_make_project_snapshot(label = "query 3", corpus_df = mock_df), max_keep = 2L)
+  lst <- bl_session_list()
+  expect_equal(length(lst), 2L)
+  expect_equal(lst[[1L]]$session_id, s3$session_id)
+  expect_true(bl_session_delete(s2$session_id))
+  expect_equal(length(bl_session_list()), 1L)
+})
+
+test_that("workbench JS files have valid syntax and no unescaped onclick quotes", {
+  js_files <- c("shell.js", "workbench.js")
+  for (jf in js_files) {
+    path <- system.file("app/www/js", jf, package = "bibliolatam")
+    if (!nzchar(path)) {
+      path <- testthat::test_path("..", "..", "inst", "app", "www", "js", jf)
+    }
+    expect_true(file.exists(path), info = paste("Missing JS asset:", jf))
+    txt <- paste(readLines(path, warn = FALSE), collapse = "\n")
+    expect_false(grepl("onclick=\"\\$\\('", txt), info = paste("Unescaped nested single quotes in", jf))
+    if (nzchar(Sys.which("node"))) {
+      status <- system2("node", c("--check", path), stdout = TRUE, stderr = TRUE)
+      exit_code <- attr(status, "status")
+      expect_true(is.null(exit_code) || exit_code == 0L, info = paste("node --check failed for", jf, paste(status, collapse = "\n")))
+    }
+  }
+})
+
+test_that("bl_render_side_inspector renders square metadata checkboxes with hover tooltips", {
+  skip_if_not_installed("shiny")
+
+  row_df <- data.frame(
+    TI = "Open Science Study",
+    AU = "SILVA, A",
+    SO = "Rev Sci",
+    PY = 2024L,
+    DB = "scielo",
+    DT = "ARTICLE",
+    LA = "PORTUGUESE",
+    DI = "10.1590/example",
+    RP = "",
+    DE = "",
+    AB = "",
+    CR = "",
+    TC = 3L,
+    UT = "",
+    stringsAsFactors = FALSE
+  )
+
+  html <- as.character(bl_render_side_inspector(row_df, sel_id = "rec_1", st_key = "inc"))
+
+  expect_true(grepl("bl-insp-fields-bar", html, fixed = TRUE))
+  expect_true(grepl("bl-field-box", html, fixed = TRUE))
+  expect_true(grepl("bl-field-tip", html, fixed = TRUE))
+
+  # Checked items (TI, AU, DOI)
+  expect_true(grepl('class="bl-field-check is-checked"[^>]*aria-label="TI \\(T', html, perl = TRUE))
+  expect_true(grepl('class="bl-field-check is-checked"[^>]*aria-label="AU \\(Autores\\) - Presente', html, perl = TRUE))
+  expect_true(grepl('class="bl-field-check is-checked"[^>]*aria-label="DOI \\(Identificador Digital\\) - Presente', html, perl = TRUE))
+
+  # Unchecked items (AB, DE, CR)
+  expect_true(grepl('class="bl-field-check"[^>]*aria-label="AB \\(Resumo\\) - Ausente', html, perl = TRUE))
+  expect_true(grepl('class="bl-field-check"[^>]*aria-label="DE \\(Palavras-chave\\) - Ausente', html, perl = TRUE))
+  expect_true(grepl('class="bl-field-check"[^>]*aria-label="CR \\(Refer', html, perl = TRUE))
+  expect_true(grepl("CR \\(Refer[^)]+\\) - Ausente", html, perl = TRUE))
+})
+
+test_that("Exportar & Dados menu includes VOSviewer thesaurus modal trigger and download anchor", {
+  skip_if_not_installed("shiny")
+
+  mock_df <- data.frame(
+    TI = "Open Science Study",
+    AU = "SILVA, A",
+    SO = "Rev Sci",
+    PY = 2024L,
+    DB = "scielo",
+    DT = "ARTICLE",
+    LA = "PORTUGUESE",
+    DI = "10.1590/example",
+    stringsAsFactors = FALSE
+  )
+
+  shiny::testServer(omnisearchServer, {
+    omni_data(mock_df)
+    session$flushReact()
+    menu_html <- output$omniLoadSection$html
+    expect_true(grepl("omniDownloadThesaurus", menu_html, fixed = TRUE))
+    expect_true(grepl("omniOpenThesaurusModal", menu_html, fixed = TRUE))
+    expect_true(grepl("Tesauro VOSviewer", menu_html, fixed = TRUE))
+  })
+})
+
+test_that("omniBooleanPreviewUI compiles queries cleanly for crossref, openalex, and vufind", {
+  skip_if_not_installed("shiny")
+
+  shiny::testServer(omnisearchServer, {
+    session$setInputs(
+      omniQuery = "saude publica",
+      omniSynonyms = "atencao primaria",
+      omniExcludeTerms = "veterinaria",
+      omniFieldScope = "title",
+      omniExpandLang = FALSE
+    )
+    session$flushReact()
+    preview_html <- output$omniBooleanPreviewUI$html
+    expect_true(is.character(preview_html) && nzchar(preview_html))
+    expect_true(grepl("Crossref:", preview_html, fixed = TRUE))
+    expect_true(grepl("OpenAlex:", preview_html, fixed = TRUE))
+    expect_true(grepl("VuFind+R:", preview_html, fixed = TRUE))
+    expect_true(grepl("saude publica", preview_html, fixed = TRUE))
   })
 })

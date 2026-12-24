@@ -34,13 +34,28 @@ test_that("run_app constructs a valid unified 4-workspace shiny.appobj across co
   expect_true(grepl("hubFiles", resp_pt$content, fixed = TRUE))
   expect_true(grepl("settingsCrossrefMailto", resp_pt$content, fixed = TRUE))
 
+  # Externalized CSS assets via htmlDependency & zero Google Fonts CDN
+  expect_false(grepl("fonts.googleapis", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("css/tokens.css", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("css/base.css", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("css/components.css", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("js/shell.js", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("js/workbench.js", resp_pt$content, fixed = TRUE))
+  css_files <- c("tokens.css", "base.css", "layout.css", "components.css", "grid.css")
+  for (cf in css_files) {
+    p <- system.file("app", "www", "css", cf, package = "bibliolatam")
+    expect_true(nzchar(p) && file.exists(p), info = paste("Missing CSS asset:", cf))
+  }
+  base_css <- paste(readLines(system.file("app", "www", "css", "base.css", package = "bibliolatam"), warn = FALSE), collapse = "\n")
+  shell_js <- paste(readLines(system.file("app", "www", "js", "shell.js", package = "bibliolatam"), warn = FALSE), collapse = "\n")
+
   # Root rem zoom contract (A- / A / A+ stepper)
-  expect_true(grepl("calc(14px * var(--dw-zoom, 1)) !important", resp_pt$content, fixed = TRUE))
-  expect_false(grepl("html, body", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("calc(14px * var(--dw-zoom, 1)) !important", base_css, fixed = TRUE))
+  expect_false(grepl("html, body", base_css, fixed = TRUE))
   expect_true(grepl("dwFontDec", resp_pt$content, fixed = TRUE))
   expect_true(grepl("dwFontReset", resp_pt$content, fixed = TRUE))
   expect_true(grepl("dwFontInc", resp_pt$content, fixed = TRUE))
-  expect_true(grepl("window._dwZoom", resp_pt$content, fixed = TRUE))
+  expect_true(grepl("window._dwZoom", shell_js, fixed = TRUE))
   expect_false(grepl("font-size:\\s*[0-9.]+px", as.character(omnisearchUI()), perl = TRUE))
 
   # Simplified topbar shows only Omnisearch (without the 4 numbered workflow tabs)

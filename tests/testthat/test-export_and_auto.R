@@ -49,12 +49,32 @@ test_that("export_ris, export_bibtex, and export_prisma_report generate valid ou
 
   tmp_json <- tempfile(fileext = ".json")
   export_prisma_report(inc, excluded_df = excl, audit = aud, file = tmp_json)
+  expect_no_warning(readLines(tmp_json, encoding = "UTF-8"))
   parsed <- jsonlite::fromJSON(tmp_json)
   expect_equal(parsed$prisma_flow$records_identified_raw, 4L)
   expect_equal(parsed$prisma_flow$duplicates_removed, 2L)
   expect_equal(parsed$prisma_flow$records_excluded_screening, 1L)
   expect_equal(parsed$prisma_flow$studies_included_final, 1L)
   unlink(tmp_json)
+
+  # BibTeX escapes LaTeX specials in text fields while preserving DOI/URL raw
+  df_spec <- as_bibliometrix(data.frame(
+    AU = "SILVA J",
+    TI = "C&T 100% open_data",
+    SO = "Journal of R&D",
+    PY = 2024,
+    DI = "10.1590/0102_311x",
+    UT = "https://example.org/a_b?x=1&y=2",
+    stringsAsFactors = FALSE
+  ), dbsource = "scielo")
+  tmp_bib_spec <- tempfile(fileext = ".bib")
+  export_bibtex(df_spec, tmp_bib_spec)
+  bib_spec <- paste(readLines(tmp_bib_spec, encoding = "UTF-8"), collapse = "\n")
+  expect_true(grepl("title = \\{C\\\\&T 100\\\\% open\\\\_data\\}", bib_spec))
+  expect_true(grepl("journal = \\{Journal of R\\\\&D\\}", bib_spec))
+  expect_true(grepl("doi = \\{10.1590/0102_311x\\}", bib_spec))
+  expect_true(grepl("url = \\{https://example.org/a_b\\?x=1&y=2\\}", bib_spec))
+  unlink(tmp_bib_spec)
 
   tmp_csv <- tempfile(fileext = ".csv")
   export_prisma_report(inc, excluded_df = excl, audit = aud, file = tmp_csv)

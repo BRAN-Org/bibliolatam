@@ -86,169 +86,16 @@ bl_highlight_html <- function(text, terms, warn_terms = character(0L)) {
 #' }
 omnisearchUI <- function(lang = "en") {
   shiny::tagList(
-    shiny::tags$style(shiny::HTML(
-      ".bl-help-badge {
-         position: relative;
-         display: inline-flex;
-         align-items: center;
-         justify-content: center;
-         width: 15px;
-         height: 15px;
-         margin-left: 4px;
-         font-family: var(--font-mono, monospace);
-         font-size: 0.714rem;
-         font-weight: 600;
-         line-height: 1;
-         color: var(--text-muted, #687078);
-         background-color: var(--surface-soft, #f7f8f9);
-         border: 1px solid var(--border, #dce1e5);
-         border-radius: 2px;
-         cursor: help;
-         vertical-align: middle;
-         user-select: none;
-       }
-       .bl-help-badge:hover,
-       .bl-help-badge:focus {
-         background-color: var(--dw-accent, #1d81a2);
-         color: #ffffff;
-         border-color: var(--dw-accent, #1d81a2);
-         outline: none;
-       }
-       .bl-help-tooltip {
-         visibility: hidden;
-         opacity: 0;
-         pointer-events: none;
-         position: absolute;
-         bottom: calc(100% + 7px);
-         left: 50%;
-         transform: translateX(-50%);
-         width: 256px;
-         max-width: 78vw;
-         padding: 8px 10px;
-         background-color: #18181b;
-         color: #f4f4f5;
-         border: 1px solid rgba(255,255,255,0.16);
-         border-radius: 2px;
-         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-         font-family: var(--font-sans, sans-serif);
-         font-size: 0.821rem;
-         font-weight: 400;
-         line-height: 1.42;
-         text-align: left;
-         white-space: normal;
-         z-index: 99999;
-         transition: opacity 0.12s ease, visibility 0.12s ease;
-       }
-       .bl-help-tooltip::after {
-         content: '';
-         position: absolute;
-         top: 100%;
-         left: calc(50% - var(--bl-arrow-dx, 0px));
-         margin-left: -5px;
-         border-width: 5px;
-         border-style: solid;
-         border-color: #18181b transparent transparent transparent;
-       }
-       .bl-help-tooltip.bl-tip-bottom {
-         bottom: auto;
-         top: calc(100% + 7px);
-       }
-       .bl-help-tooltip.bl-tip-bottom::after {
-         top: auto;
-         bottom: 100%;
-         border-color: transparent transparent #18181b transparent;
-       }
-       .bl-help-badge:hover .bl-help-tooltip,
-       .bl-help-badge:focus .bl-help-tooltip {
-         visibility: visible;
-         opacity: 1;
-       }
-       .dw-omni-subbar {
-         height: 34px;
-         padding: 0 12px;
-         border-bottom: 1px solid var(--border, #dce1e5);
-         background: var(--surface-soft, #f7f8f9);
-         display: flex;
-         align-items: center;
-         justify-content: space-between;
-         gap: 12px;
-       }
-       .dw-omni-title-wrap {
-         display: flex;
-         align-items: baseline;
-         gap: 10px;
-         min-width: 0;
-         overflow: hidden;
-       }
-       .dw-inline-h1 {
-         font-size: 0.893rem;
-         font-weight: 600;
-         color: var(--text-primary, #18181b);
-         margin: 0;
-         white-space: nowrap;
-       }
-       .dw-inline-banner {
-         font-size: 0.821rem;
-         color: var(--text-muted, #687078);
-         white-space: nowrap;
-         overflow: hidden;
-         text-overflow: ellipsis;
-         margin: 0;
-       }
-       .dw-conn-table {
-         width: 100%;
-         border-collapse: collapse;
-         border: 1px solid var(--border, #dce1e5);
-         font-size: 0.821rem;
-         background: var(--bg, #ffffff);
-       }
-       .dw-conn-table th {
-         background: var(--surface-soft, #f7f8f9);
-         color: var(--text-muted, #687078);
-         font-weight: 600;
-         font-size: 0.75rem;
-         padding: 4px 6px;
-         border-bottom: 1px solid var(--border, #dce1e5);
-         text-align: left;
-       }
-       .dw-conn-table td {
-         padding: 4px 6px;
-         border-bottom: 1px solid var(--border, #dce1e5);
-       }
-       .dw-conn-table tr:last-child td { border-bottom: none; }
-       .dw-chip-mono {
-         appearance: none;
-         border: 1px solid var(--border, #dce1e5);
-         border-radius: 2px;
-         background: var(--bg, #ffffff);
-         color: var(--text-body, #27272a);
-         font-family: var(--font-mono, monospace);
-         font-size: 0.75rem;
-         padding: 2px 6px;
-         cursor: pointer;
-       }
-       .dw-chip-mono:hover {
-         background: var(--surface-soft, #f7f8f9);
-         border-color: var(--border-strong, #bfc7cf);
-       }
-       .bl-year-bar-btn {
-         border: none;
-         background: transparent;
-         padding: 0;
-         cursor: pointer;
-       }
-       .dw-step-view { display: none; }
-       .dw-step-view.active { display: block; }"
-    )),
+    bran_design_css(),
 
     shiny::div(
       id = "omnisearchPanel",
-
-      # Accessible metadata anchor preserved for tests & screen readers (saves vertical space for table)
+      # Accessible metadata & hidden action anchors preserved for tests & screen readers
       shiny::div(
         class = "sr-only-shiny",
         shiny::tags$h1(bl_i18n("omni_title", lang), `data-i18n` = "omni_title"),
-        shiny::p(bl_i18n("omni_banner", lang), `data-i18n` = "omni_banner")
+        shiny::p(bl_i18n("omni_banner", lang), `data-i18n` = "omni_banner"),
+        shiny::actionButton("omniShowRCodeBtn", label = bl_i18n("omni_btn_rcode", lang))
       ),
 
       shiny::div(
@@ -265,708 +112,9 @@ omnisearchUI <- function(lang = "en") {
             class = "dw-workbench-grid right-collapsed",
 
             # -----------------------------------------------------------------
-            # LEFT PANE: Rectangular Sub-Tabs (Consulta | Fontes | Limpeza | <<)
+            # LEFT PANE: Simple vs. Advanced Search Builder & Local Sessions
             # -----------------------------------------------------------------
-            shiny::tags$aside(
-              class = "dw-left-pane",
-              shiny::div(
-                class = "dw-subtabs",
-                shiny::tags$button(
-                  type = "button",
-                  id = "dwLTabQuery",
-                  class = "dw-subtab-btn active",
-                  `data-ltab` = "query",
-                  shiny::span(bl_i18n("dw_ltab_query", lang), `data-i18n` = "dw_ltab_query")
-                ),
-                shiny::tags$button(
-                  type = "button",
-                  id = "dwLTabSources",
-                  class = "dw-subtab-btn",
-                  `data-ltab` = "sources",
-                  shiny::span(bl_i18n("dw_ltab_sources", lang), `data-i18n` = "dw_ltab_sources"),
-                  " (",
-                  shiny::span(id = "omniSelectedSourcesCount", class = "tabular", "4"),
-                  ")"
-                ),
-                shiny::tags$button(
-                  type = "button",
-                  id = "dwLTabClean",
-                  class = "dw-subtab-btn",
-                  `data-ltab` = "clean",
-                  shiny::span(bl_i18n("dw_ltab_clean", lang), `data-i18n` = "dw_ltab_clean")
-                ),
-                shiny::tags$button(
-                  type = "button",
-                  id = "dwLeftMinBtn",
-                  class = "dw-pane-min-btn",
-                  title = "Minimizar barra lateral esquerda",
-                  "\u00ab"
-                )
-              ),
-
-              shiny::div(
-                class = "dw-left-scroll",
-
-                # SUB-TAB 1: CONSULTA (Boolean Blocks + Scope + Period + Trilingual + Term Mining)
-                shiny::div(
-                  id = "dwLPanelQuery",
-                  shiny::div(
-                    class = "dw-pane-section",
-                    shiny::div(
-                      class = "dw-sec-head",
-                      shiny::h4(bl_i18n("dw_sec_boolean", lang), `data-i18n` = "dw_sec_boolean", class = "dw-sec-title"),
-                      shiny::tags$button(
-                        type = "button",
-                        id = "dwToggleRawQuery",
-                        class = "btn-reset",
-                        style = "font-size:0.786rem;color:var(--dw-accent);",
-                        "String livre"
-                      )
-                    ),
-
-                    shiny::div(
-                      id = "dwStructuredQueryWrap",
-                      shiny::div(
-                        style = "margin-bottom:7px;",
-                        shiny::div(
-                          style = "display:flex;justify-content:space-between;font-size:0.786rem;color:var(--text-muted);margin-bottom:2px;",
-                          shiny::span(bl_i18n("dw_block1_lbl", lang), `data-i18n` = "dw_block1_lbl"),
-                          shiny::span(class = "dw-mono-tag", "AND / frase")
-                        ),
-                        shiny::tags$input(
-                          id = "omniQuery",
-                          type = "text",
-                          class = "form-control",
-                          style = "font-family:var(--font-mono);font-size:0.821rem;width:100%;",
-                          placeholder = bl_i18n("omni_query_ph", lang),
-                          `data-i18n-ph` = "omni_query_ph",
-                          autocomplete = "off"
-                        )
-                      ),
-
-                      shiny::div(
-                        style = "margin-bottom:7px;",
-                        shiny::div(
-                          style = "display:flex;justify-content:space-between;font-size:0.786rem;color:var(--text-muted);margin-bottom:2px;",
-                          shiny::span(
-                            shiny::strong("AND ", style = "font-family:var(--font-mono);color:var(--text-primary);"),
-                            shiny::span(bl_i18n("dw_block2_lbl", lang), `data-i18n` = "dw_block2_lbl")
-                          ),
-                          shiny::span(class = "dw-mono-tag", "opcional")
-                        ),
-                        shiny::tags$input(
-                          id = "omniBlock2And",
-                          type = "text",
-                          class = "form-control",
-                          style = "font-family:var(--font-mono);font-size:0.821rem;width:100%;",
-                          placeholder = "ex: avaliacao, gestao, SUS"
-                        )
-                      ),
-
-                      shiny::div(
-                        style = "margin-bottom:7px;",
-                        shiny::div(
-                          style = "display:flex;justify-content:space-between;font-size:0.786rem;color:var(--text-muted);margin-bottom:2px;",
-                          shiny::span(
-                            shiny::strong("OR ", style = "font-family:var(--font-mono);color:var(--text-primary);"),
-                            shiny::span(bl_i18n("omni_synonyms_label", lang), `data-i18n` = "omni_synonyms_label"),
-                            bl_help_badge("omni_help_synonyms", lang)
-                          )
-                        ),
-                        shiny::tags$input(
-                          id = "omniSynonyms",
-                          type = "text",
-                          class = "form-control",
-                          style = "font-family:var(--font-mono);font-size:0.821rem;width:100%;",
-                          placeholder = bl_i18n("omni_synonyms_ph", lang),
-                          `data-i18n-ph` = "omni_synonyms_ph"
-                        )
-                      ),
-
-                      shiny::div(
-                        shiny::div(
-                          style = "display:flex;justify-content:space-between;font-size:0.786rem;color:var(--text-muted);margin-bottom:2px;",
-                          shiny::span(
-                            shiny::strong("NOT ", style = "font-family:var(--font-mono);color:var(--warn-accent);"),
-                            shiny::span(bl_i18n("omni_exclude_label", lang), `data-i18n` = "omni_exclude_label"),
-                            bl_help_badge("omni_help_exclude", lang)
-                          ),
-                          shiny::span(class = "dw-mono-tag", "mem\u00f3ria + API")
-                        ),
-                        shiny::tags$input(
-                          id = "omniExcludeTerms",
-                          type = "text",
-                          class = "form-control",
-                          style = "font-family:var(--font-mono);font-size:0.821rem;width:100%;",
-                          placeholder = bl_i18n("omni_exclude_ph", lang),
-                          `data-i18n-ph` = "omni_exclude_ph"
-                        )
-                      )
-                    ),
-
-                    shiny::div(
-                      id = "dwRawQueryWrap",
-                      style = "display:none;",
-                      shiny::tags$textarea(
-                        id = "omniRawQueryPreview",
-                        rows = "4",
-                        class = "form-control",
-                        style = "width:100%;font-family:var(--font-mono);font-size:0.821rem;",
-                        placeholder = "(\"saude publica\" OR \"atencao primaria\") NOT (veterinaria)"
-                      )
-                    )
-                  ),
-
-                  # Datawrapper 2-column horizontal property rows (Scope, Period, Multilingual)
-                  shiny::div(
-                    class = "dw-pane-section",
-                    shiny::div(
-                      class = "prop-row",
-                      shiny::tags$label(class = "prop-label", bl_i18n("omni_field_label", lang), `data-i18n` = "omni_field_label", `for` = "omniFieldScope"),
-                      shiny::selectInput(
-                        "omniFieldScope",
-                        label = NULL,
-                        choices = c(
-                          "Todos (TI/AB/DE)" = "all",
-                          "Apenas T\u00edtulo (TI)" = "title",
-                          "Autor (AU)" = "author",
-                          "Peri\u00f3dico / Inst. (SO)" = "source"
-                        ),
-                        selected = "all",
-                        selectize = FALSE,
-                        width = "100%"
-                      )
-                    ),
-                    shiny::div(
-                      class = "prop-row",
-                      shiny::tags$label(class = "prop-label", "Per\u00edodo (PY)"),
-                      shiny::div(
-                        style = "display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;",
-                        shiny::numericInput("omniYearStart", label = NULL, value = NA, min = 1900, max = 2030, width = "100%"),
-                        shiny::span(style = "color:var(--text-muted);", "\u2013"),
-                        shiny::numericInput("omniYearEnd", label = NULL, value = NA, min = 1900, max = 2030, width = "100%")
-                      )
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      style = "margin-top:4px;",
-                      shiny::span(
-                        shiny::span(bl_i18n("omni_expand_short", lang), `data-i18n` = "omni_expand_short"),
-                        bl_help_badge("omni_help_expand", lang)
-                      ),
-                      shiny::checkboxInput("omniExpandLang", label = NULL, value = FALSE, width = "auto")
-                    ),
-                    shiny::uiOutput("omniMultilingualPreviewUI")
-                  ),
-
-                  # Co-occurrence Term Mining (litsearchr-style) / Initial Seed Queries
-                  shiny::div(
-                    class = "dw-pane-section",
-                    style = "border-bottom:none;",
-                    shiny::uiOutput("omniSuggestedTermsUI")
-                  )
-                ),
-
-                # SUB-TAB 2: FONTES (PRISMA-S Connector Matrix + SciELO/OpenAlex Contextual + Local File Merge)
-                shiny::div(
-                  id = "dwLPanelSources",
-                  style = "display:none;",
-                  shiny::div(
-                    class = "dw-pane-section",
-                    shiny::div(
-                      class = "dw-sec-head",
-                      shiny::h4("Conectores Online (PRISMA-S)", class = "dw-sec-title"),
-                      shiny::div(
-                        style = "display:flex;gap:8px;font-size:0.786rem;",
-                        shiny::tags$button(type = "button", id = "dwSrcAllBtn", class = "btn-reset", style = "color:var(--dw-accent);", "Todos"),
-                        shiny::tags$button(type = "button", id = "dwSrcNoneBtn", class = "btn-reset", style = "color:var(--text-muted);", "Nenhum")
-                      )
-                    ),
-                    shiny::tags$table(
-                      class = "dw-conn-table",
-                      shiny::tags$thead(
-                        shiny::tags$tr(
-                          shiny::tags$th("Base"),
-                          shiny::tags$th("Interface / API"),
-                          shiny::tags$th(style = "text-align:center;", title = "Suporte a Refer\u00eancias Citadas (CR)", "CR")
-                        )
-                      ),
-                      shiny::tags$tbody(
-                        id = "dwConnectorsTbody",
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(
-                            style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;width:100%;",
-                            shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "scielo", checked = "checked"),
-                            "SciELO",
-                            shiny::tags$span(class = "dw-src-cfg-pill is-active", `data-src-pill` = "scielo", `data-target` = "#dwCondScielo", title = "Sub-configura\u00e7\u00f5es abaixo", "config")
-                          )),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "Crossref + JATS"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;", "JATS")
-                        ),
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(
-                            style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;width:100%;",
-                            shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "spell"),
-                            "SPELL",
-                            shiny::tags$span(class = "dw-src-cfg-pill", `data-src-pill` = "spell", `data-target` = "#dwCondSpell", title = "Sub-configura\u00e7\u00f5es abaixo", "config")
-                          )),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "Crossref ISSNs"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "\u2014")
-                        ),
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(
-                            style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;width:100%;",
-                            shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "dialnet"),
-                            "Dialnet",
-                            shiny::tags$span(class = "dw-src-cfg-pill", `data-src-pill` = "dialnet", `data-target` = "#dwCondOpenAlex", title = "Sub-configura\u00e7\u00f5es abaixo", "config")
-                          )),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "OpenAlex S4306"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;", "Sim")
-                        ),
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(
-                            style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;width:100%;",
-                            shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "bdtd", checked = "checked"),
-                            "BDTD",
-                            shiny::tags$span(class = "dw-src-cfg-pill is-active", `data-src-pill` = "bdtd", `data-target` = "#dwCondBdtd", title = "Sub-configura\u00e7\u00f5es abaixo", "config")
-                          )),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "IBICT VuFind"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "\u2014")
-                        ),
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(
-                            style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;width:100%;",
-                            shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "teseo"),
-                            "TESEO",
-                            shiny::tags$span(class = "dw-src-cfg-pill", `data-src-pill` = "teseo", `data-target` = "#dwCondOpenAlex", title = "Sub-configura\u00e7\u00f5es abaixo", "config")
-                          )),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "OpenAlex ES"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "\u2014")
-                        ),
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;", shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "oasisbr", checked = "checked"), "Oasisbr")),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "IBICT VuFind"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "\u2014")
-                        ),
-                        shiny::tags$tr(
-                          shiny::tags$td(shiny::tags$label(style = "margin:0;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;", shiny::tags$input(type = "checkbox", class = "dw-src-cb", value = "lareferencia", checked = "checked"), "LA Referencia")),
-                          shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "VuFind Regional"),
-                          shiny::tags$td(style = "text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);", "\u2014")
-                        )
-                      )
-                    ),
-
-                    # Canonical checkboxGroupInput synced 2-way
-                    shiny::div(
-                      class = "sr-only-shiny",
-                      shiny::checkboxGroupInput(
-                        "omniSources",
-                        label = NULL,
-                        choices = c(
-                          "SciELO (Journal Articles)" = "scielo",
-                          "SPELL (BR Management & Accounting)" = "spell",
-                          "Dialnet (Ibero-American Journals)" = "dialnet",
-                          "BDTD (Theses & Dissertations)" = "bdtd",
-                          "TESEO (Spanish Doctoral Theses)" = "teseo",
-                          "Oasisbr (Brazilian Repositories)" = "oasisbr",
-                          "LA Referencia (12 Latin American Countries)" = "lareferencia"
-                        ),
-                        selected = c("scielo", "bdtd", "oasisbr", "lareferencia"),
-                        inline = TRUE
-                      )
-                    ),
-
-                    shiny::div(
-                      class = "prop-row",
-                      style = "margin-top:8px;",
-                      shiny::tags$label(class = "prop-label", bl_i18n("omni_limit", lang), `data-i18n` = "omni_limit", `for` = "omniLimit"),
-                      shiny::numericInput("omniLimit", label = NULL, value = 50, min = 5, max = 500, step = 10, width = "100%")
-                    )
-                  ),
-
-                  # Dynamic Per-Source Sub-Configurations (rendered only for checked sources with sub-settings)
-                  shiny::div(
-                    id = "dwSourceSubconfigsWrap",
-                    class = "dw-pane-section",
-                    shiny::div(
-                      class = "dw-sec-head",
-                      shiny::h4("Sub-configura\u00e7\u00f5es das Bases", class = "dw-sec-title"),
-                      shiny::span(id = "dwActiveSubcfgCount", class = "dw-mono-tag", "2 ativas")
-                    ),
-                    shiny::div(
-                      class = "dw-subcfg-stack",
-                      # 1. SciELO Sub-Config
-                      shiny::div(
-                        id = "dwCondScielo",
-                        class = "dw-subcfg-card",
-                        shiny::div(
-                          class = "dw-subcfg-head",
-                          shiny::span(class = "dw-subcfg-title", shiny::span(class = "dw-subcfg-chev", "\u25be"), "SciELO"),
-                          shiny::div(
-                            style = "display:inline-flex;align-items:center;gap:6px;",
-                            shiny::span(id = "dwScieloSummaryTag", class = "dw-mono-tag", "6 cole\u00e7\u00f5es"),
-                            shiny::div(onclick = "event.stopPropagation();", bl_help_badge("omni_help_scielo_col", lang))
-                          )
-                        ),
-                        shiny::div(
-                          class = "dw-subcfg-body",
-                          shiny::div(
-                            class = "dw-check-row",
-                            shiny::span(
-                              shiny::span(bl_i18n("omni_enrich_short", lang), `data-i18n` = "omni_enrich_short"),
-                              bl_help_badge("omni_help_enrich_cr", lang)
-                            ),
-                            shiny::checkboxInput("omniEnrichCR", label = NULL, value = FALSE, width = "auto")
-                          ),
-                          shiny::div(
-                            style = "font-size:0.786rem;margin-top:4px;",
-                            shiny::checkboxGroupInput(
-                              "omniScieloCollections",
-                              label = NULL,
-                              choices = c(
-                                "BR (10.1590)" = "br",
-                                "CL (10.4067)" = "cl",
-                                "ES (10.4321)" = "es",
-                                "CR (10.15517)" = "cr",
-                                "PE (10.17843)" = "pe",
-                                "UY (10.26461)" = "uy"
-                              ),
-                              selected = c("br", "cl", "es", "cr", "pe", "uy"),
-                              inline = TRUE
-                            )
-                          )
-                        )
-                      ),
-
-                      # 2. SPELL Sub-Config (shown only when SPELL is checked)
-                      shiny::div(
-                        id = "dwCondSpell",
-                        class = "dw-subcfg-card",
-                        style = "display:none;",
-                        shiny::div(
-                          class = "dw-subcfg-head",
-                          shiny::span(class = "dw-subcfg-title", shiny::span(class = "dw-subcfg-chev", "\u25be"), "SPELL / ANPAD"),
-                          shiny::span(id = "dwSpellSummaryTag", class = "dw-mono-tag", "3 \u00e1reas (60)")
-                        ),
-                        shiny::div(
-                          class = "dw-subcfg-body",
-                          shiny::div(
-                            style = "font-size:0.786rem;",
-                            shiny::checkboxGroupInput(
-                              "omniSpellAreas",
-                              label = NULL,
-                              choices = c(
-                                "Administra\u00e7\u00e3o (44)" = "admin",
-                                "Contabilidade (9)" = "contab",
-                                "Turismo (7)" = "turismo"
-                              ),
-                              selected = c("admin", "contab", "turismo"),
-                              inline = TRUE
-                            )
-                          ),
-                          shiny::div(
-                            style = "margin-top:5px;",
-                            shiny::textInput(
-                              "omniSpellIssns",
-                              label = NULL,
-                              value = "",
-                              placeholder = "ISSNs espec\u00edficos (opcional, ex: 0034-7590)",
-                              width = "100%"
-                            )
-                          )
-                        )
-                      ),
-
-                      # 3. BDTD Sub-Config (shown when BDTD is checked)
-                      shiny::div(
-                        id = "dwCondBdtd",
-                        class = "dw-subcfg-card",
-                        shiny::div(
-                          class = "dw-subcfg-head",
-                          shiny::span(class = "dw-subcfg-title", shiny::span(class = "dw-subcfg-chev", "\u25be"), "BDTD (IBICT)"),
-                          shiny::span(id = "dwBdtdSummaryTag", class = "dw-mono-tag", "Teses + Diss.")
-                        ),
-                        shiny::div(
-                          class = "dw-subcfg-body",
-                          shiny::div(
-                            class = "prop-row",
-                            style = "grid-template-columns:56px minmax(0,1fr);",
-                            shiny::tags$label(class = "prop-label", "Grau:", `for` = "omniBdtdDegree"),
-                            shiny::selectInput(
-                              "omniBdtdDegree",
-                              label = NULL,
-                              choices = c(
-                                "Mestrado + Doutorado" = "all",
-                                "Apenas Doutorado (Teses)" = "doctoralThesis",
-                                "Apenas Mestrado (Disserta\u00e7\u00f5es)" = "masterThesis"
-                              ),
-                              selected = "all",
-                              selectize = FALSE,
-                              width = "100%"
-                            )
-                          )
-                        )
-                      ),
-
-                      # 4. Dialnet / TESEO via OpenAlex Sub-Config (shown when Dialnet or TESEO is checked)
-                      shiny::div(
-                        id = "dwCondOpenAlex",
-                        class = "dw-subcfg-card",
-                        style = "display:none;",
-                        shiny::div(
-                          class = "dw-subcfg-head",
-                          shiny::span(class = "dw-subcfg-title", shiny::span(class = "dw-subcfg-chev", "\u25be"), shiny::span(id = "dwOpenAlexCardTitle", "Dialnet / TESEO")),
-                          shiny::div(
-                            style = "display:inline-flex;align-items:center;gap:6px;",
-                            shiny::span(class = "dw-mono-tag", "OpenAlex"),
-                            shiny::tags$button(
-                              type = "button",
-                              class = "btn-reset",
-                              style = "color:var(--dw-accent);font-weight:500;font-size:0.786rem;",
-                              onclick = "event.stopPropagation(); if(window.setBibliolatamStep) window.setBibliolatamStep('settings');",
-                              "Chave API"
-                            )
-                          )
-                        ),
-                        shiny::div(
-                          class = "dw-subcfg-body",
-                          shiny::div(
-                            class = "dw-check-row",
-                            shiny::span("Apenas Acesso Aberto (OA)"),
-                            shiny::checkboxInput("omniOpenAlexOA", label = NULL, value = FALSE, width = "auto")
-                          ),
-                          shiny::div(
-                            id = "dwCondDialnetTypeRow",
-                            class = "prop-row",
-                            style = "margin-top:4px;grid-template-columns:64px minmax(0,1fr);",
-                            shiny::tags$label(class = "prop-label", "Dialnet:", `for` = "omniDialnetType"),
-                            shiny::selectInput(
-                              "omniDialnetType",
-                              label = NULL,
-                              choices = c(
-                                "Todos os tipos" = "all",
-                                "Apenas Artigos" = "article",
-                                "Artigos + Revis\u00f5es" = "article|review"
-                              ),
-                              selected = "all",
-                              selectize = FALSE,
-                              width = "100%"
-                            )
-                          ),
-                          shiny::div(
-                            id = "dwCondTeseoNote",
-                            style = "display:none;margin-top:4px;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);",
-                            "TESEO: filtro doutoral ES ativo (type:dissertation)"
-                          )
-                        )
-                      )
-                    )
-                  ),
-
-                  # Unified Local Export Merge (.ris, .bib, .csv, .xml, .RData into SAME corpus)
-                  shiny::div(
-                    class = "dw-pane-section",
-                    style = "border-bottom:none;",
-                    shiny::div(
-                      class = "dw-sec-head",
-                      shiny::h4("Anexar Arquivos Locais", class = "dw-sec-title"),
-                      shiny::span(class = "dw-mono-tag", "auto-detect")
-                    ),
-                    shiny::fileInput(
-                      "omniLocalFiles",
-                      label = NULL,
-                      multiple = TRUE,
-                      accept = c(".csv", ".tsv", ".txt", ".ris", ".bib", ".xml", ".zip", ".html", ".RData", ".rds"),
-                      buttonLabel = "Escolher",
-                      placeholder = "Redalyc, SPELL, Scopus (.ris/.bib/.csv)",
-                      width = "100%"
-                    ),
-                    shiny::actionButton(
-                      "omniMergeLocalBtn",
-                      label = "Mesclar Arquivos na Planilha",
-                      class = "btn-subtle",
-                      style = "width:100%;"
-                    )
-                  )
-                ),
-
-                # SUB-TAB 3: LIMPEZA & ELEGIBILIDADE (In-memory OpenRefine/Bibliometrix rules + Advanced Settings)
-                shiny::div(
-                  id = "dwLPanelClean",
-                  style = "display:none;",
-                  shiny::div(
-                    class = "dw-pane-section",
-                    shiny::div(
-                      class = "dw-sec-head",
-                      shiny::h4("Deduplica\u00e7\u00e3o & Padroniza\u00e7\u00e3o", class = "dw-sec-title"),
-                      shiny::span(class = "dw-mono-tag", "em mem\u00f3ria")
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      shiny::span(
-                        shiny::span(bl_i18n("omni_dedup_short", lang), `data-i18n` = "omni_dedup_short"),
-                        bl_help_badge("omni_help_dedup", lang)
-                      ),
-                      shiny::checkboxInput("omniDeduplicate", label = NULL, value = TRUE, width = "auto")
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      shiny::span(
-                        shiny::span(bl_i18n("omni_adv_norm_au", lang), `data-i18n` = "omni_adv_norm_au"),
-                        bl_help_badge("omni_help_norm_au", lang)
-                      ),
-                      shiny::checkboxInput("omniNormalizeAuthors", label = NULL, value = TRUE, width = "auto")
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      shiny::span("Keywords sem acentos (VOSviewer)"),
-                      shiny::checkboxInput("omniAsciiKeywords", label = NULL, value = FALSE, width = "auto")
-                    )
-                  ),
-
-                  shiny::div(
-                    class = "dw-pane-section",
-                    shiny::div(
-                      class = "dw-sec-head",
-                      shiny::h4("Crit\u00e9rios de Elegibilidade", class = "dw-sec-title"),
-                      shiny::span(class = "dw-mono-tag", "instant\u00e2neo")
-                    ),
-                    shiny::div(
-                      style = "margin-bottom:6px;",
-                      shiny::tags$label(
-                        style = "font-size:0.786rem;color:var(--text-muted);display:block;margin-bottom:2px;",
-                        shiny::span(bl_i18n("omni_adv_doc_types", lang), `data-i18n` = "omni_adv_doc_types"),
-                        bl_help_badge("omni_help_doc_types", lang)
-                      ),
-                      shiny::checkboxGroupInput(
-                        "omniDocTypeFilter",
-                        label = NULL,
-                        choices = c(
-                          "Artigo" = "ARTICLE",
-                          "Tese" = "THESIS",
-                          "Dissert." = "DISSERTATION",
-                          "Livro" = "BOOK",
-                          "Anais" = "CONFERENCE"
-                        ),
-                        selected = character(0L),
-                        inline = TRUE
-                      )
-                    ),
-                    shiny::div(
-                      style = "margin-bottom:6px;",
-                      shiny::tags$label(
-                        style = "font-size:0.786rem;color:var(--text-muted);display:block;margin-bottom:2px;",
-                        shiny::span(bl_i18n("omni_adv_languages", lang), `data-i18n` = "omni_adv_languages"),
-                        bl_help_badge("omni_help_languages", lang)
-                      ),
-                      shiny::checkboxGroupInput(
-                        "omniLanguageFilter",
-                        label = NULL,
-                        choices = c("PT" = "PORTUGUESE", "ES" = "SPANISH", "EN" = "ENGLISH"),
-                        selected = character(0L),
-                        inline = TRUE
-                      )
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      shiny::span(shiny::span(bl_i18n("omni_adv_req_doi", lang), `data-i18n` = "omni_adv_req_doi"), bl_help_badge("omni_help_req_doi", lang)),
-                      shiny::checkboxInput("omniRequireDoi", label = NULL, value = FALSE, width = "auto")
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      shiny::span(shiny::span(bl_i18n("omni_adv_req_ab", lang), `data-i18n` = "omni_adv_req_ab"), bl_help_badge("omni_help_req_ab", lang)),
-                      shiny::checkboxInput("omniRequireAbstract", label = NULL, value = FALSE, width = "auto")
-                    ),
-                    shiny::div(
-                      class = "dw-check-row",
-                      shiny::span("Apenas com Refs. Citadas (CR)"),
-                      shiny::checkboxInput("omniRequireCR", label = NULL, value = FALSE, width = "auto")
-                    ),
-                    shiny::uiOutput("omniConflictWarningUI")
-                  ),
-
-                  # Collapsible Advanced Network & CSV Settings (preserves contract)
-                  shiny::div(
-                    class = "dw-pane-section",
-                    style = "border-bottom:none;",
-                    shiny::tags$button(
-                      id = "omniToggleAdvanced",
-                      type = "button",
-                      class = "btn-subtle",
-                      style = "width:100%;justify-content:space-between;",
-                      shiny::tags$span(bl_i18n("omni_adv_toggle", lang), `data-i18n` = "omni_adv_toggle"),
-                      shiny::tags$i(id = "omniAdvancedChevron", class = "fa fa-chevron-down", style = "font-size:0.714rem;")
-                    ),
-                    shiny::div(
-                      id = "omniAdvancedPanel",
-                      style = "display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);",
-                      shiny::div(
-                        class = "prop-row",
-                        shiny::tags$label(
-                          class = "prop-label",
-                          `for` = "omniTimeout",
-                          shiny::span(bl_i18n("omni_adv_timeout", lang), `data-i18n` = "omni_adv_timeout"),
-                          bl_help_badge("omni_help_timeout", lang)
-                        ),
-                        shiny::numericInput("omniTimeout", label = NULL, value = 30, min = 10, max = 120, step = 5, width = "100%")
-                      ),
-                      shiny::div(
-                        style = "margin-top:6px;",
-                        shiny::tags$label(
-                          style = "font-size:0.786rem;color:var(--text-muted);display:block;",
-                          shiny::span(bl_i18n("omni_adv_csv_sep", lang), `data-i18n` = "omni_adv_csv_sep"),
-                          bl_help_badge("omni_help_csv_sep", lang)
-                        ),
-                        shiny::radioButtons("omniCsvSep", label = NULL, choices = c("Comma (,)" = ",", "Semicolon (;)" = ";"), selected = ",", inline = TRUE)
-                      ),
-                      shiny::div(
-                        class = "dw-check-row",
-                        shiny::span(shiny::span(bl_i18n("omni_adv_csv_bom", lang), `data-i18n` = "omni_adv_csv_bom"), bl_help_badge("omni_help_csv_bom", lang)),
-                        shiny::checkboxInput("omniCsvBom", label = NULL, value = FALSE, width = "auto")
-                      ),
-                      shiny::div(
-                        style = "margin-top:8px;text-align:right;",
-                        shiny::actionButton(
-                          "omniResetAdvancedBtn",
-                          label = shiny::tags$span(bl_i18n("omni_adv_reset", lang), `data-i18n` = "omni_adv_reset"),
-                          class = "btn-subtle"
-                        )
-                      )
-                    )
-                  )
-                )
-              ),
-
-              # Left Pane Sticky Execution Footer
-              shiny::div(
-                style = "padding:10px 12px;border-top:1px solid var(--border);background:var(--surface-soft);flex-shrink:0;",
-                shiny::actionButton(
-                  "omniSearchBtn",
-                  label = shiny::tags$span(bl_i18n("omni_search_btn", lang), `data-i18n` = "omni_search_btn"),
-                  class = "btn-primary-clean",
-                  style = "width:100%;"
-                ),
-                shiny::div(
-                  style = "display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-family:var(--font-mono);font-size:0.786rem;color:var(--text-muted);gap:6px;",
-                  shiny::span(id = "dwSyncStateText", "Pronto para consulta"),
-                  shiny::div(
-                    style = "display:inline-flex;align-items:center;gap:8px;flex-shrink:0;",
-                    shiny::actionLink(
-                      "omniShowDiagBtn",
-                      label = "Log / Issue",
-                      style = "color:var(--text-muted);text-decoration:none;"
-                    ),
-                    shiny::tags$button(
-                      type = "button",
-                      id = "dwToggleApiSyntaxBtn",
-                      class = "btn-reset",
-                      style = "color:var(--dw-accent);",
-                      "Sintaxe APIs"
-                    )
-                  )
-                )
-              )
-            ),
+            bl_omnisearch_sidebar_ui(lang = lang),
 
             # Draggable Resizer Left
             shiny::div(
@@ -982,68 +130,48 @@ omnisearchUI <- function(lang = "en") {
               class = "dw-center-pane",
               shiny::div(
                 class = "dw-omni-subbar",
-                style = "height:36px;flex-shrink:0;",
+                style = "height:38px;flex-shrink:0;",
                 shiny::div(
-                  style = "display:flex;align-items:center;gap:6px;",
+                  style = "display:flex;align-items:center;gap:10px;height:100%;",
                   shiny::tags$button(
                     type = "button",
                     id = "dwToggleLeftPaneBtn",
-                    class = "btn-subtle",
-                    style = "height:1.86rem;font-size:0.857rem;padding:0 0.64rem;",
-                    title = "Minimizar ou expandir painel de busca",
-                    "\u00ab Filtros"
+                    class = "bl-ghost-btn is-icon-only is-active",
+                    title = "Mostrar ou ocultar painel de busca",
+                    bl_icon("panel-left", 15),
+                    shiny::span(id = "dwToggleLeftLbl", class = "sr-only-shiny", "Busca")
                   ),
-                  shiny::tags$button(
-                    type = "button",
-                    id = "dwFocusTableBtn",
-                    class = "btn-subtle dw-corpus-only-ctrl",
-                    style = "display:none;height:1.86rem;font-size:0.857rem;padding:0 0.64rem;",
-                    title = "Expandir tabela em 100% da largura (minimiza as duas barras laterais)",
-                    "Modo Foco"
+                  shiny::div(
+                    class = "bl-subview-tabs dw-corpus-only-ctrl",
+                    style = "display:none;",
+                    role = "tablist",
+                    shiny::tags$button(
+                      type = "button",
+                      id = "dwTabRecordsBtn",
+                      class = "bl-subview-tab is-active",
+                      role = "tab",
+                      "Registros"
+                    ),
+                    shiny::tags$button(
+                      type = "button",
+                      id = "dwToggleInsightsBtn",
+                      class = "bl-subview-tab",
+                      role = "tab",
+                      title = "Mostrar/ocultar gr\u00e1ficos e completude dos dados",
+                      shiny::span(id = "dwInsightsLbl", "Gr\u00e1ficos")
+                    )
                   )
                 ),
                 shiny::div(
                   style = "display:flex;align-items:center;gap:6px;",
                   shiny::tags$button(
                     type = "button",
-                    id = "dwToggleInsightsBtn",
-                    class = "btn-subtle dw-corpus-only-ctrl",
-                    style = "display:none;height:1.86rem;font-size:0.857rem;padding:0 0.64rem;",
-                    title = "Mostrar/ocultar gr\u00e1ficos e completude dos dados",
-                    "Gr\u00e1ficos \u25be"
-                  ),
-                  shiny::tags$button(
-                    type = "button",
-                    id = "dwCenterDupBtn",
-                    class = "btn-subtle dw-corpus-only-ctrl",
-                    style = "display:none;height:1.86rem;font-size:0.857rem;padding:0 0.64rem;",
-                    title = "Revisar quase-duplicatas (80%\u201394%) e tesauro VOSviewer",
-                    onclick = "if(window.activateOmniInternalStep) window.activateOmniInternalStep('3');",
-                    "Duplicatas (",
-                    shiny::span(id = "dwTopDupBadge", class = "tabular", "0"),
-                    ")"
-                  ),
-                  shiny::actionButton(
-                    "omniShowRCodeBtn",
-                    label = shiny::tags$span(bl_i18n("omni_btn_rcode", lang), `data-i18n` = "omni_btn_rcode"),
-                    class = "btn-subtle",
-                    style = "height:1.86rem;font-size:0.857rem;padding:0 0.64rem;"
-                  ),
-                  shiny::tags$button(
-                    type = "button",
                     id = "dwToggleRightPaneBtn",
-                    class = "btn-subtle dw-corpus-only-ctrl",
-                    style = "display:none;height:1.86rem;font-size:0.857rem;padding:0 0.64rem;",
-                    title = "Minimizar ou expandir ficha bibliogr\u00e1fica",
-                    "Ficha \u00bb"
-                  ),
-                  shiny::actionButton(
-                    "omnisearchTogglePanel",
-                    shiny::icon("chevron-up"),
-                    class = "btn-subtle",
-                    style = "height:1.86rem;width:2rem;padding:0;",
-                    title = bl_i18n("btn_collapse", lang),
-                    `data-i18n-title` = "btn_collapse"
+                    class = "bl-ghost-btn is-icon-only dw-corpus-only-ctrl",
+                    style = "display:none;",
+                    title = "Mostrar ou ocultar detalhes",
+                    bl_icon("panel-right", 15),
+                    shiny::span(id = "dwToggleRightLbl", class = "sr-only-shiny", "Detalhes")
                   )
                 )
               ),
@@ -1054,18 +182,20 @@ omnisearchUI <- function(lang = "en") {
               ),
               shiny::div(style = "flex-shrink:0;", shiny::uiOutput("omniSourceStatusBar")),
               shiny::div(style = "flex-shrink:0;", shiny::uiOutput("omniMetricsCards")),
-              shiny::div(style = "flex-shrink:0;", shiny::uiOutput("omniPreviewHeader")),
-              shiny::div(style = "flex-shrink:0;", shiny::uiOutput("omniPreviewControls")),
+              shiny::div(class = "bl-records-view-part", style = "flex-shrink:0;", shiny::uiOutput("omniPreviewHeader")),
+              shiny::div(class = "bl-records-view-part", style = "flex-shrink:0;", shiny::uiOutput("omniPreviewControls")),
               shiny::div(
-                class = "dw-table-viewport",
+                class = "dw-table-viewport bl-records-view-part",
                 shiny::uiOutput("omniEmptyState"),
-                shiny::uiOutput("omniPreviewTable")
+                shiny::uiOutput("omniPreviewTable"),
+                bl_skeleton_rows(10L)
               ),
               shiny::div(
                 id = "dwInsightsDrawer",
                 style = "flex-shrink:0;display:none;",
                 shiny::uiOutput("omniInsightsPanel")
               ),
+              shiny::div(id = "blProgressStack", class = "bl-prog-stack", `aria-live` = "polite"),
               shiny::div(style = "flex-shrink:0;", shiny::uiOutput("omniLoadSection"))
             ),
 
@@ -1079,148 +209,7 @@ omnisearchUI <- function(lang = "en") {
             # -----------------------------------------------------------------
             # RIGHT PANE: Fixed Bibliographic Record Sheet & PRISMA Decision
             # -----------------------------------------------------------------
-            shiny::tags$aside(
-              class = "dw-right-pane",
-              shiny::div(
-                style = "height:36px;flex-shrink:0;padding:0 8px 0 12px;border-bottom:1px solid var(--border);background:var(--surface-soft);display:flex;align-items:center;justify-content:space-between;gap:6px;",
-                shiny::span(class = "dw-sec-title", "Ficha Bibliogr\u00e1fica"),
-                shiny::div(
-                  style = "display:inline-flex;align-items:center;gap:4px;",
-                  shiny::tags$button(
-                    type = "button",
-                    id = "dwPrevRecBtn",
-                    class = "btn-subtle",
-                    style = "height:1.72rem;width:1.72rem;padding:0;font-size:0.857rem;",
-                    title = "Registro anterior (\u2191)",
-                    "\u2039"
-                  ),
-                  shiny::tags$button(
-                    type = "button",
-                    id = "dwNextRecBtn",
-                    class = "btn-subtle",
-                    style = "height:1.72rem;width:1.72rem;padding:0;font-size:0.857rem;",
-                    title = "Pr\u00f3ximo registro (\u2193)",
-                    "\u203a"
-                  ),
-                  shiny::tags$button(
-                    type = "button",
-                    id = "dwExpandInspectorBtn",
-                    class = "btn-subtle",
-                    style = "height:1.72rem;padding:0 0.5rem;font-size:0.786rem;",
-                    title = "Abrir leitura expandida em janela ampla",
-                    "Expandir"
-                  ),
-                  shiny::tags$button(
-                    type = "button",
-                    id = "dwRightMinBtn",
-                    class = "dw-pane-min-btn",
-                    style = "width:26px;",
-                    title = "Minimizar ficha bibliogr\u00e1fica",
-                    "\u00bb"
-                  )
-                )
-              ),
-              shiny::div(
-                class = "dw-right-scroll",
-                style = "padding:10px 12px;",
-                shiny::uiOutput("omniSideInspectorUI")
-              ),
-              shiny::div(
-                style = "padding:10px 12px;border-top:1px solid var(--border);background:var(--surface-soft);flex-shrink:0;",
-                shiny::div(
-                  class = "dw-sec-head",
-                  shiny::h4("Decis\u00e3o PRISMA", class = "dw-sec-title"),
-                  shiny::span(class = "dw-mono-tag", "[I] [M] [E]")
-                ),
-                shiny::div(
-                  style = "display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;",
-                  shiny::actionButton("omniSideIncludeBtn", "Incluir [I]", class = "btn-subtle", style = "width:100%;"),
-                  shiny::actionButton("omniSideMaybeBtn", "D\u00favida [M]", class = "btn-subtle", style = "width:100%;"),
-                  shiny::actionButton("omniSideExcludeBtn", "Excluir [E]", class = "btn-subtle", style = "width:100%;")
-                ),
-                shiny::div(
-                  class = "prop-row",
-                  shiny::tags$label(class = "prop-label", "Motivo PRISMA"),
-                  shiny::selectInput(
-                    "omniSideReason",
-                    label = NULL,
-                    choices = c(
-                      "N\u00e3o aplic\u00e1vel" = "",
-                      "Fora do escopo" = "out_of_scope",
-                      "Tipo documental" = "ineligible_type",
-                      "Popula\u00e7\u00e3o/contexto" = "population_mismatch",
-                      "Metadados insuf." = "insufficient_metadata",
-                      "Duplicata manual" = "residual_duplicate"
-                    ),
-                    selected = "",
-                    selectize = FALSE,
-                    width = "100%"
-                  )
-                ),
-                shiny::div(
-                  class = "prop-row",
-                  shiny::tags$label(class = "prop-label", "R\u00f3tulo / Tag"),
-                  shiny::tags$input(
-                    id = "omniSideTag",
-                    type = "text",
-                    class = "form-control",
-                    placeholder = "ex: estudo emp\u00edrico",
-                    onchange = "if(window.Shiny) Shiny.setInputValue('omniSideTagCommit', this.value, {priority:'event'});"
-                  )
-                )
-              )
-            )
-          )
-        ),
-
-        # =====================================================================
-        # STEP 3: AMBIGUOUS DUPLICATE PAIRS AUDITOR (80%-93%) & VOSVIEWER THESAURUS
-        # =====================================================================
-        shiny::div(
-          id = "dwStepDedup",
-          class = "dw-step-view",
-          shiny::div(
-            class = "dw-stage-wrap",
-            shiny::div(
-              style = "display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:14px;",
-              shiny::div(
-                shiny::h2("3. Auditoria de Quase-Duplicatas & Tesauro de Desambigua\u00e7\u00e3o", class = "page-title"),
-                shiny::p("Duplicatas exatas por DOI j\u00e1 foram resolvidas. Revise abaixo pares com alta similaridade de t\u00edtulo (80%\u201394%) e padronize termos para o VOSviewer.", class = "editorial-lead", style = "margin:0;")
-              ),
-              shiny::tags$button(
-                type = "button",
-                class = "btn-subtle",
-                onclick = "if(window.setBibliolatamStep) window.setBibliolatamStep('2'); else window.activateOmniInternalStep('2');",
-                "\u2190 Voltar \u00e0 Planilha"
-              )
-            ),
-
-            shiny::uiOutput("omniAmbiguousPairsUI"),
-
-            shiny::div(
-              class = "dw-box",
-              shiny::div(
-                class = "dw-sec-head",
-                shiny::h4("Tesauro de Padroniza\u00e7\u00e3o (Compat\u00edvel com VOSviewer thesaurus.txt)", class = "dw-sec-title"),
-                shiny::span(class = "dw-mono-tag", "termo original [TAB ou ;] termo padronizado")
-              ),
-              shiny::tags$textarea(
-                id = "omniThesaurusInput",
-                rows = "5",
-                class = "form-control",
-                style = "width:100%;font-family:var(--font-mono);font-size:0.821rem;margin-bottom:8px;",
-                "atencao basica; atencao primaria a saude\nsistema unico de saude (sus); sus\ncad. saude publica; cadernos de saude publica"
-              ),
-              shiny::div(
-                style = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;",
-                shiny::span(class = "dw-mono-tag", "Aplica substitui\u00e7\u00f5es em Keywords (DE/ID) e Peri\u00f3dicos (SO) no corpus ativo."),
-                shiny::div(
-                  style = "display:flex;gap:6px;",
-                  shiny::downloadButton("omniDownloadThesaurus", "Baixar thesaurus.txt (VOSviewer)", class = "btn-subtle"),
-                  shiny::actionButton("omniApplyThesaurusBtn", "Aplicar Tesauro ao Corpus", class = "btn-primary-clean")
-                )
-              )
-            )
+            bl_omnisearch_inspector_ui(lang = lang)
           )
         ),
 
@@ -1235,8 +224,8 @@ omnisearchUI <- function(lang = "en") {
             shiny::div(
               style = "display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:14px;",
               shiny::div(
-                shiny::h2("4. Prontid\u00e3o Cientom\u00e9trica, Exporta\u00e7\u00e3o & Relato PRISMA-S", class = "page-title"),
-                shiny::p("Verifique quais t\u00e9cnicas anal\u00edticas os metadados atuais suportam e exporte o corpus acompanhado do texto metodol\u00f3gico PRISMA-S.", class = "editorial-lead", style = "margin:0;")
+                shiny::h2("Qualidade dos dados & Relato PRISMA-S", class = "page-title"),
+                shiny::p("Veja quais an\u00e1lises os metadados suportam e exporte o corpus com o texto PRISMA-S.", class = "editorial-lead", style = "margin:0;")
               ),
               shiny::tags$button(
                 type = "button",
@@ -1249,462 +238,7 @@ omnisearchUI <- function(lang = "en") {
           )
         )
       )
-    ),
-
-    # Client-side JS: Sub-tabs, 4-step sync, Connector table <-> omniSources, Keyboard [Up/Down/I/M/E], Tooltips
-    shiny::tags$script(shiny::HTML(
-      "$(document).ready(function() {
-         $('#omniYearStart').attr('placeholder', 'In\\u00edcio');
-         $('#omniYearEnd').attr('placeholder', 'Fim');
-
-         // Reversible panel collapse (preserves biblioshiny contract)
-         var omniCollapsed = false;
-         $(document).off('click.omnisearchToggle', '#omnisearchTogglePanel').on('click.omnisearchToggle', '#omnisearchTogglePanel', function() {
-           omniCollapsed = !omniCollapsed;
-           $('#omnisearchContent').slideToggle(300);
-           if (omniCollapsed) {
-             $(this).html('<i class=\"fa fa-chevron-down\"></i>');
-           } else {
-             $(this).html('<i class=\"fa fa-chevron-up\"></i>');
-           }
-         });
-
-         // Advanced network/CSV drawer
-         var advOpen = false;
-         $(document).off('click.omniAdvToggle', '#omniToggleAdvanced').on('click.omniAdvToggle', '#omniToggleAdvanced', function() {
-           advOpen = !advOpen;
-           $('#omniAdvancedPanel').slideToggle(250);
-           var chev = $('#omniAdvancedChevron');
-           if (advOpen) {
-             chev.removeClass('fa-chevron-down').addClass('fa-chevron-up');
-           } else {
-             chev.removeClass('fa-chevron-up').addClass('fa-chevron-down');
-           }
-         });
-
-         // Left pane rectangular sub-tabs (Consulta | Fontes | Limpeza)
-         window.setOmniLeftTab = function(tabName) {
-           $('.dw-subtab-btn').removeClass('active');
-           $('.dw-subtab-btn[data-ltab=\"' + tabName + '\"]').addClass('active');
-           $('#dwLPanelQuery').toggle(tabName === 'query');
-           $('#dwLPanelSources').toggle(tabName === 'sources');
-           $('#dwLPanelClean').toggle(tabName === 'clean');
-         };
-
-         $(document).off('click.dwSubTab', '.dw-subtab-btn').on('click.dwSubTab', '.dw-subtab-btn', function() {
-           window.setOmniLeftTab($(this).attr('data-ltab'));
-         });
-
-         // Internal 4-step router synced with topbar stepper
-         window.activateOmniInternalStep = function(sk) {
-           $('.dw-step-view').removeClass('active');
-           if (sk === '1') {
-             $('#dwStepWorkbench').addClass('active');
-             window.setOmniLeftTab('query');
-           } else if (sk === '2') {
-             $('#dwStepWorkbench').addClass('active');
-             window.setOmniLeftTab('clean');
-           } else if (sk === '3') {
-             $('#dwStepDedup').addClass('active');
-           } else if (sk === '4') {
-             $('#dwStepExport').addClass('active');
-           }
-         };
-
-         // Structured vs raw boolean string view
-         var rawMode = false;
-         $(document).off('click.dwRawQ', '#dwToggleRawQuery').on('click.dwRawQ', '#dwToggleRawQuery', function() {
-           rawMode = !rawMode;
-           $('#dwStructuredQueryWrap').toggle(!rawMode);
-           $('#dwRawQueryWrap').toggle(rawMode);
-           $(this).text(rawMode ? 'Blocos estruturados' : 'String livre');
-           if (rawMode) {
-             var q1 = $('#omniQuery').val() || '';
-             var q2 = $('#omniBlock2And').val() || '';
-             var syn = $('#omniSynonyms').val() || '';
-             var exc = $('#omniExcludeTerms').val() || '';
-             var built = q1;
-             if (syn) built = '(' + built + ' OR ' + syn + ')';
-             if (q2) built = built + ' AND (' + q2 + ')';
-             if (exc) built = built + ' NOT (' + exc + ')';
-             $('#omniRawQueryPreview').val(built);
-           } else {
-             var rawVal = $.trim($('#omniRawQueryPreview').val() || '');
-             if (rawVal && !$.trim($('#omniQuery').val())) {
-               $('#omniQuery').val(rawVal).trigger('change');
-             }
-           }
-         });
-
-         $(document).off('click.dwApiSyn', '#dwToggleApiSyntaxBtn').on('click.dwApiSyn', '#dwToggleApiSyntaxBtn', function() {
-           $('#dwApiSyntaxBar').slideToggle(150);
-         });
-
-         // Resizable & Minimizable Left/Right Sidebars + Focus Mode + Responsive Laptop Guardrail
-         var gridEl = document.getElementById('dwWorkbenchGrid');
-         if (gridEl) {
-           try {
-             var lw = localStorage.getItem('bibliolatam_left_w');
-             var rw = localStorage.getItem('bibliolatam_right_w');
-             if (lw) gridEl.style.setProperty('--left-w', lw + 'px');
-             if (rw) gridEl.style.setProperty('--right-w', rw + 'px');
-           } catch(e) {}
-         }
-
-         function syncPaneButtonsUI() {
-           if (!gridEl) return;
-           var lc = gridEl.classList.contains('left-collapsed');
-           var rc = gridEl.classList.contains('right-collapsed');
-           $('#dwToggleLeftPaneBtn')
-             .text(lc ? '\\u00bb Filtros' : '\\u00ab Filtros')
-             .toggleClass('is-active', lc);
-           $('#dwToggleRightPaneBtn')
-             .text(rc ? '\\u00ab Ficha' : 'Ficha \\u00bb')
-             .toggleClass('is-active', rc);
-           $('#dwFocusTableBtn')
-             .text((lc && rc) ? 'Sair Foco' : 'Modo Foco')
-             .toggleClass('is-active', lc && rc);
-         }
-
-         function setLeftCollapsed(val) {
-           if (!gridEl) return;
-           gridEl.classList.toggle('left-collapsed', !!val);
-           syncPaneButtonsUI();
-         }
-         function setRightCollapsed(val) {
-           if (!gridEl) return;
-           gridEl.classList.toggle('right-collapsed', !!val);
-           syncPaneButtonsUI();
-         }
-
-         // Start with right inspector hidden until a corpus is loaded
-         var dwHadCorpus = false;
-         setRightCollapsed(true);
-
-         $(document).off('click.dwLeftMin', '#dwToggleLeftPaneBtn, #dwLeftMinBtn').on('click.dwLeftMin', '#dwToggleLeftPaneBtn, #dwLeftMinBtn', function() {
-           if (!gridEl) return;
-           setLeftCollapsed(!gridEl.classList.contains('left-collapsed'));
-         });
-
-         $(document).off('click.dwRightMin', '#dwToggleRightPaneBtn, #dwRightMinBtn').on('click.dwRightMin', '#dwToggleRightPaneBtn, #dwRightMinBtn', function() {
-           if (!gridEl) return;
-           var willOpen = gridEl.classList.contains('right-collapsed');
-           if (willOpen && window.innerWidth < 1100) {
-             setLeftCollapsed(true);
-           }
-           setRightCollapsed(!willOpen);
-         });
-
-         $(document).off('click.dwFocusMode', '#dwFocusTableBtn').on('click.dwFocusMode', '#dwFocusTableBtn', function() {
-           if (!gridEl) return;
-           var bothHidden = gridEl.classList.contains('left-collapsed') && gridEl.classList.contains('right-collapsed');
-           setLeftCollapsed(!bothHidden);
-           setRightCollapsed(!bothHidden);
-         });
-
-         var insightsOpen = false;
-         $(document).off('click.dwInsightsTgl', '#dwToggleInsightsBtn').on('click.dwInsightsTgl', '#dwToggleInsightsBtn', function() {
-           insightsOpen = !insightsOpen;
-           $('#dwInsightsDrawer').slideToggle(180);
-           $(this)
-             .text(insightsOpen ? 'Gr\\u00e1ficos \\u25b4' : 'Gr\\u00e1ficos \\u25be')
-             .toggleClass('is-active', insightsOpen);
-         });
-
-         // Clicking a row automatically reveals the right inspector if collapsed (protecting min table width on laptops)
-         $(document).off('click.dwRowInspectOpen', '.dw-grid-table tbody tr[data-rid]').on('click.dwRowInspectOpen', '.dw-grid-table tbody tr[data-rid]', function() {
-           if (!gridEl) return;
-           if (gridEl.classList.contains('right-collapsed')) {
-             if (window.innerWidth < 1100) setLeftCollapsed(true);
-             setRightCollapsed(false);
-           }
-         });
-
-         // Drag splitters with min-width guardrail (center pane always >= 420px)
-         var dragSide = null;
-         $(document).off('mousedown.dwResize', '#dwResizerLeft, #dwResizerRight').on('mousedown.dwResize', '#dwResizerLeft, #dwResizerRight', function(e) {
-           if (!gridEl || window.innerWidth <= 900) return;
-           e.preventDefault();
-           dragSide = (this.id === 'dwResizerLeft') ? 'left' : 'right';
-           $(this).addClass('is-dragging');
-           document.body.style.cursor = 'col-resize';
-         });
-
-         $(document).off('dblclick.dwResize', '#dwResizerLeft, #dwResizerRight').on('dblclick.dwResize', '#dwResizerLeft, #dwResizerRight', function() {
-           if (this.id === 'dwResizerLeft') setLeftCollapsed(true);
-           else setRightCollapsed(true);
-         });
-
-         $(document).off('mousemove.dwResize').on('mousemove.dwResize', function(e) {
-           if (!dragSide || !gridEl) return;
-           var rect = gridEl.getBoundingClientRect();
-           var cs = getComputedStyle(gridEl);
-           var curLeft = gridEl.classList.contains('left-collapsed') ? 0 : (parseFloat(cs.getPropertyValue('--left-w')) || 310);
-           var curRight = gridEl.classList.contains('right-collapsed') ? 0 : (parseFloat(cs.getPropertyValue('--right-w')) || 375);
-
-           if (dragSide === 'left') {
-             var maxL = Math.min(520, rect.width - curRight - 420);
-             var newL = Math.max(220, Math.min(maxL, Math.round(e.clientX - rect.left)));
-             gridEl.style.setProperty('--left-w', newL + 'px');
-             try { localStorage.setItem('bibliolatam_left_w', String(newL)); } catch(err) {}
-           } else {
-             var maxR = Math.min(680, rect.width - curLeft - 420);
-             var newR = Math.max(240, Math.min(maxR, Math.round(rect.right - e.clientX)));
-             gridEl.style.setProperty('--right-w', newR + 'px');
-             try { localStorage.setItem('bibliolatam_right_w', String(newR)); } catch(err) {}
-           }
-         });
-
-         $(document).off('mouseup.dwResize').on('mouseup.dwResize', function() {
-           if (!dragSide) return;
-           dragSide = null;
-           $('.dw-resizer').removeClass('is-dragging');
-           document.body.style.cursor = '';
-         });
-
-         // Connector table <-> canonical omniSources checkboxGroupInput + dynamic per-source sub-configs
-         function expandSubcfgCard($card) {
-           if ($card && $card.length) {
-             $card.removeClass('is-collapsed');
-             $card.find('> .dw-subcfg-head .dw-subcfg-chev').text('\\u25be');
-           }
-         }
-
-         function updateSubcfgSummaries() {
-           var nSci = $('#omniScieloCollections input[type=\"checkbox\"]:checked').length;
-           var sciTxt = nSci + (nSci === 1 ? ' cole\\u00e7\\u00e3o' : ' cole\\u00e7\\u00f5es');
-           if ($('#omniEnrichCR').is(':checked')) sciTxt += ' + CR';
-           $('#dwScieloSummaryTag').text(sciTxt);
-
-           var customIssn = $.trim($('#omniSpellIssns').val() || '');
-           if (customIssn.length > 0) {
-             $('#dwSpellSummaryTag').text('ISSNs custom');
-           } else {
-             var nSp = $('#omniSpellAreas input[type=\"checkbox\"]:checked').length;
-             $('#dwSpellSummaryTag').text(nSp === 3 ? '3 \\u00e1reas (60)' : (nSp + (nSp === 1 ? ' \\u00e1rea' : ' \\u00e1reas')));
-           }
-
-           var deg = $('#omniBdtdDegree').val() || 'all';
-           var degTxt = deg === 'doctoralThesis' ? 'S\\u00f3 Doutorado' : (deg === 'masterThesis' ? 'S\\u00f3 Mestrado' : 'Teses + Diss.');
-           $('#dwBdtdSummaryTag').text(degTxt);
-         }
-
-         function syncConnectorsToShiny() {
-           var selected = [];
-           $('#dwConnectorsTbody .dw-src-cb:checked').each(function() {
-             selected.push($(this).val());
-           });
-           $('#omniSources input[type=\"checkbox\"]').each(function() {
-             $(this).prop('checked', selected.indexOf($(this).val()) !== -1);
-           });
-           $('#omniSelectedSourcesCount').text(selected.length);
-
-           var hasScielo = selected.indexOf('scielo') !== -1;
-           var hasSpell = selected.indexOf('spell') !== -1;
-           var hasBdtd = selected.indexOf('bdtd') !== -1;
-           var hasDialnet = selected.indexOf('dialnet') !== -1;
-           var hasTeseo = selected.indexOf('teseo') !== -1;
-           var hasOpenAlex = hasDialnet || hasTeseo;
-
-           $('#dwCondScielo').toggle(hasScielo);
-           $('#dwCondSpell').toggle(hasSpell);
-           $('#dwCondBdtd').toggle(hasBdtd);
-           $('#dwCondOpenAlex').toggle(hasOpenAlex);
-           $('#dwCondDialnetTypeRow').toggle(hasDialnet);
-           $('#dwCondTeseoNote').toggle(hasTeseo);
-           $('#dwOpenAlexCardTitle').text(hasDialnet && hasTeseo ? 'Dialnet & TESEO' : (hasDialnet ? 'Dialnet' : 'TESEO'));
-
-           $('.dw-src-cfg-pill').each(function() {
-             var src = $(this).attr('data-src-pill');
-             $(this).toggleClass('is-active', selected.indexOf(src) !== -1);
-           });
-
-           var activeCfg = (hasScielo ? 1 : 0) + (hasSpell ? 1 : 0) + (hasBdtd ? 1 : 0) + (hasOpenAlex ? 1 : 0);
-           $('#dwSourceSubconfigsWrap').toggle(activeCfg > 0);
-           $('#dwActiveSubcfgCount').text(activeCfg + (activeCfg === 1 ? ' ativa' : ' ativas'));
-
-           if (window.Shiny && typeof Shiny.setInputValue === 'function') {
-             Shiny.setInputValue('omniSources', selected);
-           }
-         }
-
-         $(document).off('change.dwSrcCb', '#dwConnectorsTbody .dw-src-cb').on('change.dwSrcCb', '#dwConnectorsTbody .dw-src-cb', function() {
-           if ($(this).is(':checked')) {
-             var v = $(this).val();
-             var tgt = v === 'scielo' ? '#dwCondScielo' : (v === 'spell' ? '#dwCondSpell' : (v === 'bdtd' ? '#dwCondBdtd' : ((v === 'dialnet' || v === 'teseo') ? '#dwCondOpenAlex' : '')));
-             if (tgt) expandSubcfgCard($(tgt));
-           }
-           syncConnectorsToShiny();
-           markSearchPending();
-         });
-
-         $(document).off('click.dwSubcfgHead', '.dw-subcfg-head').on('click.dwSubcfgHead', '.dw-subcfg-head', function() {
-           var $card = $(this).closest('.dw-subcfg-card');
-           $card.toggleClass('is-collapsed');
-           $(this).find('.dw-subcfg-chev').text($card.hasClass('is-collapsed') ? '\\u25b8' : '\\u25be');
-         });
-
-         $(document).off('click.dwCfgPill', '.dw-src-cfg-pill.is-active').on('click.dwCfgPill', '.dw-src-cfg-pill.is-active', function(e) {
-           e.preventDefault();
-           e.stopPropagation();
-           var tgt = $(this).attr('data-target');
-           var $card = tgt ? $(tgt) : $();
-           if ($card.length) {
-             expandSubcfgCard($card);
-             if ($card[0] && typeof $card[0].scrollIntoView === 'function') {
-               $card[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-             }
-           }
-         });
-
-         $(document).off('click.dwSrcAll', '#dwSrcAllBtn').on('click.dwSrcAll', '#dwSrcAllBtn', function() {
-           $('#dwConnectorsTbody .dw-src-cb').prop('checked', true);
-           expandSubcfgCard($('.dw-subcfg-card'));
-           syncConnectorsToShiny();
-           markSearchPending();
-         });
-
-         $(document).off('click.dwSrcNone', '#dwSrcNoneBtn').on('click.dwSrcNone', '#dwSrcNoneBtn', function() {
-           $('#dwConnectorsTbody .dw-src-cb').prop('checked', false);
-           syncConnectorsToShiny();
-           markSearchPending();
-         });
-
-         // Pending state indicator when API parameters are modified (armed after initial Shiny boot)
-         var dirtyArmed = false;
-         setTimeout(function() { dirtyArmed = true; }, 700);
-         function markSearchPending() {
-           if (!dirtyArmed) return;
-           $('#omniSearchBtn').addClass('dw-btn-pending');
-           $('#dwSyncStateText').text('Par\\u00e2metros alterados');
-         }
-         $(document).off('input.dwDirty change.dwDirty', '#omniQuery, #omniBlock2And, #omniSynonyms, #omniFieldScope, #omniYearStart, #omniYearEnd, #omniLimit, #omniExpandLang, #omniEnrichCR, #omniScieloCollections input, #omniSpellAreas input, #omniSpellIssns, #omniBdtdDegree, #omniOpenAlexOA, #omniDialnetType')
-           .on('input.dwDirty change.dwDirty', '#omniQuery, #omniBlock2And, #omniSynonyms, #omniFieldScope, #omniYearStart, #omniYearEnd, #omniLimit, #omniExpandLang, #omniEnrichCR, #omniScieloCollections input, #omniSpellAreas input, #omniSpellIssns, #omniBdtdDegree, #omniOpenAlexOA, #omniDialnetType', function() {
-             updateSubcfgSummaries();
-             markSearchPending();
-           });
-
-         syncConnectorsToShiny();
-         updateSubcfgSummaries();
-
-         $(document).off('click.dwClearDirty', '#omniSearchBtn').on('click.dwClearDirty', '#omniSearchBtn', function() {
-           $(this).removeClass('dw-btn-pending');
-           $('#dwSyncStateText').text('Consultando...');
-         });
-
-         // Enter key triggers search
-         $(document).off('keydown.omniEnter', '#omniQuery, #omniBlock2And, #omniSynonyms').on('keydown.omniEnter', '#omniQuery, #omniBlock2And, #omniSynonyms', function(e) {
-           if (e.key === 'Enter') {
-             e.preventDefault();
-             $('#omniSearchBtn').click();
-           }
-         });
-
-         function selectRowByOffset(delta) {
-           var rows = $('.dw-grid-table tbody tr[data-rid]');
-           if (rows.length === 0) return;
-           var currIdx = rows.index($('.dw-grid-table tbody tr.is-selected'));
-           var nextIdx = currIdx < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, currIdx + delta));
-           var $tgt = $(rows.get(nextIdx));
-           var rid = $tgt.attr('data-rid');
-           if (rid && window.Shiny) Shiny.setInputValue('omniSelectRow', rid, {priority: 'event'});
-           if ($tgt[0] && typeof $tgt[0].scrollIntoView === 'function') {
-             $tgt[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-           }
-         }
-
-         $(document).off('click.dwRecNav', '#dwPrevRecBtn, #dwNextRecBtn').on('click.dwRecNav', '#dwPrevRecBtn, #dwNextRecBtn', function() {
-           selectRowByOffset(this.id === 'dwNextRecBtn' ? 1 : -1);
-         });
-
-         $(document).off('click.dwExpandInsp', '#dwExpandInspectorBtn').on('click.dwExpandInsp', '#dwExpandInspectorBtn', function() {
-           var rid = $('.dw-grid-table tbody tr.is-selected').attr('data-rid') || $('#dwSideSheetRoot').attr('data-rid');
-           if (rid && window.Shiny) Shiny.setInputValue('omniInspectRow', rid, {priority: 'event'});
-         });
-
-         // Rayyan / Desktop Keyboard Screening Navigation (ArrowUp, ArrowDown, I, M, E)
-         $(document).off('keydown.dwScreenNav').on('keydown.dwScreenNav', function(e) {
-           var tag = (document.activeElement && document.activeElement.tagName) || '';
-           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-           if (!$('#dwStepWorkbench').hasClass('active')) return;
-
-           if (e.key === 'ArrowDown') {
-             e.preventDefault();
-             selectRowByOffset(1);
-           } else if (e.key === 'ArrowUp') {
-             e.preventDefault();
-             selectRowByOffset(-1);
-           } else if (e.key === 'i' || e.key === 'I') {
-             $('#omniSideIncludeBtn').click();
-           } else if (e.key === 'm' || e.key === 'M') {
-             $('#omniSideMaybeBtn').click();
-           } else if (e.key === 'e' || e.key === 'E') {
-             $('#omniSideExcludeBtn').click();
-           }
-         });
-
-         // Custom message handlers (duplicate badge & active PRISMA decision sync)
-         if (window.Shiny && Shiny.addCustomMessageHandler) {
-           Shiny.addCustomMessageHandler('blUpdateDupBadge', function(n) {
-             $('#dwTopDupBadge').text(n);
-             $('#dwSyncStateText').text('Sincronizado');
-           });
-           Shiny.addCustomMessageHandler('blSyncSideDecision', function(st) {
-             $('#omniSideIncludeBtn, #omniSideMaybeBtn, #omniSideExcludeBtn').removeClass('is-active');
-             if (st === 'inc') $('#omniSideIncludeBtn').addClass('is-active');
-             else if (st === 'may') $('#omniSideMaybeBtn').addClass('is-active');
-             else if (st === 'exc') $('#omniSideExcludeBtn').addClass('is-active');
-           });
-           Shiny.addCustomMessageHandler('blCorpusPresence', function(hasCorpus) {
-             var active = !!hasCorpus;
-             $('.dw-corpus-only-ctrl').toggle(active);
-             if (!active) {
-               setRightCollapsed(true);
-               if (insightsOpen) {
-                 insightsOpen = false;
-                 $('#dwInsightsDrawer').hide();
-                 $('#dwToggleInsightsBtn').text('Gr\\u00e1ficos \\u25be').removeClass('is-active');
-               }
-             } else if (!dwHadCorpus && window.innerWidth >= 1180) {
-               setRightCollapsed(false);
-             }
-             dwHadCorpus = active;
-           });
-         }
-
-         // Viewport-clamped instant hover tooltips
-         $(document).off('mouseenter.blHelpTip focusin.blHelpTip', '.bl-help-badge')
-           .on('mouseenter.blHelpTip focusin.blHelpTip', '.bl-help-badge', function() {
-             var tip = $(this).find('.bl-help-tooltip').get(0);
-             if (!tip) return;
-             tip.classList.remove('bl-tip-bottom');
-             tip.style.transform = 'translateX(-50%)';
-             tip.style.setProperty('--bl-arrow-dx', '0px');
-             var rect = tip.getBoundingClientRect();
-             if (rect.top < 12) {
-               tip.classList.add('bl-tip-bottom');
-             }
-             var dx = 0;
-             var pad = 12;
-             if (rect.left < pad) {
-               dx = pad - rect.left;
-             } else if (rect.right > window.innerWidth - pad) {
-               dx = (window.innerWidth - pad) - rect.right;
-             }
-             if (dx !== 0) {
-               var rdx = Math.round(dx);
-               tip.style.transform = 'translateX(calc(-50% + ' + rdx + 'px))';
-               tip.style.setProperty('--bl-arrow-dx', rdx + 'px');
-             }
-           });
-
-         $(document).off('click.blHelpTip', '.bl-help-badge')
-           .on('click.blHelpTip', '.bl-help-badge', function(e) {
-             e.preventDefault();
-             e.stopPropagation();
-           });
-       });"
-    ))
+    )
   )
 }
 
@@ -1755,7 +289,306 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
   omni_last_inspected_id <- shiny::reactiveVal(NULL)
   omni_selected_row_id <- shiny::reactiveVal(NULL)
   omni_dismissed_pairs <- shiny::reactiveVal(character(0L))
+  omni_thesaurus_text <- shiny::reactiveVal(
+    "atencao basica; atencao primaria a saude\nsistema unico de saude (sus); sus\ncad. saude publica; cadernos de saude publica"
+  )
   omni_step4_doc_tab <- shiny::reactiveVal("prisma")
+  omni_active_session_id <- shiny::reactiveVal(NULL)
+  omni_active_session_num <- shiny::reactiveVal(NA_integer_)
+  omni_sessions_version <- shiny::reactiveVal(0L)
+  omni_scope_preset <- shiny::reactiveVal("all")
+
+  compile_query_string <- function() {
+    if (isTRUE(input$omniRawModeActive) && !is.null(input$omniRawQueryText) && nzchar(trimws(as.character(input$omniRawQueryText)))) {
+      return(trimws(as.character(input$omniRawQueryText)))
+    }
+    q <- if (!is.null(input$omniQuery)) trimws(as.character(input$omniQuery)) else ""
+    if (!nzchar(q)) return("")
+
+    and_blocks <- character(0L)
+    b2 <- if (!is.null(input$omniBlock2And)) trimws(as.character(input$omniBlock2And)) else ""
+    if (nzchar(b2)) and_blocks <- c(and_blocks, b2)
+    extra_b <- input$omniExtraAndBlocks
+    if (!is.null(extra_b) && length(extra_b) > 0L) {
+      extra_b <- trimws(as.character(extra_b))
+      and_blocks <- c(and_blocks, extra_b[nzchar(extra_b)])
+    }
+    if (length(and_blocks) > 0L) {
+      for (blk in and_blocks) {
+        parts <- bl_split_term_list(blk)
+        if (length(parts) > 0L) {
+          q <- sprintf("(%s) AND (%s)", q, paste(parts, collapse = " OR "))
+        }
+      }
+    }
+    q
+  }
+
+  capture_query_state <- function() {
+    extra_b <- if (!is.null(input$omniExtraAndBlocks)) {
+      v <- trimws(as.character(input$omniExtraAndBlocks))
+      v[nzchar(v)]
+    } else {
+      character(0L)
+    }
+    list(
+      query = if (!is.null(input$omniQuery)) as.character(input$omniQuery) else "",
+      block2_and = if (!is.null(input$omniBlock2And)) as.character(input$omniBlock2And) else "",
+      extra_and_blocks = extra_b,
+      synonyms = if (!is.null(input$omniSynonyms)) as.character(input$omniSynonyms) else "",
+      exclude_terms = if (!is.null(input$omniExcludeTerms)) as.character(input$omniExcludeTerms) else "",
+      raw_mode = isTRUE(input$omniRawModeActive),
+      raw_query = if (!is.null(input$omniRawQueryText)) as.character(input$omniRawQueryText) else "",
+      field_scope = if (!is.null(input$omniFieldScope)) as.character(input$omniFieldScope) else "all",
+      year_start = input$omniYearStart,
+      year_end = input$omniYearEnd,
+      limit = if (!is.null(input$omniLimit)) as.numeric(input$omniLimit) else 50,
+      sources = if (!is.null(input$omniSources)) as.character(input$omniSources) else character(0L),
+      scope_preset = omni_scope_preset(),
+      expand_lang = isTRUE(input$omniExpandLang),
+      deduplicate = if (is.null(input$omniDeduplicate)) TRUE else isTRUE(input$omniDeduplicate),
+      normalize_authors = if (is.null(input$omniNormalizeAuthors)) TRUE else isTRUE(input$omniNormalizeAuthors),
+      ascii_keywords = isTRUE(input$omniAsciiKeywords),
+      doc_type_filter = if (!is.null(input$omniDocTypeFilter)) as.character(input$omniDocTypeFilter) else character(0L),
+      language_filter = if (!is.null(input$omniLanguageFilter)) as.character(input$omniLanguageFilter) else character(0L),
+      require_doi = isTRUE(input$omniRequireDoi),
+      require_abstract = isTRUE(input$omniRequireAbstract),
+      require_cr = isTRUE(input$omniRequireCR),
+      enrich_cr = isTRUE(input$omniEnrichCR),
+      scielo_collections = if (!is.null(input$omniScieloCollections)) as.character(input$omniScieloCollections) else c("br", "cl", "es", "cr", "pe", "uy"),
+      spell_areas = if (!is.null(input$omniSpellAreas)) as.character(input$omniSpellAreas) else c("admin", "contab", "turismo"),
+      spell_issns = if (!is.null(input$omniSpellIssns)) as.character(input$omniSpellIssns) else "",
+      bdtd_degree = if (!is.null(input$omniBdtdDegree)) as.character(input$omniBdtdDegree) else "all",
+      openalex_oa = isTRUE(input$omniOpenAlexOA),
+      dialnet_type = if (!is.null(input$omniDialnetType)) as.character(input$omniDialnetType) else "all"
+    )
+  }
+
+  build_current_snapshot <- function(session_id = NULL, number = NA_integer_, label = "") {
+    df <- omni_data()
+    q_state <- capture_query_state()
+    if (!nzchar(trimws(label))) {
+      compiled <- compile_query_string()
+      label <- if (nzchar(compiled)) compiled else "Corpus local"
+    }
+    bl_make_project_snapshot(
+      session_id = session_id,
+      number = number,
+      label = label,
+      scope_preset = omni_scope_preset(),
+      query_state = q_state,
+      corpus_df = df,
+      stats = omni_stats(),
+      audit = omni_audit(),
+      excluded_ids = omni_excluded_ids(),
+      maybe_ids = omni_maybe_ids(),
+      exclusion_reasons = omni_exclusion_reasons(),
+      record_tags = omni_record_tags(),
+      dismissed_pairs = omni_dismissed_pairs(),
+      thesaurus_text = omni_thesaurus_text()
+    )
+  }
+
+  persist_current_session <- function(create_new = FALSE, label = "") {
+    df <- omni_data()
+    if (is.null(df) || !is.data.frame(df) || nrow(df) == 0L) return(invisible(NULL))
+    sid <- if (isTRUE(create_new)) NULL else omni_active_session_id()
+    snum <- if (isTRUE(create_new)) NA_integer_ else omni_active_session_num()
+    snap <- build_current_snapshot(session_id = sid, number = snum, label = label)
+    saved <- tryCatch(bl_session_save(snap), error = function(e) NULL)
+    if (!is.null(saved)) {
+      omni_active_session_id(saved$session_id)
+      omni_active_session_num(saved$number)
+      omni_sessions_version(shiny::isolate(omni_sessions_version()) + 1L)
+    }
+    invisible(saved)
+  }
+
+  restore_project_snapshot <- function(proj) {
+    proj <- bl_project_validate(proj)
+    if (is.null(proj)) return(FALSE)
+
+    qs <- proj$query_state
+    ss <- proj$screening_state
+    df <- ensure_bl_ids(proj$corpus$data)
+
+    omni_data(df)
+    omni_stats(proj$corpus$stats)
+    omni_audit(proj$corpus$audit)
+    omni_excluded_ids(ss$excluded_ids)
+    omni_maybe_ids(ss$maybe_ids)
+    omni_exclusion_reasons(ss$exclusion_reasons)
+    omni_record_tags(ss$record_tags)
+    omni_dismissed_pairs(ss$dismissed_pairs)
+    if (!is.null(ss$thesaurus_text) && nzchar(ss$thesaurus_text)) {
+      omni_thesaurus_text(as.character(ss$thesaurus_text))
+    }
+    omni_undo_stack(list())
+    omni_screening_view("included")
+    omni_preview_page(1L)
+    omni_preview_source_filter("all")
+    omni_preview_search("")
+    omni_preview_year_filter(NULL)
+    omni_selected_row_id(if (!is.null(df) && nrow(df) > 0L) df$`_bl_id`[1L] else NULL)
+    omni_active_session_id(proj$session_id)
+    omni_active_session_num(if (!is.null(proj$number)) as.integer(proj$number) else NA_integer_)
+    if (!is.null(proj$scope_preset) && nzchar(proj$scope_preset)) {
+      omni_scope_preset(proj$scope_preset)
+    }
+
+    if (is.list(qs) && length(qs) > 0L) {
+      if (!is.null(qs$field_scope)) shiny::updateSelectInput(session, "omniFieldScope", selected = qs$field_scope)
+      shiny::updateNumericInput(session, "omniYearStart", value = if (!is.null(qs$year_start)) qs$year_start else NA)
+      shiny::updateNumericInput(session, "omniYearEnd", value = if (!is.null(qs$year_end)) qs$year_end else NA)
+      if (!is.null(qs$limit)) shiny::updateNumericInput(session, "omniLimit", value = qs$limit)
+      if (!is.null(qs$sources)) shiny::updateCheckboxGroupInput(session, "omniSources", selected = qs$sources)
+      if (!is.null(qs$expand_lang)) shiny::updateCheckboxInput(session, "omniExpandLang", value = isTRUE(qs$expand_lang))
+      if (!is.null(qs$deduplicate)) shiny::updateCheckboxInput(session, "omniDeduplicate", value = isTRUE(qs$deduplicate))
+      if (!is.null(qs$normalize_authors)) shiny::updateCheckboxInput(session, "omniNormalizeAuthors", value = isTRUE(qs$normalize_authors))
+      if (!is.null(qs$ascii_keywords)) shiny::updateCheckboxInput(session, "omniAsciiKeywords", value = isTRUE(qs$ascii_keywords))
+      if (!is.null(qs$doc_type_filter)) shiny::updateCheckboxGroupInput(session, "omniDocTypeFilter", selected = qs$doc_type_filter)
+      if (!is.null(qs$language_filter)) shiny::updateCheckboxGroupInput(session, "omniLanguageFilter", selected = qs$language_filter)
+      if (!is.null(qs$require_doi)) shiny::updateCheckboxInput(session, "omniRequireDoi", value = isTRUE(qs$require_doi))
+      if (!is.null(qs$require_abstract)) shiny::updateCheckboxInput(session, "omniRequireAbstract", value = isTRUE(qs$require_abstract))
+      if (!is.null(qs$require_cr)) shiny::updateCheckboxInput(session, "omniRequireCR", value = isTRUE(qs$require_cr))
+      if (!is.null(qs$enrich_cr)) shiny::updateCheckboxInput(session, "omniEnrichCR", value = isTRUE(qs$enrich_cr))
+      if (!is.null(qs$scielo_collections)) shiny::updateCheckboxGroupInput(session, "omniScieloCollections", selected = qs$scielo_collections)
+      if (!is.null(qs$spell_areas)) shiny::updateCheckboxGroupInput(session, "omniSpellAreas", selected = qs$spell_areas)
+      if (!is.null(qs$spell_issns)) shiny::updateTextInput(session, "omniSpellIssns", value = qs$spell_issns)
+      if (!is.null(qs$bdtd_degree)) shiny::updateSelectInput(session, "omniBdtdDegree", selected = qs$bdtd_degree)
+      if (!is.null(qs$openalex_oa)) shiny::updateCheckboxInput(session, "omniOpenAlexOA", value = isTRUE(qs$openalex_oa))
+      if (!is.null(qs$dialnet_type)) shiny::updateSelectInput(session, "omniDialnetType", selected = qs$dialnet_type)
+    }
+
+    sync_active_to_values()
+    tryCatch(
+      session$sendCustomMessage("blRestoreSidebarState", list(
+        sources = if (is.list(qs) && !is.null(qs$sources)) as.list(qs$sources) else list(),
+        scope_preset = if (!is.null(proj$scope_preset)) proj$scope_preset else "all",
+        query = if (is.list(qs) && !is.null(qs$query)) qs$query else "",
+        block2_and = if (is.list(qs) && !is.null(qs$block2_and)) qs$block2_and else "",
+        extra_and_blocks = if (is.list(qs) && !is.null(qs$extra_and_blocks)) as.list(qs$extra_and_blocks) else list(),
+        synonyms = if (is.list(qs) && !is.null(qs$synonyms)) qs$synonyms else "",
+        exclude_terms = if (is.list(qs) && !is.null(qs$exclude_terms)) qs$exclude_terms else "",
+        raw_mode = is.list(qs) && isTRUE(qs$raw_mode),
+        raw_query = if (is.list(qs) && !is.null(qs$raw_query)) qs$raw_query else "",
+        thesaurus_text = if (!is.null(ss$thesaurus_text)) ss$thesaurus_text else ""
+      )),
+      error = function(e) NULL
+    )
+    TRUE
+  }
+
+  # Scope presets (Tudo | So Artigos | Teses & Diss.)
+  shiny::observeEvent(input$omniScopePreset, {
+    sc <- as.character(input$omniScopePreset)
+    if (!sc %in% c("all", "articles", "theses")) return()
+    omni_scope_preset(sc)
+    if (identical(sc, "all")) {
+      shiny::updateCheckboxGroupInput(session, "omniSources", selected = c("scielo", "bdtd", "oasisbr", "lareferencia"))
+      shiny::updateCheckboxGroupInput(session, "omniDocTypeFilter", selected = character(0L))
+    } else if (identical(sc, "articles")) {
+      shiny::updateCheckboxGroupInput(session, "omniSources", selected = c("scielo", "spell", "dialnet"))
+      shiny::updateCheckboxGroupInput(session, "omniDocTypeFilter", selected = "ARTICLE")
+      shiny::updateSelectInput(session, "omniDialnetType", selected = "article")
+    } else if (identical(sc, "theses")) {
+      shiny::updateCheckboxGroupInput(session, "omniSources", selected = c("bdtd", "teseo", "oasisbr"))
+      shiny::updateCheckboxGroupInput(session, "omniDocTypeFilter", selected = c("THESIS", "DISSERTATION"))
+    }
+  }, ignoreInit = TRUE)
+
+  # History badge sync + list UI
+  shiny::observe({
+    omni_sessions_version()
+    n_ses <- length(bl_session_list())
+    tryCatch(session$sendCustomMessage("blUpdateHistoryBadge", n_ses), error = function(e) NULL)
+  })
+
+  output$omniHistoryListUI <- shiny::renderUI({
+    omni_sessions_version()
+    sessions <- bl_session_list()
+    if (length(sessions) == 0L) {
+      return(shiny::div(
+        style = "font-size:0.76rem;color:var(--text-muted);padding:4px 2px;",
+        "Nenhuma sess\u00e3o salva ainda. Cada busca e triagem PRISMA \u00e9 gravada automaticamente."
+      ))
+    }
+    act_id <- omni_active_session_id()
+    items <- lapply(sessions, function(m) {
+      is_act <- !is.null(act_id) && identical(act_id, m$session_id)
+      num_lbl <- if (!is.null(m$number) && !is.na(m$number)) paste0("#", m$number) else "#"
+      ts_lbl <- if (!is.null(m$updated_at) && inherits(m$updated_at, "POSIXt")) format(m$updated_at, "%d/%m %H:%M") else ""
+      exc_txt <- if (!is.null(m$excluded_count) && m$excluded_count > 0L) sprintf(" \u00b7 -%d exc", m$excluded_count) else ""
+      meta_txt <- sprintf("%d reg.%s \u00b7 %s", m$total_records, exc_txt, ts_lbl)
+      sid_esc <- gsub("'", "\\\\'", m$session_id, fixed = TRUE)
+      shiny::div(
+        class = if (is_act) "dw-hist-item is-active" else "dw-hist-item",
+        onclick = sprintf("if(window.Shiny) Shiny.setInputValue('omniLoadSessionId','%s',{priority:'event'});", sid_esc),
+        shiny::div(
+          class = "dw-hist-main",
+          shiny::div(class = "dw-hist-title", title = m$label, sprintf("%s %s", num_lbl, m$label)),
+          shiny::div(class = "dw-hist-meta", meta_txt)
+        ),
+        shiny::tags$button(
+          type = "button",
+          class = "dw-hist-del-btn",
+          title = "Remover sess\u00e3o do hist\u00f3rico",
+          onclick = sprintf("event.stopPropagation(); if(window.Shiny) Shiny.setInputValue('omniDeleteSessionId','%s',{priority:'event'});", sid_esc),
+          "\u00d7"
+        )
+      )
+    })
+    shiny::tagList(items)
+  })
+
+  shiny::observeEvent(input$omniLoadSessionId, {
+    sid <- as.character(input$omniLoadSessionId)
+    proj <- bl_session_load(sid)
+    if (is.null(proj)) {
+      shiny::showNotification("Sess\u00e3o n\u00e3o encontrada ou corrompida.", type = "warning")
+      return()
+    }
+    restore_project_snapshot(proj)
+    shiny::showNotification(sprintf("Sess\u00e3o #%s restaurada (%d registros).", ifelse(is.na(proj$number), "?", proj$number), ifelse(is.data.frame(proj$corpus$data), nrow(proj$corpus$data), 0L)), type = "message", duration = 3)
+  })
+
+  shiny::observeEvent(input$omniDeleteSessionId, {
+    sid <- as.character(input$omniDeleteSessionId)
+    ok <- bl_session_delete(sid)
+    if (isTRUE(ok)) {
+      if (identical(omni_active_session_id(), sid)) {
+        omni_active_session_id(NULL)
+        omni_active_session_num(NA_integer_)
+      }
+      omni_sessions_version(omni_sessions_version() + 1L)
+    }
+  })
+
+  output$omniDownloadProject <- shiny::downloadHandler(
+    filename = function() paste0("bibliolatam_project_", format(Sys.Date(), "%Y%m%d"), ".rds"),
+    content = function(file) {
+      snap <- build_current_snapshot(
+        session_id = omni_active_session_id(),
+        number = omni_active_session_num()
+      )
+      saveRDS(snap, file = file, compress = "gzip")
+    }
+  )
+
+  shiny::observeEvent(input$omniProjectUpload, {
+    finfo <- input$omniProjectUpload
+    if (is.null(finfo) || nrow(finfo) == 0L) return()
+    obj <- tryCatch(readRDS(finfo$datapath[1L]), error = function(e) NULL)
+    proj <- bl_project_validate(obj)
+    if (is.null(proj)) {
+      shiny::showNotification("Arquivo .rds inv\u00e1lido para projeto bibliolatam.", type = "error")
+      return()
+    }
+    restore_project_snapshot(proj)
+    saved <- persist_current_session(create_new = TRUE, label = proj$label)
+    n_rec <- if (is.data.frame(proj$corpus$data)) nrow(proj$corpus$data) else 0L
+    shiny::showNotification(sprintf("Projeto importado (%d registros%s).", n_rec, if (!is.null(saved)) sprintf(", salvo como #%d", saved$number) else ""), type = "message", duration = 3)
+  })
 
   get_lang <- function() {
     if (!is.null(input$current_lang) && nzchar(input$current_lang)) {
@@ -1873,56 +706,6 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     }
   }
 
-  # Detect ambiguous near-duplicate pairs (80% - 94% normalized title similarity)
-  ambiguous_duplicate_pairs <- shiny::reactive({
-    inc <- active_included_data()
-    if (is.null(inc) || nrow(inc) < 2L || !"TI" %in% names(inc)) return(list())
-    sub_df <- utils::head(inc, 160L)
-    norm_ti <- tolower(gsub("[^[:alnum:] ]+", " ", ifelse(is.na(sub_df$TI), "", sub_df$TI)))
-    norm_ti <- gsub("\\s+", " ", trimws(norm_ti))
-    dismissed <- omni_dismissed_pairs()
-    pairs <- list()
-
-    n_rows <- nrow(sub_df)
-    for (i in seq_len(n_rows - 1L)) {
-      if (nchar(norm_ti[i]) < 18L) next
-      for (j in (i + 1L):n_rows) {
-        if (nchar(norm_ti[j]) < 18L) next
-        len_max <- max(nchar(norm_ti[i]), nchar(norm_ti[j]))
-        if (abs(nchar(norm_ti[i]) - nchar(norm_ti[j])) / len_max > 0.25) next
-        dist_val <- utils::adist(norm_ti[i], norm_ti[j])[1L, 1L]
-        sim <- 1 - (as.numeric(dist_val) / len_max)
-        if (sim >= 0.80 && sim < 0.96) {
-          pkey <- paste(sort(c(sub_df$`_bl_id`[i], sub_df$`_bl_id`[j])), collapse = "__")
-          if (!pkey %in% dismissed) {
-            pairs[[length(pairs) + 1L]] <- list(
-              key = pkey,
-              sim = round(sim * 100, 1),
-              id1 = sub_df$`_bl_id`[i],
-              id2 = sub_df$`_bl_id`[j],
-              ti1 = sub_df$TI[i],
-              ti2 = sub_df$TI[j],
-              db1 = if ("DB" %in% names(sub_df)) sub_df$DB[i] else "",
-              db2 = if ("DB" %in% names(sub_df)) sub_df$DB[j] else "",
-              au1 = if ("AU" %in% names(sub_df)) sub_df$AU[i] else "",
-              au2 = if ("AU" %in% names(sub_df)) sub_df$AU[j] else "",
-              py1 = if ("PY" %in% names(sub_df)) sub_df$PY[i] else "",
-              py2 = if ("PY" %in% names(sub_df)) sub_df$PY[j] else ""
-            )
-            if (length(pairs) >= 15L) break
-          }
-        }
-      }
-      if (length(pairs) >= 15L) break
-    }
-    pairs
-  })
-
-  shiny::observe({
-    n_pairs <- length(ambiguous_duplicate_pairs())
-    tryCatch(session$sendCustomMessage("blUpdateDupBadge", n_pairs), error = function(e) NULL)
-  })
-
   # Methodological Conflict Warning Detector
   output$omniConflictWarningUI <- shiny::renderUI({
     srcs <- if (!is.null(input$omniSources)) input$omniSources else character(0L)
@@ -1934,7 +717,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
 
     msg <- NULL
     if (req_cr && "scielo" %in% srcs && !jats_on) {
-      msg <- "Nota metodol\u00f3gica: 'Apenas com CR' descartar\u00e1 artigos da SciELO enquanto 'Refs. JATS (CR)' estiver desligado na aba Fontes."
+      msg <- "Nota metodol\u00f3gica: 'Apenas com CR' descartar\u00e1 artigos da SciELO enquanto 'Refs. JATS (CR)' estiver desligado em Configurar bases."
     } else if (req_doi && has_theses_src) {
       msg <- "Nota metodol\u00f3gica: Teses da BDTD e TESEO raramente possuem DOI e ser\u00e3o filtradas em mem\u00f3ria por 'Apenas registros com DOI'."
     } else if (!is.null(dt_flt) && identical(dt_flt, "ARTICLE") && length(srcs) > 0L && all(srcs %in% c("bdtd", "teseo"))) {
@@ -1982,31 +765,10 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     )
   })
 
-  # Co-occurrence Term Suggestions (litsearchr-inspired) or Seed Queries when empty
+  # Co-occurrence Term Suggestions (litsearchr-inspired; hidden until a corpus is loaded)
   output$omniSuggestedTermsUI <- shiny::renderUI({
     inc <- active_included_data()
-    if (is.null(inc) || nrow(inc) == 0L) {
-      seeds <- list(
-        list(lbl = "sa\u00fade p\u00fablica", q = "saude publica"),
-        list(lbl = "intelig\u00eancia artificial", q = "\"inteligencia artificial\" educacao"),
-        list(lbl = "sustentabilidade", q = "sustentabilidade gestao")
-      )
-      btns <- lapply(seeds, function(s) {
-        sq <- gsub("'", "\\\\'", s$q, fixed = TRUE)
-        shiny::tags$button(
-          type = "button",
-          class = "dw-chip-mono",
-          onclick = sprintf("$('#omniQuery').val('%s').trigger('change'); $('#omniSearchBtn').click();", sq),
-          s$lbl
-        )
-      })
-      return(
-        shiny::div(
-          shiny::div(class = "dw-sec-head", shiny::h4("Consultas de Exemplo", class = "dw-sec-title")),
-          shiny::div(style = "display:flex;flex-wrap:wrap;gap:4px;", btns)
-        )
-      )
-    }
+    if (is.null(inc) || nrow(inc) == 0L) return(NULL)
 
     # Mine top descriptors from DE / ID not already in query or synonyms
     existing <- tolower(c(bl_split_term_list(input$omniQuery), bl_split_term_list(input$omniSynonyms)))
@@ -2023,15 +785,15 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     chips <- lapply(names(kw_tab), function(kw) {
       cnt <- as.integer(kw_tab[[kw]])
       safe_kw <- gsub("'", "\\\\'", kw, fixed = TRUE)
-      shiny::tags$button(
-        type = "button",
-        class = "dw-chip-mono",
-        onclick = sprintf(
-          "var cur = $('#omniSynonyms').val(); $('#omniSynonyms').val(cur ? cur + ', %s' : '%s').trigger('input');",
-          safe_kw, safe_kw
-        ),
-        sprintf("+ %s (%d)", kw, cnt)
-      )
+        shiny::tags$button(
+          type = "button",
+          class = "dw-chip-mono",
+          onclick = sprintf(
+            "if(window._dwAppendSynonym){ window._dwAppendSynonym('%s'); } else { var cur = $('#omniSynonyms').val(); $('#omniSynonyms').val(cur ? cur + ', %s' : '%s').trigger('input'); }",
+            safe_kw, safe_kw, safe_kw
+          ),
+          sprintf("+ %s (%d)", kw, cnt)
+        )
     })
 
     shiny::div(
@@ -2046,9 +808,8 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
 
   # Per-backend compiled Boolean syntax bar (PRISMA-S Item 8)
   output$omniBooleanPreviewUI <- shiny::renderUI({
-    q_txt <- if (!is.null(input$omniQuery) && nzchar(trimws(input$omniQuery))) trimws(input$omniQuery) else "termo"
-    b2 <- if (!is.null(input$omniBlock2And)) trimws(input$omniBlock2And) else ""
-    if (nzchar(b2)) q_txt <- sprintf("(%s) AND (%s)", q_txt, b2)
+    compiled <- compile_query_string()
+    q_txt <- if (nzchar(compiled)) compiled else "termo"
 
     syn_txt <- if (!is.null(input$omniSynonyms)) trimws(input$omniSynonyms) else ""
     exc_txt <- if (!is.null(input$omniExcludeTerms)) trimws(input$omniExcludeTerms) else ""
@@ -2067,9 +828,9 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     )
     if (is.null(q_obj)) return(NULL)
 
-    cr_q <- compile_query_for_backend(q_obj, "crossref")$query_param
-    oa_q <- compile_query_for_backend(q_obj, "openalex")$search_param
-    vf_q <- compile_query_for_backend(q_obj, "vufind")$lookfor
+    cr_q <- compile_query_for_backend(q_obj, "crossref")
+    oa_q <- compile_query_for_backend(q_obj, "openalex")
+    vf_q <- compile_query_for_backend(q_obj, "vufind")
 
     shiny::div(
       style = "padding:6px 12px;border-bottom:1px solid var(--border);background:var(--card);font-family:var(--font-mono);font-size:0.786rem;",
@@ -2119,6 +880,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       unique_authors = if ("AU" %in% names(merged)) length(unique(unlist(strsplit(paste(merged$AU[!is.na(merged$AU)], collapse = "; "), "; ")))) else 0L
     ))
     sync_active_to_values()
+    persist_current_session(create_new = TRUE, label = sprintf("Arquivos locais (%d)", nrow(merged)))
     shiny::showNotification(sprintf("%d registros integrados \u00e0 planilha.", nrow(merged)), type = "message")
   })
 
@@ -2147,16 +909,10 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
   # Search execution
   shiny::observeEvent(input$omniSearchBtn, {
     lang <- get_lang()
-    q <- trimws(input$omniQuery)
+    q <- compile_query_string()
     if (!nzchar(q)) {
       shiny::showNotification(bl_i18n("omni_warn_empty_query", lang), type = "warning")
       return()
-    }
-
-    b2_and <- if (!is.null(input$omniBlock2And)) trimws(as.character(input$omniBlock2And)) else ""
-    if (nzchar(b2_and)) {
-      b2_parts <- bl_split_term_list(b2_and)
-      q <- sprintf("(%s) AND (%s)", q, paste(b2_parts, collapse = " OR "))
     }
 
     srcs <- input$omniSources
@@ -2223,7 +979,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com")
     }
 
-    shiny::withProgress(message = bl_i18n("omni_prog_title", lang), detail = "Iniciando coleta...", value = 0.02, {
+    shiny::withProgress(message = bl_i18n("omni_prog_title", lang), detail = "BLSTEP::query::running::Preparando consulta..::Compilando operadores", value = 0.02, {
       call_args <- list(
         query = q,
         sources = srcs,
@@ -2239,8 +995,36 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         languages = langs_arg,
         require_doi = req_doi_arg,
         require_abstract = req_ab_arg,
-        progress_callback = function(val, msg, detail) {
-          shiny::setProgress(value = val, message = msg, detail = detail)
+        progress_callback = function(val, msg, detail, meta = NULL) {
+          stage <- if (is.list(meta) && !is.null(meta$stage)) as.character(meta$stage) else "run"
+          src <- if (is.list(meta) && !is.null(meta$source) && nzchar(meta$source)) tolower(as.character(meta$source)) else ""
+          st_raw <- if (is.list(meta) && !is.null(meta$status)) as.character(meta$status) else "info"
+          st <- if (st_raw %in% c("ok", "warn", "error")) st_raw else "running"
+
+          step_key <- if (nzchar(src)) {
+            src
+          } else if (stage %in% c("dedup", "filter")) {
+            "dedup"
+          } else if (identical(stage, "query")) {
+            "query"
+          } else {
+            stage
+          }
+
+          lbl <- if (nzchar(src)) {
+            if (identical(st, "running")) sprintf("Consultando %s..", toupper(src))
+            else if (identical(st, "ok")) sprintf("%s conclu\u00eddo", toupper(src))
+            else if (identical(st, "warn")) sprintf("%s (sem resultados)", toupper(src))
+            else sprintf("%s (erro)", toupper(src))
+          } else if (identical(step_key, "dedup")) {
+            if (identical(st, "running")) "Deduplicando registros.." else "Deduplica\u00e7\u00e3o conclu\u00edda"
+          } else {
+            msg
+          }
+
+          clean_detail <- gsub("::", " - ", as.character(detail), fixed = TRUE)
+          encoded <- sprintf("BLSTEP::%s::%s::%s::%s", step_key, st, gsub("::", " ", lbl, fixed = TRUE), clean_detail)
+          shiny::setProgress(value = val, message = msg, detail = encoded)
         }
       )
       if (!is.null(syn_arg)) call_args$synonyms <- syn_arg
@@ -2271,13 +1055,19 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         do.call(omnisearch_bibliolatam, call_args),
         error = function(e) {
           bl_diag_finish(status = "error", total_records = 0L, error_message = e$message)
-          shiny::showNotification(sprintf(bl_i18n("omni_err_during_query", lang), e$message), type = "error")
+          tryCatch(
+            session$sendCustomMessage("blSearchDone", list(status = "error", count = 0L, message = e$message)),
+            error = function(err) NULL
+          )
           NULL
         }
       )
 
       if (is.null(df_result) || nrow(df_result) == 0L) {
-        shiny::showNotification(bl_i18n("omni_warn_no_results", lang), type = "warning")
+        tryCatch(
+          session$sendCustomMessage("blSearchDone", list(status = "empty", count = 0L, message = bl_i18n("omni_warn_no_results", lang))),
+          error = function(err) NULL
+        )
         omni_data(NULL)
         omni_stats(NULL)
         omni_audit(attr(df_result, "search_audit"))
@@ -2288,7 +1078,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         return()
       }
 
-      shiny::setProgress(value = 0.98, message = "Finalizando", detail = bl_i18n("omni_prog_finalizing", lang))
+      shiny::setProgress(value = 0.98, message = "Finalizando", detail = sprintf("BLSTEP::finalize::ok::Planilha pronta::%d registros carregados", nrow(df_result)))
 
       omni_audit(attr(df_result, "search_audit"))
       df_result <- ensure_bl_ids(df_result)
@@ -2329,10 +1119,11 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       if (!is.null(values)) {
         values$M <- strip_internal_cols(active_included_data())
       }
-      shiny::showNotification(
-        sprintf(bl_i18n("omni_success_loaded", lang), nrow(df_result)),
-        type = "message",
-        duration = 4
+      persist_current_session(create_new = TRUE, label = q)
+      tryCatch(session$sendCustomMessage("blAutoFocusGrid", TRUE), error = function(e) NULL)
+      tryCatch(
+        session$sendCustomMessage("blSearchDone", list(status = "ok", count = nrow(df_result), message = "")),
+        error = function(err) NULL
       )
     })
   })
@@ -2347,6 +1138,20 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
   output$omniEmptyState <- shiny::renderUI({
     df <- omni_data()
     if (!is.null(df) && nrow(df) > 0L) return(NULL)
+    omni_sessions_version()
+    saved_list <- bl_session_list()
+    resume_btn <- if (length(saved_list) > 0L) {
+      last_m <- saved_list[[1L]]
+      last_sid <- gsub("'", "\\\\'", last_m$session_id, fixed = TRUE)
+      num_tag <- if (!is.null(last_m$number) && !is.na(last_m$number)) paste0("#", last_m$number) else "#"
+      shiny::tags$button(
+        type = "button",
+        class = "btn-subtle",
+        style = "border-color:var(--dw-accent);color:var(--dw-accent);",
+        onclick = sprintf("if(window.Shiny) Shiny.setInputValue('omniLoadSessionId','%s',{priority:'event'});", last_sid),
+        sprintf("Retomar \u00faltima sess\u00e3o (%s)", num_tag)
+      )
+    } else NULL
 
     shiny::div(
       id = "dwEmptyCanvasState",
@@ -2355,30 +1160,31 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         style = "max-width:34rem;width:100%;text-align:center;",
         shiny::div(
           style = "font-size:1.15rem;font-weight:600;color:var(--text-primary);margin-bottom:0.45rem;letter-spacing:-0.01em;",
-          "Nenhum corpus ativo"
+          "Pesquise artigos, teses e anais"
         ),
         shiny::p(
           style = "font-size:0.9rem;color:var(--text-muted);line-height:1.55;margin:0 0 1.25rem;",
-          "Configure os termos e fontes no painel \u00e0 esquerda e clique em Buscar, ou importe arquivos locais (.ris, .bib, .csv, .xml)."
+          "Escolha os termos e as fontes \u00e0 esquerda ou importe arquivos locais (.ris, .bib, .csv, .xml)."
         ),
         shiny::div(
           style = "display:flex;flex-wrap:wrap;justify-content:center;gap:0.45rem;margin-bottom:1rem;",
+          resume_btn,
           shiny::tags$button(
             type = "button",
             class = "btn-subtle",
-            onclick = "$('#omniQuery').val('saude publica').trigger('change'); if(window.Shiny) Shiny.setInputValue('omniQuery','saude publica'); $('#omniSearchBtn').click();",
+            onclick = "$('#omniQuery').val('saude publica').trigger('input').trigger('change'); if(window.Shiny) Shiny.setInputValue('omniQuery','saude publica'); $('#omniSearchBtn').click();",
             "sa\u00fade p\u00fablica"
           ),
           shiny::tags$button(
             type = "button",
             class = "btn-subtle",
-            onclick = "$('#omniQuery').val('\"inteligencia artificial\"').trigger('change'); if(window.Shiny) Shiny.setInputValue('omniQuery','\"inteligencia artificial\"'); $('#omniSearchBtn').click();",
+            onclick = "$('#omniQuery').val('\"inteligencia artificial\"').trigger('input').trigger('change'); if(window.Shiny) Shiny.setInputValue('omniQuery','\"inteligencia artificial\"'); $('#omniSearchBtn').click();",
             "\"intelig\u00eancia artificial\""
           ),
           shiny::tags$button(
             type = "button",
             class = "btn-subtle",
-            onclick = "$('#omniQuery').val('sustentabilidade').trigger('change'); if(window.Shiny) Shiny.setInputValue('omniQuery','sustentabilidade'); $('#omniSearchBtn').click();",
+            onclick = "$('#omniQuery').val('sustentabilidade').trigger('input').trigger('change'); if(window.Shiny) Shiny.setInputValue('omniQuery','sustentabilidade'); $('#omniSearchBtn').click();",
             "sustentabilidade"
           ),
           shiny::tags$button(
@@ -2390,8 +1196,8 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
           )
         ),
         shiny::div(
-          style = "font-family:var(--font-mono);font-size:0.76rem;color:var(--text-faint);",
-          "A Ficha Bibliogr\u00e1fica e os controles PRISMA ([I], [M], [E]) abrem automaticamente ap\u00f3s a coleta."
+          style = "font-family:var(--font-sans);font-size:0.80rem;color:var(--text-muted);",
+          "Clique em um artigo para ver detalhes e fazer a triagem ([I], [M], [E])."
         )
       )
     )
@@ -2403,19 +1209,19 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     if (is.null(aud) || is.null(aud$source_status) || length(aud$source_status) == 0L) return(NULL)
     items <- lapply(names(aud$source_status), function(src) {
       info <- aud$source_status[[src]]
-      st_txt <- if (info$status == "error") "ERR" else as.character(info$count)
+      is_err <- identical(info$status, "error")
+      n_cnt <- suppressWarnings(as.integer(info$count))
+      if (is.na(n_cnt)) n_cnt <- 0L
+      tone <- if (is_err) "danger" else if (n_cnt == 0L) "warn" else "success"
+      ico <- if (is_err) "x" else if (n_cnt == 0L) "help-circle" else "check-circle"
+      lbl <- if (is_err) sprintf("%s erro", toupper(src)) else sprintf("%s %d (%ss)", toupper(src), n_cnt, info$elapsed_sec)
       shiny::tags$span(
-        sprintf("%s: %s (%ss)", toupper(src), st_txt, info$elapsed_sec),
         title = info$message,
-        style = sprintf(
-          "margin-right:12px;color:%s;",
-          if (info$status == "error") "var(--danger-accent)" else "var(--text-body)"
-        )
+        bl_badge(lbl, tone = tone, icon = ico)
       )
     })
     shiny::div(
-      style = "padding:5px 12px;border-bottom:1px solid var(--border);background:var(--surface-soft);font-family:var(--font-mono);font-size:0.786rem;",
-      shiny::strong("Coleta: ", style = "color:var(--text-muted);margin-right:6px;"),
+      class = "dw-source-status-bar",
       items
     )
   })
@@ -2449,7 +1255,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
 
     src_summary <- if (!is.null(inc) && nrow(inc) > 0L && "DB" %in% names(inc)) {
       tb <- table(toupper(inc$DB))
-      paste(names(tb), as.integer(tb), sep = ":", collapse = " ")
+      paste(names(tb), as.integer(tb), sep = " ", collapse = " \u00b7 ")
     } else {
       st$sources
     }
@@ -2478,7 +1284,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       shiny::div(
         class = "metric-cell",
         shiny::span(class = "metric-label", bl_i18n("omni_stat_sources", lang), `data-i18n` = "omni_stat_sources"),
-        shiny::span(style = "font-family:var(--font-mono);font-size:0.786rem;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", src_summary)
+        shiny::span(style = "font-family:var(--font-sans);font-size:0.80rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", src_summary)
       )
     )
   })
@@ -2492,12 +1298,12 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     py_clean <- suppressWarnings(as.integer(inc$PY))
     py_clean <- py_clean[!is.na(py_clean)]
     year_bars <- if (length(py_clean) > 0L) {
-      ytab <- utils::tail(table(py_clean), 10L)
+      ytab <- utils::tail(table(py_clean), 15L)
       max_y <- max(as.integer(ytab))
       sel_yr <- omni_preview_year_filter()
       lapply(names(ytab), function(yr) {
         cnt <- as.integer(ytab[[yr]])
-        h_px <- max(5L, as.integer(round((cnt / max_y) * 34)))
+        h_px <- max(8L, as.integer(round((cnt / max_y) * 110)))
         is_sel <- !is.null(sel_yr) && identical(as.character(sel_yr), yr)
         bar_col <- if (is_sel) "var(--warn-accent)" else "var(--dw-accent)"
         shiny::tags$button(
@@ -2505,25 +1311,25 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
           class = "bl-year-bar-btn",
           onclick = sprintf("Shiny.setInputValue('omniInsightsYearClick', '%s', {priority: 'event'})", yr),
           title = sprintf("%s: %d", yr, cnt),
-          style = "display:inline-flex;flex-direction:column;align-items:center;margin:0 3px;",
-          shiny::tags$span(cnt, style = "font-family:var(--font-mono);font-size:0.679rem;color:var(--text-muted);"),
-          shiny::tags$div(style = sprintf("width:14px;height:%dpx;background:%s;", h_px, bar_col)),
-          shiny::tags$span(substr(yr, 3, 4), style = "font-family:var(--font-mono);font-size:0.679rem;color:var(--text-muted);margin-top:1px;")
+          style = "display:inline-flex;flex-direction:column;align-items:center;flex:1;min-width:26px;",
+          shiny::tags$span(cnt, style = "font-family:var(--font-sans);font-size:0.73rem;font-weight:500;color:var(--text-muted);margin-bottom:3px;font-variant-numeric:tabular-nums;"),
+          shiny::tags$div(style = sprintf("width:100%%;max-width:28px;height:%dpx;background:%s;border-radius:4px 4px 0 0;", h_px, bar_col)),
+          shiny::tags$span(substr(yr, 3, 4), style = "font-family:var(--font-sans);font-size:0.73rem;font-weight:500;color:var(--text-muted);margin-top:4px;")
         )
       })
     } else shiny::tags$span("N/A", class = "dw-mono-tag")
 
     src_bars <- if ("DB" %in% names(inc)) {
-      stb <- utils::head(sort(table(toupper(inc$DB)), decreasing = TRUE), 4L)
+      stb <- sort(table(toupper(inc$DB)), decreasing = TRUE)
       tot <- nrow(inc)
       lapply(names(stb), function(s) {
         cnt <- as.integer(stb[[s]])
         pct <- round(100 * cnt / tot)
         shiny::div(
-          style = "display:grid;grid-template-columns:68px 1fr 48px;align-items:center;gap:6px;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:3px;",
-          shiny::span(s, style = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"),
-          shiny::div(style = "height:5px;background:var(--surface-soft);border:1px solid var(--border);", shiny::div(style = sprintf("width:%d%%;height:100%%;background:var(--dw-accent);", pct))),
-          shiny::span(sprintf("%d (%d%%)", cnt, pct), style = "text-align:right;color:var(--text-muted);")
+          style = "display:grid;grid-template-columns:108px 1fr 78px;align-items:center;gap:10px;font-size:0.84rem;margin-bottom:10px;",
+          shiny::span(s, style = "font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"),
+          shiny::div(style = "height:8px;background:var(--surface-soft);border-radius:999px;overflow:hidden;", shiny::div(style = sprintf("width:%d%%;height:100%%;background:var(--dw-accent);border-radius:999px;", pct))),
+          shiny::span(sprintf("%d (%d%%)", cnt, pct), style = "font-family:var(--font-sans);font-size:0.77rem;font-weight:500;text-align:right;color:var(--text-muted);font-variant-numeric:tabular-nums;")
         )
       })
     } else NULL
@@ -2535,17 +1341,21 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       round(100 * sum(ok) / nrow(inc))
     }
     comp_items <- list(
+      list(label = "T\u00edtulo (TI)", pct = pct_non_empty("TI")),
+      list(label = "Autores (AU)", pct = pct_non_empty("AU")),
+      list(label = "Publica\u00e7\u00e3o (SO)", pct = pct_non_empty("SO")),
       list(label = "DOI (DI)", pct = pct_non_empty("DI")),
-      list(label = "AB", pct = pct_non_empty("AB")),
-      list(label = "DE", pct = pct_non_empty("DE")),
-      list(label = "CR", pct = pct_non_empty("CR"))
+      list(label = "Resumo (AB)", pct = pct_non_empty("AB")),
+      list(label = "Palavras-chave (DE)", pct = pct_non_empty("DE")),
+      list(label = "Refer\u00eancias (CR)", pct = pct_non_empty("CR"))
     )
     comp_bars <- lapply(comp_items, function(ci) {
+      bar_col <- if (ci$pct >= 80L) "var(--bl-success)" else if (ci$pct >= 40L) "var(--warn-accent)" else "var(--danger-accent)"
       shiny::div(
-        style = "display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:6px;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:3px;",
-        shiny::span(ci$label),
-        shiny::div(style = "height:5px;background:var(--surface-soft);border:1px solid var(--border);", shiny::div(style = sprintf("width:%d%%;height:100%%;background:var(--dw-accent);", ci$pct))),
-        shiny::span(sprintf("%d%%", ci$pct), style = "text-align:right;color:var(--text-muted);")
+        style = "display:grid;grid-template-columns:138px 1fr 44px;align-items:center;gap:10px;font-size:0.84rem;margin-bottom:10px;",
+        shiny::span(ci$label, style = "color:var(--text-body);"),
+        shiny::div(style = "height:8px;background:var(--surface-soft);border-radius:999px;overflow:hidden;", shiny::div(style = sprintf("width:%d%%;height:100%%;background:%s;border-radius:999px;", ci$pct, bar_col))),
+        shiny::span(sprintf("%d%%", ci$pct), style = "font-family:var(--font-sans);font-size:0.77rem;font-weight:500;text-align:right;color:var(--text-muted);font-variant-numeric:tabular-nums;")
       )
     })
 
@@ -2554,29 +1364,29 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         "omniClearYearFilterBtn",
         label = sprintf("Limpar (%s)", omni_preview_year_filter()),
         class = "btn-subtle",
-        style = "height:20px;font-size:0.714rem;padding:0 5px;margin-left:6px;"
+        style = "height:1.7rem;font-size:0.74rem;padding:0 0.65rem;"
       )
     } else NULL
 
     shiny::div(
-      style = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--card);",
+      style = "padding:18px 20px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;",
       shiny::div(
-        style = "padding:8px 12px;border-right:1px solid var(--border);",
+        style = "grid-column:1 / -1;border:1px solid var(--border);border-radius:var(--bl-r-lg);background:var(--card);padding:16px 18px;",
         shiny::div(
-          style = "font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:4px;",
-          shiny::span(bl_i18n("omni_insights_years", lang), `data-i18n` = "omni_insights_years"),
+          style = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;",
+          shiny::span(bl_i18n("omni_insights_years", lang), `data-i18n` = "omni_insights_years", style = "font-size:0.88rem;font-weight:600;color:var(--text-primary);"),
           clear_yr_btn
         ),
-        shiny::div(style = "display:flex;align-items:flex-end;overflow-x:auto;", year_bars)
+        shiny::div(style = "display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding-top:4px;min-height:142px;", year_bars)
       ),
       shiny::div(
-        style = "padding:8px 12px;border-right:1px solid var(--border);",
-        shiny::div(bl_i18n("omni_insights_sources", lang), `data-i18n` = "omni_insights_sources", style = "font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:4px;"),
+        style = "border:1px solid var(--border);border-radius:var(--bl-r-lg);background:var(--card);padding:16px 18px;",
+        shiny::div(bl_i18n("omni_insights_sources", lang), `data-i18n` = "omni_insights_sources", style = "font-size:0.88rem;font-weight:600;color:var(--text-primary);margin-bottom:14px;"),
         src_bars
       ),
       shiny::div(
-        style = "padding:8px 12px;",
-        shiny::div(bl_i18n("omni_insights_completeness", lang), `data-i18n` = "omni_insights_completeness", style = "font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:4px;"),
+        style = "border:1px solid var(--border);border-radius:var(--bl-r-lg);background:var(--card);padding:16px 18px;",
+        shiny::div(bl_i18n("omni_insights_completeness", lang), `data-i18n` = "omni_insights_completeness", style = "font-size:0.88rem;font-weight:600;color:var(--text-primary);margin-bottom:14px;"),
         comp_bars
       )
     )
@@ -2596,7 +1406,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
   })
 
   shiny::observeEvent(input$omniScreeningView, {
-    if (!is.null(input$omniScreeningView) && input$omniScreeningView %in% c("included", "maybe", "excluded")) {
+    if (!is.null(input$omniScreeningView) && input$omniScreeningView %in% c("all", "included", "maybe", "excluded")) {
       omni_screening_view(input$omniScreeningView)
       omni_preview_page(1L)
     }
@@ -2679,6 +1489,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     }
     omni_exclusion_reasons(reasons)
     sync_active_to_values()
+    persist_current_session(create_new = FALSE)
   }
 
   toggle_exclude_record <- function(rec_id, reason = "manual_screening") {
@@ -2730,6 +1541,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       reasons <- omni_exclusion_reasons()
       reasons[[rid]] <- input$omniSideReason
       omni_exclusion_reasons(reasons)
+      persist_current_session(create_new = FALSE)
     }
   }, ignoreInit = TRUE)
 
@@ -2739,6 +1551,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       tmap <- omni_record_tags()
       tmap[[rid]] <- trimws(as.character(input$omniSideTagCommit))
       omni_record_tags(tmap)
+      persist_current_session(create_new = FALSE)
     }
   })
 
@@ -2760,6 +1573,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     omni_exclusion_reasons(reasons)
     omni_preview_page(1L)
     sync_active_to_values()
+    persist_current_session(create_new = FALSE)
 
     shiny::showNotification(
       sprintf(bl_i18n("omni_msg_bulk_excluded", lang), length(ids_to_drop)),
@@ -2778,6 +1592,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     if (!is.null(prev$maybe)) omni_maybe_ids(prev$maybe)
     omni_exclusion_reasons(prev$reasons)
     sync_active_to_values()
+    persist_current_session(create_new = FALSE)
     shiny::showNotification(bl_i18n("omni_msg_undone", lang), type = "message", duration = 2)
   })
 
@@ -2792,6 +1607,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     omni_screening_view("included")
     omni_preview_page(1L)
     sync_active_to_values()
+    persist_current_session(create_new = FALSE)
     shiny::showNotification(bl_i18n("omni_msg_restored_all", lang), type = "message", duration = 3)
   })
 
@@ -2803,8 +1619,8 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       return(
         shiny::div(
           style = "color:var(--text-muted);font-size:0.86rem;line-height:1.55;",
-          shiny::div(class = "dw-sec-head", shiny::h4("Ficha Bibliogr\u00e1fica", class = "dw-sec-title")),
-          "Execute uma busca ou anexe arquivos locais para inspecionar t\u00edtulo, autores, resumo grifado, descritores e registrar decis\u00f5es PRISMA (atalhos [I], [M], [E])."
+          shiny::div(class = "dw-sec-head", shiny::h4("Detalhes", class = "dw-sec-title")),
+          "Busque ou importe registros para ler o resumo, ver palavras-chave e fazer a triagem ([I], [M], [E])."
         )
       )
     }
@@ -2816,139 +1632,23 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     row_df <- df[df$`_bl_id` == sel_id, , drop = FALSE]
     if (nrow(row_df) == 0L) return(NULL)
 
-    get_v <- function(col) {
-      if (!col %in% names(row_df)) return("")
-      v <- trimws(as.character(row_df[[col]][1L]))
-      if (is.na(v) || toupper(v) == "NA") "" else v
-    }
-
     pos_terms <- c(bl_split_term_list(input$omniQuery), bl_split_term_list(input$omniSynonyms), bl_split_term_list(input$omniBlock2And))
     neg_terms <- bl_split_term_list(input$omniExcludeTerms)
 
-    ti_v <- get_v("TI")
-    au_v <- get_v("AU")
-    so_v <- get_v("SO")
-    py_v <- get_v("PY")
-    db_v <- toupper(get_v("DB"))
-    dt_v <- get_v("DT")
-    la_v <- get_v("LA")
-    di_v <- get_v("DI")
-    rp_v <- get_v("RP")
-    de_v <- get_v("DE")
-    ab_v <- get_v("AB")
-    cr_v <- get_v("CR")
-    tc_v <- get_v("TC")
-    ut_v <- get_v("UT")
-
-    if (isTRUE(input$omniAsciiKeywords) && nzchar(de_v)) {
-      de_v <- iconv(de_v, from = "", to = "ASCII//TRANSLIT")
-    }
-
     st_key <- if (sel_id %in% omni_excluded_ids()) "exc" else if (sel_id %in% omni_maybe_ids()) "may" else "inc"
-    st_lbl <- if (st_key == "exc") "EXCLU\u00cdDO" else if (st_key == "may") "D\u00daVIDA" else "INCLU\u00cdDO"
-    st_badge_cls <- paste0("dw-status-badge dw-status-", st_key)
     tryCatch(session$sendCustomMessage("blSyncSideDecision", st_key), error = function(e) NULL)
 
     tmap <- omni_record_tags()
     cur_tag <- if (!is.null(tmap[[sel_id]]) && nzchar(tmap[[sel_id]])) tmap[[sel_id]] else ""
 
-    ti_node <- if (nzchar(ti_v)) shiny::HTML(bl_highlight_html(ti_v, pos_terms, neg_terms)) else "Sem t\u00edtulo"
-    ab_node <- if (nzchar(ab_v)) {
-      shiny::HTML(bl_highlight_html(ab_v, pos_terms, neg_terms))
-    } else {
-      shiny::tags$span("Resumo ausente no reposit\u00f3rio de origem.", style = "color:var(--text-muted);font-style:italic;")
-    }
-
-    di_node <- if (nzchar(di_v) && toupper(di_v) != "N/A") {
-      shiny::tags$a(href = paste0("https://doi.org/", di_v), target = "_blank", style = "color:var(--dw-accent);", paste0("DOI: ", di_v, " \u2197"))
-    } else NULL
-    ut_node <- if (grepl("^https?://", ut_v, ignore.case = TRUE)) {
-      shiny::tags$a(href = ut_v, target = "_blank", style = "color:var(--dw-accent);", "Texto / Reposit\u00f3rio \u2197")
-    } else NULL
-    tc_node <- shiny::span(sprintf("Cita\u00e7\u00f5es: %s", if (nzchar(tc_v)) tc_v else "0"), style = "color:var(--text-muted);")
-
-    kw_items <- if (nzchar(de_v)) {
-      items <- trimws(unlist(strsplit(de_v, "\\s*;\\s*")))
-      items[nzchar(items)]
-    } else character(0L)
-
-    cr_items <- if (nzchar(cr_v)) {
-      items <- trimws(unlist(strsplit(cr_v, "\\s*;\\s*")))
-      items[nzchar(items)]
-    } else character(0L)
-
-    pill_item <- function(lbl, ok) {
-      shiny::span(
-        paste(lbl, if (ok) "\u2713" else "\u2014"),
-        style = if (ok) "color:var(--text-primary);font-weight:500;" else "color:var(--text-faint);"
-      )
-    }
-
-    shiny::div(
-      id = "dwSideSheetRoot",
-      class = "dw-insp-sheet",
-      `data-rid` = sel_id,
-      shiny::div(
-        style = "display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:6px;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);",
-        shiny::span(paste(c(db_v, dt_v, py_v, la_v)[nzchar(c(db_v, dt_v, py_v, la_v))], collapse = " \u00b7 ")),
-        shiny::span(st_lbl, class = st_badge_cls)
-      ),
-      shiny::div(class = "dw-insp-title", ti_node),
-      if (nzchar(cur_tag)) shiny::div(style = "font-family:var(--font-mono);font-size:0.75rem;color:var(--dw-accent);", paste0("[Tag: ", cur_tag, "]")) else NULL,
-      shiny::div(
-        class = "dw-insp-meta",
-        shiny::span("Autores", class = "dw-insp-meta-lbl"),
-        shiny::span(if (nzchar(au_v)) au_v else "\u2014", class = "dw-insp-meta-val"),
-        shiny::span("Fonte", class = "dw-insp-meta-lbl"),
-        shiny::span(if (nzchar(so_v)) so_v else "\u2014", class = "dw-insp-meta-val"),
-        if (nzchar(rp_v)) shiny::tagList(shiny::span("Orientador", class = "dw-insp-meta-lbl"), shiny::span(rp_v, class = "dw-insp-meta-val")) else NULL,
-        shiny::span("Acesso", class = "dw-insp-meta-lbl"),
-        shiny::div(
-          class = "dw-insp-meta-val",
-          style = "display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-family:var(--font-mono);font-size:0.786rem;",
-          di_node, ut_node, tc_node
-        )
-      ),
-      shiny::div(
-        shiny::div(
-          class = "dw-sec-head",
-          style = "margin-bottom:4px;",
-          shiny::span("Resumo (AB)", class = "dw-sec-title"),
-          if (nzchar(ab_v)) shiny::span(sprintf("%d car.", nchar(ab_v)), class = "dw-mono-tag") else NULL
-        ),
-        shiny::div(class = "dw-insp-abstract", ab_node)
-      ),
-      if (length(kw_items) > 0L) {
-        shiny::div(
-          shiny::div("Descritores (DE)", class = "dw-sec-title", style = "margin-bottom:4px;"),
-          shiny::div(
-            class = "dw-kw-wrap",
-            lapply(kw_items, function(kw) shiny::span(class = "dw-kw-chip", kw))
-          )
-        )
-      } else NULL,
-      if (length(cr_items) > 0L) {
-        shiny::tags$details(
-          style = "border:1px solid var(--border);border-radius:2px;background:var(--surface-soft);padding:5px 8px;",
-          shiny::tags$summary(
-            style = "cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;",
-            sprintf("Refer\u00eancias Citadas (%d)", length(cr_items))
-          ),
-          shiny::tags$ol(
-            style = "margin:6px 0 2px;padding-left:18px;font-family:var(--font-mono);font-size:0.75rem;line-height:1.45;color:var(--text-body);",
-            lapply(utils::head(cr_items, 30L), function(ref) shiny::tags$li(ref))
-          )
-        )
-      } else NULL,
-      shiny::div(
-        style = "padding-top:6px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;",
-        pill_item("TI", nzchar(ti_v)),
-        pill_item("AU", nzchar(au_v)),
-        pill_item("AB", nzchar(ab_v)),
-        pill_item("DE", nzchar(de_v)),
-        pill_item("DI", nzchar(di_v) && toupper(di_v) != "N/A"),
-        pill_item("CR", nzchar(cr_v))
-      )
+    bl_render_side_inspector(
+      row_df = row_df,
+      sel_id = sel_id,
+      st_key = st_key,
+      cur_tag = cur_tag,
+      pos_terms = pos_terms,
+      neg_terms = neg_terms,
+      ascii_kw = isTRUE(input$omniAsciiKeywords)
     )
   })
 
@@ -2995,7 +1695,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       shiny::tags$h4(shiny::HTML(bl_highlight_html(ti_m, pos_terms, neg_terms)), style = "font-size:1.15rem;font-weight:600;line-height:1.4;margin-top:0;color:var(--text-primary);"),
       shiny::p(style = "font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;", paste(get_val("AU"), "|", get_val("SO"), "|", get_val("PY"))),
       shiny::div(
-        style = "display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-family:var(--font-mono);font-size:0.8rem;",
+        style = "display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-family:var(--font-sans);font-size:0.82rem;font-weight:500;",
         if (di_m != "N/A") shiny::tags$a(href = paste0("https://doi.org/", di_m), target = "_blank", style = "color:var(--dw-accent);", paste0("DOI: ", di_m, " \u2197")) else NULL,
         if (grepl("^https?://", ut_m, ignore.case = TRUE)) shiny::tags$a(href = ut_m, target = "_blank", style = "color:var(--dw-accent);", "Texto completo / Reposit\u00f3rio \u2197") else NULL
       ),
@@ -3019,9 +1719,8 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
   })
 
   build_reproducible_r_code <- function() {
-    q_txt <- if (!is.null(input$omniQuery) && nzchar(trimws(input$omniQuery))) trimws(input$omniQuery) else "saude publica"
-    b2 <- if (!is.null(input$omniBlock2And)) trimws(input$omniBlock2And) else ""
-    if (nzchar(b2)) q_txt <- sprintf("(%s) AND (%s)", q_txt, b2)
+    compiled <- compile_query_string()
+    q_txt <- if (nzchar(compiled)) compiled else "saude publica"
 
     srcs <- if (!is.null(input$omniSources) && length(input$omniSources) > 0L) input$omniSources else c("scielo", "bdtd", "oasisbr", "lareferencia")
     lim <- if (!is.null(input$omniLimit) && !is.na(input$omniLimit)) as.integer(input$omniLimit) else 50L
@@ -3085,7 +1784,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       size = "l",
       easyClose = TRUE,
       shiny::tags$pre(
-        style = "background:var(--surface-soft);color:var(--text-primary);border:1px solid var(--border);padding:12px;border-radius:2px;font-family:var(--font-mono);font-size:0.821rem;overflow-x:auto;",
+        style = "background:var(--surface-soft);color:var(--text-primary);border:1px solid var(--border);padding:12px;border-radius:8px;font-family:var(--font-mono);font-size:0.821rem;overflow-x:auto;",
         build_reproducible_r_code()
       ),
       footer = shiny::modalButton("Fechar")
@@ -3113,14 +1812,14 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       size = "l",
       easyClose = TRUE,
       shiny::div(
-        style = "margin-bottom:10px;padding:8px 10px;border:1px solid var(--border);background:var(--surface-soft);border-radius:2px;font-size:0.84rem;color:var(--text-body);",
+        style = "margin-bottom:10px;padding:8px 10px;border:1px solid var(--border);background:var(--surface-soft);border-radius:8px;font-size:0.84rem;color:var(--text-body);",
         "No terminal R (mesmo se travar ou interromper), execute ",
         shiny::tags$code("bibliolatam::bibliolatam_last_run()", style = "font-family:var(--font-mono);color:var(--dw-accent);background:transparent;"),
         " para ver exatamente onde parou e copiar o relat\u00f3rio automaticamente."
       ),
       shiny::tags$pre(
         id = "dwDiagIssuePre",
-        style = "background:var(--surface-soft);color:var(--text-primary);border:1px solid var(--border);padding:12px;border-radius:2px;font-family:var(--font-mono);font-size:0.8rem;max-height:360px;overflow:auto;white-space:pre-wrap;",
+        style = "background:var(--surface-soft);color:var(--text-primary);border:1px solid var(--border);padding:12px;border-radius:8px;font-family:var(--font-mono);font-size:0.8rem;max-height:360px;overflow:auto;white-space:pre-wrap;",
         md
       ),
       footer = shiny::tagList(
@@ -3142,72 +1841,38 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     ))
   })
 
-  # Step 3: Ambiguous Duplicate Pairs UI & Thesaurus Application
-  output$omniAmbiguousPairsUI <- shiny::renderUI({
-    pairs <- ambiguous_duplicate_pairs()
-    if (length(pairs) == 0L) {
-      return(
-        shiny::div(
-          class = "dw-box",
-          style = "color:var(--text-muted);",
-          "Nenhum par amb\u00edguo pendente entre 80% e 95% de similaridade de t\u00edtulo no corpus atual."
-        )
-      )
-    }
+  shiny::observeEvent(input$omniThesaurusInput, {
+    omni_thesaurus_text(as.character(input$omniThesaurusInput))
+  })
 
-    rows_ui <- lapply(pairs, function(p) {
-      shiny::div(
-        style = "padding:12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;",
-        shiny::div(
-          style = "flex:1;min-width:260px;",
-          shiny::div(
-            style = "font-family:var(--font-mono);font-size:0.786rem;color:var(--dw-accent);margin-bottom:4px;",
-            sprintf("Similaridade: %.1f%% \u00b7 Anos: %s / %s", p$sim, p$py1, p$py2)
-          ),
-          shiny::div(
-            style = "font-size:0.857rem;margin-bottom:3px;",
-            shiny::span(toupper(p$db1), style = "font-family:var(--font-mono);font-size:0.75rem;padding:1px 4px;border:1px solid var(--border);margin-right:6px;"),
-            shiny::strong(p$ti1), " \u2014 ", shiny::span(p$au1, style = "color:var(--text-muted);")
-          ),
-          shiny::div(
-            style = "font-size:0.857rem;",
-            shiny::span(toupper(p$db2), style = "font-family:var(--font-mono);font-size:0.75rem;padding:1px 4px;border:1px solid var(--border);margin-right:6px;"),
-            shiny::strong(p$ti2), " \u2014 ", shiny::span(p$au2, style = "color:var(--text-muted);")
-          )
+  shiny::observeEvent(input$omniOpenThesaurusModal, {
+    shiny::showModal(shiny::modalDialog(
+      title = "Tesauro VOSviewer (thesaurus.txt)",
+      size = "m",
+      easyClose = TRUE,
+      shiny::p(
+        style = "font-size:0.86rem;color:var(--text-muted);margin:0 0 8px;",
+        "Padronize variantes de palavras-chave (DE/ID) ou peri\u00f3dicos (SO) no formato: termo original ; termo padronizado"
+      ),
+      shiny::tags$textarea(
+        id = "omniThesaurusInput",
+        rows = "6",
+        class = "form-control",
+        style = "width:100%;font-family:var(--font-mono);font-size:0.80rem;",
+        omni_thesaurus_text()
+      ),
+      footer = shiny::tagList(
+        shiny::tags$button(
+          type = "button",
+          class = "btn-subtle",
+          onclick = "var el=document.getElementById('omniDownloadThesaurus'); if(el) el.click();",
+          bl_icon("download", 13),
+          "Baixar thesaurus.txt"
         ),
-        shiny::div(
-          style = "display:flex;gap:6px;",
-          shiny::tags$button(
-            type = "button",
-            class = "btn-primary-clean",
-            onclick = sprintf("Shiny.setInputValue('omniResolvePairMerge', '%s', {priority:'event'})", paste(p$key, p$id2, sep = "||")),
-            "Fundir (descartar 2\u00ba)"
-          ),
-          shiny::tags$button(
-            type = "button",
-            class = "btn-subtle",
-            onclick = sprintf("Shiny.setInputValue('omniResolvePairKeep', '%s', {priority:'event'})", p$key),
-            "Manter separados"
-          )
-        )
+        shiny::actionButton("omniApplyThesaurusBtn", "Aplicar ao corpus", class = "btn-primary-clean"),
+        shiny::modalButton("Fechar")
       )
-    })
-
-    shiny::div(style = "border:1px solid var(--border);background:var(--card);margin-bottom:14px;", rows_ui)
-  })
-
-  shiny::observeEvent(input$omniResolvePairMerge, {
-    parts <- strsplit(as.character(input$omniResolvePairMerge), "\\|\\|")[[1L]]
-    if (length(parts) == 2L) {
-      omni_dismissed_pairs(unique(c(omni_dismissed_pairs(), parts[1L])))
-      set_record_status(parts[2L], "EXC", reason = "residual_duplicate")
-      shiny::showNotification("Par fundido; duplicata movida para Exclu\u00eddos.", type = "message", duration = 2)
-    }
-  })
-
-  shiny::observeEvent(input$omniResolvePairKeep, {
-    pkey <- as.character(input$omniResolvePairKeep)
-    omni_dismissed_pairs(unique(c(omni_dismissed_pairs(), pkey)))
+    ))
   })
 
   shiny::observeEvent(input$omniApplyThesaurusBtn, {
@@ -3216,7 +1881,9 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       shiny::showNotification("Carregue um corpus antes de aplicar o tesauro.", type = "warning")
       return()
     }
-    raw_lines <- unlist(strsplit(as.character(input$omniThesaurusInput), "\r?\n"))
+    txt_src <- if (!is.null(input$omniThesaurusInput)) as.character(input$omniThesaurusInput) else omni_thesaurus_text()
+    omni_thesaurus_text(txt_src)
+    raw_lines <- unlist(strsplit(txt_src, "\r?\n"))
     raw_lines <- trimws(raw_lines[nzchar(trimws(raw_lines))])
     n_rep <- 0L
     for (ln in raw_lines) {
@@ -3234,13 +1901,16 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     }
     omni_data(df)
     sync_active_to_values()
+    persist_current_session(create_new = FALSE)
+    shiny::removeModal()
     shiny::showNotification(sprintf("Tesauro aplicado (%d campos padronizados).", n_rep), type = "message")
   })
 
   output$omniDownloadThesaurus <- shiny::downloadHandler(
     filename = function() paste0("vosviewer_thesaurus_", format(Sys.Date(), "%Y%m%d"), ".txt"),
     content = function(file) {
-      raw_lines <- unlist(strsplit(as.character(input$omniThesaurusInput), "\r?\n"))
+      txt_src <- if (!is.null(input$omniThesaurusInput)) as.character(input$omniThesaurusInput) else omni_thesaurus_text()
+      raw_lines <- unlist(strsplit(txt_src, "\r?\n"))
       raw_lines <- trimws(raw_lines[nzchar(trimws(raw_lines))])
       out <- c("label\treplace by")
       for (ln in raw_lines) {
@@ -3297,11 +1967,11 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     shiny::div(
       # Readiness Matrix
       shiny::div(
-        style = "border:1px solid var(--border);background:var(--card);margin-bottom:16px;",
+        style = "border:1px solid var(--border);background:var(--card);border-radius:10px;overflow:hidden;margin-bottom:16px;",
         shiny::div(
           style = "padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-soft);display:flex;justify-content:space-between;",
           shiny::strong("Matriz de Prontid\u00e3o Anal\u00edtica (Bibliometrix & VOSviewer)", style = "font-size:0.857rem;"),
-          shiny::span(sprintf("%d estudos inclu\u00eddos", n_inc), style = "font-family:var(--font-mono);font-size:0.786rem;color:var(--dw-accent);")
+          shiny::span(sprintf("%d estudos inclu\u00eddos", n_inc), style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:0.786rem;font-weight:500;color:var(--dw-accent);")
         ),
         shiny::tags$table(
           class = "dw-grid-table",
@@ -3316,21 +1986,21 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
           shiny::tags$tbody(
             shiny::tags$tr(
               shiny::tags$td("Produ\u00e7\u00e3o anual, Autoria, Lotka & Bradford"),
-              shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.786rem;", "AU, PY, SO"),
-              shiny::tags$td(style = "font-family:var(--font-mono);", sprintf("%d%%", p_au)),
+              shiny::tags$td(style = "font-family:var(--font-sans);font-size:0.786rem;color:var(--text-muted);", "AU, PY, SO"),
+              shiny::tags$td(style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-weight:500;", sprintf("%d%%", p_au)),
               shiny::tags$td(if (n_inc > 0L) "Pronto para execu\u00e7\u00e3o" else "Aguardando coleta")
             ),
             shiny::tags$tr(
               shiny::tags$td("Co-ocorr\u00eancia lexical & Mapa Tem\u00e1tico"),
-              shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.786rem;", "DE, ID, AB"),
-              shiny::tags$td(style = "font-family:var(--font-mono);", sprintf("%d%%", p_de)),
+              shiny::tags$td(style = "font-family:var(--font-sans);font-size:0.786rem;color:var(--text-muted);", "DE, ID, AB"),
+              shiny::tags$td(style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-weight:500;", sprintf("%d%%", p_de)),
               shiny::tags$td(if (p_de >= 60L) "Cobertura adequada" else "Cobertura baixa de descritores/resumos")
             ),
             shiny::tags$tr(
               shiny::tags$td("Co-cita\u00e7\u00e3o & Acoplamento Bibliogr\u00e1fico"),
-              shiny::tags$td(style = "font-family:var(--font-mono);font-size:0.786rem;", "CR (Cited Refs)"),
-              shiny::tags$td(style = "font-family:var(--font-mono);", sprintf("%d%%", p_cr)),
-              shiny::tags$td(if (p_cr >= 50L) "Pronto para redes de cita\u00e7\u00e3o" else "Ative 'Refs. JATS (CR)' na aba Fontes para enriquecer artigos SciELO")
+              shiny::tags$td(style = "font-family:var(--font-sans);font-size:0.786rem;color:var(--text-muted);", "CR (Cited Refs)"),
+              shiny::tags$td(style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-weight:500;", sprintf("%d%%", p_cr)),
+              shiny::tags$td(if (p_cr >= 50L) "Pronto para redes de cita\u00e7\u00e3o" else "Ative 'Refs. JATS (CR)' em Configurar bases para enriquecer artigos SciELO")
             )
           )
         )
@@ -3357,7 +2027,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         shiny::column(
           width = 7,
           shiny::div(
-            style = "border:1px solid var(--border);background:var(--card);",
+            style = "border:1px solid var(--border);background:var(--card);border-radius:10px;overflow:hidden;",
             shiny::div(
               style = "display:grid;grid-template-columns:1fr 1fr;height:30px;border-bottom:1px solid var(--border);background:var(--surface-soft);",
               shiny::tags$button(
@@ -3388,7 +2058,9 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     if (is.null(raw) || nrow(raw) == 0L) return(NULL)
 
     view_mode <- omni_screening_view()
-    df <- if (identical(view_mode, "excluded")) {
+    df <- if (identical(view_mode, "all")) {
+      memory_eligible_data()
+    } else if (identical(view_mode, "excluded")) {
       active_excluded_data()
     } else if (identical(view_mode, "maybe")) {
       active_maybe_data()
@@ -3440,10 +2112,11 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     n_inc <- nrow(active_included_data())
     n_may <- nrow(active_maybe_data())
     n_excl <- length(omni_excluded_ids())
+    n_all <- n_inc + n_excl
     view_mode <- omni_screening_view()
 
     shiny::div(
-      style = "padding:6px 12px;border-bottom:1px solid var(--border);background:var(--surface-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;",
+      style = "padding:7px 12px;border-bottom:1px solid var(--border);background:var(--bl-canvas-bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;",
       shiny::div(
         class = "dw-seg-group",
         shiny::tags$button(
@@ -3454,20 +2127,22 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         ),
         shiny::tags$button(
           type = "button",
-          class = if (view_mode == "maybe") "dw-seg-btn active" else "dw-seg-btn",
+          class = if (view_mode == "maybe") "dw-seg-btn is-may-tab active" else "dw-seg-btn is-may-tab",
           onclick = "Shiny.setInputValue('omniScreeningView', 'maybe', {priority: 'event'})",
           sprintf("D\u00favida (%d)", n_may)
         ),
         shiny::tags$button(
           type = "button",
-          class = if (view_mode == "excluded") "dw-seg-btn active" else "dw-seg-btn",
+          class = if (view_mode == "excluded") "dw-seg-btn is-exc-tab active" else "dw-seg-btn is-exc-tab",
           onclick = "Shiny.setInputValue('omniScreeningView', 'excluded', {priority: 'event'})",
           sprintf(bl_i18n("omni_screen_excluded", lang), n_excl)
+        ),
+        shiny::tags$button(
+          type = "button",
+          class = if (view_mode == "all") "dw-seg-btn active" else "dw-seg-btn",
+          onclick = "Shiny.setInputValue('omniScreeningView', 'all', {priority: 'event'})",
+          sprintf("Todos (%d)", n_all)
         )
-      ),
-      shiny::span(
-        class = "dw-mono-tag",
-        "[\u2191/\u2193] linha \u00b7 [I] inc \u00b7 [M] d\u00fav \u00b7 [E] exc"
       )
     )
   })
@@ -3528,9 +2203,9 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       shiny::div(
         style = "display:flex;align-items:center;gap:5px;",
         shiny::div(style = "margin:0;", shiny::selectInput("omniPreviewPageSizeSelect", label = NULL, choices = c("10" = 10, "20" = 20, "50" = 50, "100" = 100, "200" = 200, "5" = 5), selected = omni_preview_page_size(), selectize = FALSE, width = "4.9rem")),
-        shiny::actionButton("omniPreviewPrevBtn", label = "\u2039", class = "btn-subtle", title = bl_i18n("preview_btn_prev", lang)),
+        shiny::actionButton("omniPreviewPrevBtn", label = bl_icon("chevron-left", 14), class = "btn-subtle bl-icon-btn", title = bl_i18n("preview_btn_prev", lang)),
         shiny::uiOutput("omniPreviewPageInfoText", inline = TRUE),
-        shiny::actionButton("omniPreviewNextBtn", label = "\u203a", class = "btn-subtle", title = bl_i18n("preview_btn_next", lang))
+        shiny::actionButton("omniPreviewNextBtn", label = bl_icon("chevron-right", 14), class = "btn-subtle bl-icon-btn", title = bl_i18n("preview_btn_next", lang))
       )
     )
   })
@@ -3545,11 +2220,11 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
 
     shiny::tags$span(
       sprintf(bl_i18n("preview_page_label", lang), curr_page, total_pages, total_items),
-      style = "font-family:var(--font-mono);font-size:0.786rem;color:var(--text-muted);margin:0 4px;"
+      style = "font-family:var(--font-sans);font-size:0.80rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-muted);margin:0 6px;"
     )
   })
 
-  # Datawrapper Check & Describe 1px Cell-Bordered Spreadsheet Grid
+  # Excel / Apple Numbers 1px Cell-Bordered Spreadsheet Grid with Lucide SVG Icons
   output$omniPreviewTable <- shiny::renderUI({
     raw_df <- omni_data()
     if (is.null(raw_df) || nrow(raw_df) == 0L) return(NULL)
@@ -3579,81 +2254,94 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     excl_set <- omni_excluded_ids()
     may_set <- omni_maybe_ids()
     tags_map <- omni_record_tags()
-    max_tc <- max(1, suppressWarnings(as.numeric(slice_df$TC)), na.rm = TRUE)
+
+    ico_ok <- bl_icon_svg("status-inc", 15)
+    ico_none <- bl_icon_svg("status-missing", 15)
+    ico_trash <- bl_icon_svg("trash", 13)
+    ico_restore <- bl_icon_svg("rotate-ccw", 13)
 
     rows_html <- vapply(seq_len(nrow(slice_df)), function(i) {
       rid <- slice_df$`_bl_id`[i]
       row_num <- start_idx + i - 1L
       ti <- if ("TI" %in% names(slice_df) && !is.na(slice_df$TI[i])) bl_html_escape(slice_df$TI[i]) else "Sem t\u00edtulo"
-      au <- if ("AU" %in% names(slice_df) && !is.na(slice_df$AU[i])) bl_html_escape(slice_df$AU[i]) else "\u2014"
-      so <- if ("SO" %in% names(slice_df) && !is.na(slice_df$SO[i])) bl_html_escape(slice_df$SO[i]) else "\u2014"
-      py <- if ("PY" %in% names(slice_df) && !is.na(slice_df$PY[i])) bl_html_escape(slice_df$PY[i]) else "\u2014"
-      db <- if ("DB" %in% names(slice_df) && !is.na(slice_df$DB[i])) toupper(bl_html_escape(slice_df$DB[i])) else "\u2014"
+      au <- if ("AU" %in% names(slice_df) && !is.na(slice_df$AU[i])) bl_html_escape(slice_df$AU[i]) else ""
+      so <- if ("SO" %in% names(slice_df) && !is.na(slice_df$SO[i])) bl_html_escape(slice_df$SO[i]) else ""
+      py <- if ("PY" %in% names(slice_df) && !is.na(slice_df$PY[i])) bl_html_escape(slice_df$PY[i]) else ""
+      db <- if ("DB" %in% names(slice_df) && !is.na(slice_df$DB[i])) toupper(bl_html_escape(slice_df$DB[i])) else ""
       tc_num <- if ("TC" %in% names(slice_df) && !is.na(slice_df$TC[i])) suppressWarnings(as.numeric(slice_df$TC[i])) else 0
       if (is.na(tc_num)) tc_num <- 0
-      tc_pct <- min(100L, max(0L, as.integer(round((tc_num / max_tc) * 100))))
 
       has_doi <- "DI" %in% names(slice_df) && !is.na(slice_df$DI[i]) && nzchar(trimws(slice_df$DI[i])) && toupper(trimws(slice_df$DI[i])) != "N/A"
       has_cr <- "CR" %in% names(slice_df) && !is.na(slice_df$CR[i]) && nzchar(trimws(slice_df$CR[i]))
 
-      st_code <- if (rid %in% excl_set) "EXC" else if (rid %in% may_set) "DUV" else "INC"
-      st_cls <- if (rid %in% excl_set) "dw-st-exc" else if (rid %in% may_set) "dw-st-may" else "dw-st-inc"
-      tr_cls <- if (!is.null(sel_id) && identical(rid, sel_id)) "is-selected" else ""
+      is_row_exc <- rid %in% excl_set
+      is_row_may <- !is_row_exc && (rid %in% may_set)
+      row_state_cls <- if (is_row_exc) "bl-row-exc" else if (is_row_may) "bl-row-may" else ""
+      sel_cls <- if (!is.null(sel_id) && identical(rid, sel_id)) "is-selected" else ""
+      tr_cls <- trimws(paste(row_state_cls, sel_cls))
+
+      row_act_ico <- if (is_row_exc || in_trash) ico_restore else ico_trash
+      row_act_cls <- if (is_row_exc || in_trash) "bl-grid-act-btn is-restore" else "bl-grid-act-btn"
+      row_act_lbl <- if (is_row_exc || in_trash) bl_i18n("omni_btn_restore_row", lang) else bl_i18n("omni_btn_exclude_row", lang)
 
       tag_val <- if (!is.null(tags_map[[rid]]) && nzchar(tags_map[[rid]])) {
-        sprintf(' <span style="font-family:var(--font-mono);font-size:0.714rem;color:var(--dw-accent);">[%s]</span>', bl_html_escape(tags_map[[rid]]))
+        sprintf(' <span class="dw-mono-tag" style="color:var(--dw-accent);">[%s]</span>', bl_html_escape(tags_map[[rid]]))
       } else ""
-
-      act_lbl <- if (in_trash) bl_i18n("omni_btn_restore_row", lang) else bl_i18n("omni_btn_exclude_row", lang)
 
       sprintf(
         paste0(
           '<tr class="%s" data-rid="%s" onclick="Shiny.setInputValue(\'omniSelectRow\',\'%s\',{priority:\'event\'})">',
-          '<td class="%s" style="text-align:right;font-family:var(--font-mono);font-size:0.821rem;color:var(--text-muted);">%d</td>',
-          '<td style="font-family:var(--font-mono);font-size:0.786rem;font-weight:600;">%s</td>',
-          '<td style="font-family:var(--font-mono);font-size:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="%s">%s</td>',
-          '<td style="text-align:center;font-family:var(--font-mono);font-size:0.821rem;">%s</td>',
-          '<td style="min-width:0;overflow:hidden;">',
-          '<div style="font-weight:600;font-size:0.94rem;color:var(--text-primary);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="%s">%s%s</div>',
-          '<div style="font-size:0.83rem;color:var(--text-muted);margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;" title="%s \u00b7 %s">%s \u00b7 %s</div>',
-          '</td>',
-          '<td style="text-align:center;font-family:var(--font-mono);font-size:0.821rem;">%s</td>',
-          '<td style="text-align:center;font-family:var(--font-mono);font-size:0.821rem;">%s</td>',
-          '<td style="text-align:right;font-family:var(--font-mono);font-size:0.821rem;white-space:nowrap;">',
-          '<span style="display:inline-flex;align-items:center;gap:4px;">',
-          '<span style="display:inline-block;width:16px;height:5px;background:var(--surface-soft);"><span style="display:block;height:100%%;width:%d%%;background:var(--dw-accent);"></span></span>',
-          '<span>%d</span></span></td>',
-          '<td style="text-align:right;white-space:nowrap;" onclick="event.stopPropagation();">',
-          '<button type="button" class="btn-subtle" style="height:1.79rem;font-size:0.786rem;padding:0 0.5rem;" onclick="Shiny.setInputValue(\'omniToggleExcludeRow\',\'%s\',{priority:\'event\'})">%s</button>',
+          '<td class="bl-cell-num">%d</td>',
+          '<td title="%s"><span class="bl-src-tag">%s</span></td>',
+          '<td class="bl-cell-right">%s</td>',
+          '<td class="bl-cell-ti" title="%s">%s%s</td>',
+          '<td class="bl-cell-muted" title="%s">%s</td>',
+          '<td class="bl-cell-muted" title="%s">%s</td>',
+          '<td class="bl-cell-center" title="%s">%s</td>',
+          '<td class="bl-cell-center" title="%s">%s</td>',
+          '<td class="bl-cell-right">%d</td>',
+          '<td class="bl-cell-center" onclick="event.stopPropagation();">',
+          '<button type="button" class="%s" title="%s" aria-label="%s" onclick="Shiny.setInputValue(\'omniToggleExcludeRow\',\'%s\',{priority:\'event\'})">%s</button>',
           '</td>',
           '</tr>'
         ),
         tr_cls, bl_html_escape(rid), bl_html_escape(rid),
-        st_cls, row_num,
-        st_code, db, db, py,
+        row_num,
+        db, db,
+        py,
         ti, ti, tag_val,
-        au, so, au, so,
-        if (has_doi) "\u2713" else "\u2014",
-        if (has_cr) "\u2713" else "\u2014",
-        tc_pct, as.integer(tc_num),
-        bl_html_escape(rid), bl_html_escape(act_lbl)
+        au, au,
+        so, so,
+        if (has_doi) "DOI presente" else "Sem DOI", if (has_doi) ico_ok else ico_none,
+        if (has_cr) "Refer\u00eancias citadas presentes" else "Sem refer\u00eancias citadas", if (has_cr) ico_ok else ico_none,
+        as.integer(tc_num),
+        row_act_cls, bl_html_escape(row_act_lbl), bl_html_escape(row_act_lbl), bl_html_escape(rid), row_act_ico
       )
     }, character(1L))
 
     shiny::HTML(paste0(
       '<table class="dw-grid-table dw-corpus-table"><colgroup>',
-      '<col style="width:2.45rem;"><col style="width:3.3rem;"><col style="width:5.6rem;"><col style="width:3.15rem;">',
-      '<col><col style="width:2rem;"><col style="width:2rem;"><col style="width:3.7rem;"><col style="width:5.45rem;">',
+      '<col style="width:2.6rem;">',
+      '<col style="width:5.4rem;">',
+      '<col style="width:3.4rem;">',
+      '<col style="width:38%;">',
+      '<col style="width:22%;">',
+      '<col style="width:18%;">',
+      '<col style="width:2.6rem;">',
+      '<col style="width:2.6rem;">',
+      '<col style="width:3.2rem;">',
+      '<col style="width:2.7rem;">',
       '</colgroup><thead><tr>',
-      '<th style="text-align:right;">#</th>',
-      '<th>Status</th>',
+      '<th class="bl-col-num">#</th>',
       '<th>Fonte</th>',
-      '<th style="text-align:center;">Ano</th>',
-      '<th>Documento (T\u00edtulo, Autores &amp; Ve\u00edculo)</th>',
-      '<th style="text-align:center;" title="DOI">DI</th>',
-      '<th style="text-align:center;" title="Refer\u00eancias Citadas">CR</th>',
-      '<th style="text-align:right;" title="Cita\u00e7\u00f5es">TC</th>',
-      '<th style="text-align:right;">A\u00e7\u00e3o</th>',
+      '<th style="text-align:right;">Ano</th>',
+      '<th>T\u00edtulo</th>',
+      '<th>Autores</th>',
+      '<th>Publica\u00e7\u00e3o</th>',
+      '<th style="text-align:center;" title="DOI">DOI</th>',
+      '<th style="text-align:center;" title="Refer\u00eancias">Refs</th>',
+      '<th style="text-align:right;" title="Cita\u00e7\u00f5es">Cita\u00e7\u00f5es</th>',
+      '<th style="text-align:center;" title="Triagem"> </th>',
       '</tr></thead><tbody>',
       paste(rows_html, collapse = ""),
       '</tbody></table>'
@@ -3666,25 +2354,185 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     lang <- get_lang()
     inc <- active_included_data()
     n_inc <- if (!is.null(inc)) nrow(inc) else 0L
+    n_exc <- length(omni_excluded_ids())
+    ses_num <- omni_active_session_num()
+    ses_tag <- if (!is.na(ses_num)) sprintf("Sess\u00e3o #%d salva", ses_num) else "Salvo localmente"
 
-    shiny::div(
-      style = "padding:8px 12px;background:var(--surface-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;",
+    menu_item <- function(ico_name, label, tag_txt, onclick_js) {
       shiny::tags$button(
         type = "button",
-        class = "btn-subtle",
-        onclick = "if(window.setBibliolatamStep) window.setBibliolatamStep('4'); else window.activateOmniInternalStep('4');",
-        "Abrir Matriz de Prontid\u00e3o & Texto PRISMA-S \u2192"
+        class = "bl-menu-item",
+        onclick = onclick_js,
+        shiny::span(class = "bl-menu-item-left", bl_icon(ico_name, 14), shiny::span(label)),
+        if (nzchar(tag_txt)) shiny::span(class = "bl-menu-item-tag", tag_txt) else NULL
+      )
+    }
+
+    shiny::div(
+      class = "bl-footer-bar",
+      shiny::div(
+        style = "display:flex;align-items:center;gap:10px;min-width:0;",
+        shiny::span(
+          class = "dw-mono-tag",
+          style = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;",
+          sprintf("%d inclu\u00eddos%s \u00b7 %s", n_inc, if (n_exc > 0L) sprintf(" \u00b7 %d exclu\u00eddos", n_exc) else "", ses_tag)
+        )
       ),
       shiny::div(
-        style = "display:flex;flex-wrap:wrap;gap:5px;",
-        shiny::downloadButton("omniDownloadCSV", label = shiny::tags$span(sprintf("%s (%d)", bl_i18n("download_csv", lang), n_inc), `data-i18n` = "download_csv"), class = "btn-subtle"),
-        shiny::downloadButton("omniDownloadRData", label = shiny::tags$span(sprintf("%s (%d)", bl_i18n("export_rdata", lang), n_inc), `data-i18n` = "export_rdata"), class = "btn-subtle"),
-        shiny::downloadButton("omniDownloadRIS", label = shiny::tags$span(bl_i18n("export_ris_btn", lang), `data-i18n` = "export_ris_btn"), class = "btn-subtle"),
-        shiny::downloadButton("omniDownloadBib", label = shiny::tags$span(bl_i18n("export_bib_btn", lang), `data-i18n` = "export_bib_btn"), class = "btn-subtle"),
-        shiny::downloadButton("omniDownloadPrisma", label = shiny::tags$span(bl_i18n("export_prisma_btn", lang), `data-i18n` = "export_prisma_btn"), class = "btn-subtle"),
-        shiny::actionButton("omniReloadBiblioshinyBtn", label = shiny::tags$span(bl_i18n("reload_biblioshiny", lang), `data-i18n` = "reload_biblioshiny"), class = "btn-primary-clean")
+        class = "bl-menu-wrap",
+        # Hidden canonical Shiny download/action controls (preserves handlers & test contracts)
+        shiny::div(
+          class = "sr-only-shiny",
+          shiny::downloadButton("omniDownloadCSV", label = bl_i18n("download_csv", lang)),
+          shiny::downloadButton("omniDownloadRData", label = bl_i18n("export_rdata", lang)),
+          shiny::downloadButton("omniDownloadRIS", label = bl_i18n("export_ris_btn", lang)),
+          shiny::downloadButton("omniDownloadBib", label = bl_i18n("export_bib_btn", lang)),
+          shiny::downloadButton("omniDownloadPrisma", label = bl_i18n("export_prisma_btn", lang)),
+          shiny::downloadButton("omniDownloadThesaurus", label = "Baixar thesaurus.txt"),
+          shiny::actionButton("omniReloadBiblioshinyBtn", label = bl_i18n("reload_biblioshiny", lang))
+        ),
+        shiny::div(
+          id = "dwDataMenuPopover",
+          class = "bl-menu-popover",
+          role = "menu",
+          shiny::div(
+            class = "bl-menu-group",
+            shiny::div(class = "bl-menu-group-lbl", "Salvar"),
+            menu_item("history", "Salvar sess\u00e3o", "local", "if(window.Shiny) Shiny.setInputValue('omniQuickSaveSessionBtn', Date.now(), {priority:'event'});"),
+            menu_item("download", "Baixar projeto", ".rds", "var el=document.getElementById('omniDownloadProject'); if(el) el.click();")
+          ),
+          shiny::div(
+            class = "bl-menu-group",
+            shiny::div(class = "bl-menu-group-lbl", sprintf("Exportar (%d)", n_inc)),
+            menu_item("file-text", "Planilha CSV", ".csv", "var el=document.getElementById('omniDownloadCSV'); if(el) el.click();"),
+            menu_item("layers", "Bibliometrix", ".RData", "var el=document.getElementById('omniDownloadRData'); if(el) el.click();"),
+            menu_item("download", "Zotero / Rayyan", ".ris", "var el=document.getElementById('omniDownloadRIS'); if(el) el.click();"),
+            menu_item("code", "BibTeX", ".bib", "var el=document.getElementById('omniDownloadBib'); if(el) el.click();"),
+            menu_item("check-circle", "Relato PRISMA", ".json", "var el=document.getElementById('omniDownloadPrisma'); if(el) el.click();"),
+            menu_item("sliders", "Tesauro VOSviewer", ".txt", "if(window.Shiny) Shiny.setInputValue('omniOpenThesaurusModal', Date.now(), {priority:'event'});"),
+            menu_item("external-link", "Abrir no Biblioshiny", "R", "var el=document.getElementById('omniReloadBiblioshinyBtn'); if(el) el.click();"),
+            menu_item("code", "C\u00f3digo R", ".R", "var el=document.getElementById('omniShowRCodeBtn'); if(el) el.click();"),
+            menu_item("bar-chart", "Qualidade & PRISMA-S", "painel", "if(window.setBibliolatamStep) window.setBibliolatamStep('4'); else window.activateOmniInternalStep('4');")
+          ),
+          shiny::div(
+            class = "bl-menu-group",
+            shiny::div(class = "bl-menu-group-lbl", "Importar"),
+            menu_item("upload", "Abrir projeto", ".rds", "if(window.Shiny) Shiny.setInputValue('omniRequestImportAction', {mode:'project', ts:Date.now()}, {priority:'event'});"),
+            menu_item("upload", "Importar arquivos", ".ris/.bib", "if(window.Shiny) Shiny.setInputValue('omniRequestImportAction', {mode:'files', ts:Date.now()}, {priority:'event'});")
+          )
+        ),
+        shiny::tags$button(
+          type = "button",
+          id = "dwDataMenuBtn",
+          class = "bl-cta-pill",
+          bl_icon("download", 14),
+          shiny::span("Exportar & Dados"),
+          bl_icon("chevron-down", 13, "bl-cta-chev")
+        )
       )
     )
+  })
+
+  shiny::observeEvent(input$omniQuickSaveSessionBtn, {
+    saved <- persist_current_session(create_new = FALSE)
+    if (!is.null(saved)) {
+      shiny::showNotification(sprintf("Progresso salvo na sess\u00e3o #%s.", ifelse(is.na(saved$number), "?", saved$number)), type = "message", duration = 2)
+    }
+  })
+
+  shiny::observeEvent(input$omniRequestImportAction, {
+    req_info <- input$omniRequestImportAction
+    mode <- if (is.list(req_info) && !is.null(req_info$mode)) as.character(req_info$mode) else "files"
+    df <- omni_data()
+    has_active <- !is.null(df) && is.data.frame(df) && nrow(df) > 0L
+
+    if (!has_active) {
+      if (identical(mode, "project")) {
+        session$sendCustomMessage("blClickElement", "omniProjectUpload")
+      } else {
+        session$sendCustomMessage("blOpenImportStep", TRUE)
+      }
+      return()
+    }
+
+    n_rec <- nrow(df)
+    n_exc <- length(omni_excluded_ids())
+    is_proj <- identical(mode, "project")
+
+    shiny::showModal(shiny::modalDialog(
+      title = "Salvar progresso atual antes de importar?",
+      size = "m",
+      easyClose = TRUE,
+      shiny::p(
+        style = "font-size:0.9rem;color:var(--text-body);line-height:1.5;margin-top:0;",
+        sprintf(
+          "Voc\u00ea tem um corpus ativo com %d registros%s. Antes de %s, deseja baixar uma c\u00f3pia do projeto atual (.rds)?",
+          n_rec,
+          if (n_exc > 0L) sprintf(" (%d exclu\u00eddos na triagem PRISMA)", n_exc) else "",
+          if (is_proj) "abrir outro projeto (.rds) por cima" else "importar novos arquivos"
+        )
+      ),
+      shiny::p(
+        style = "font-size:0.8rem;color:var(--text-muted);margin-bottom:0;",
+        "Seu progresso j\u00e1 fica salvo automaticamente no Hist\u00f3rico local, mas baixar o arquivo .rds cria um backup port\u00e1til."
+      ),
+      footer = shiny::tagList(
+        shiny::tags$button(
+          type = "button",
+          class = "btn-subtle",
+          onclick = "var el=document.getElementById('omniDownloadProject'); if(el) el.click();",
+          bl_icon("download", 13),
+          "Baixar backup (.rds)"
+        ),
+        if (!is_proj) {
+          shiny::tags$button(
+            type = "button",
+            class = "btn-subtle",
+            `data-dismiss` = "modal",
+            onclick = "if(window.setBibliolatamStep) window.setBibliolatamStep('import');",
+            "Mesclar sem apagar"
+          )
+        } else NULL,
+        if (is_proj) {
+          shiny::tags$label(
+            `for` = "omniProjectUpload",
+            class = "btn-primary-clean",
+            style = "margin:0;cursor:pointer;",
+            onclick = "if(window.Shiny) Shiny.setInputValue('omniProceedProjectImportBtn', Date.now(), {priority:'event'});",
+            "Continuar e abrir .rds"
+          )
+        } else {
+          shiny::actionButton(
+            "omniProceedReplaceFilesBtn",
+            label = "Substituir corpus e importar",
+            class = "btn-primary-clean"
+          )
+        },
+        shiny::modalButton("Cancelar")
+      )
+    ))
+  })
+
+  shiny::observeEvent(input$omniProceedProjectImportBtn, {
+    persist_current_session(create_new = FALSE)
+    shiny::removeModal()
+  })
+
+  shiny::observeEvent(input$omniProceedReplaceFilesBtn, {
+    persist_current_session(create_new = FALSE)
+    omni_data(NULL)
+    omni_stats(NULL)
+    omni_audit(NULL)
+    omni_excluded_ids(character(0L))
+    omni_maybe_ids(character(0L))
+    omni_exclusion_reasons(list())
+    omni_record_tags(list())
+    omni_dismissed_pairs(character(0L))
+    omni_undo_stack(list())
+    omni_selected_row_id(NULL)
+    sync_active_to_values()
+    shiny::removeModal()
+    tryCatch(session$sendCustomMessage("blOpenImportStep", TRUE), error = function(e) NULL)
   })
 
   output$omniDownloadCSV <- shiny::downloadHandler(

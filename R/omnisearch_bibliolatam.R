@@ -142,7 +142,14 @@ omnisearch_bibliolatam <- function(query,
     log_msg <- if (nzchar(detail)) paste0(msg, " | ", detail) else msg
     bl_diag_event(stage = stage, message = log_msg, source = source, count = count, elapsed_sec = elapsed_sec, status = status)
     if (is.function(progress_callback)) {
-      tryCatch(progress_callback(val, msg, detail), error = function(e) NULL)
+      meta <- list(stage = stage, source = source, status = status, count = count, elapsed_sec = elapsed_sec)
+      tryCatch({
+        if (length(formals(progress_callback)) >= 4L) {
+          progress_callback(val, msg, detail, meta)
+        } else {
+          progress_callback(val, msg, detail)
+        }
+      }, error = function(e) NULL)
     }
   }
 
@@ -299,14 +306,23 @@ omnisearch_bibliolatam <- function(query,
           if (nzchar(txt)) {
             bl_diag_event(stage = "fetch_detail", message = txt, source = src)
             if (is.function(progress_callback)) {
-              tryCatch(
-                progress_callback(
-                  (src_start + src_end) / 2,
-                  sprintf("Baixando %s (%d/%d)", toupper(src), idx, n_srcs),
-                  txt
-                ),
-                error = function(e) NULL
-              )
+              meta_d <- list(stage = "fetch_detail", source = src, status = "info", count = NULL, elapsed_sec = NULL)
+              tryCatch({
+                if (length(formals(progress_callback)) >= 4L) {
+                  progress_callback(
+                    (src_start + src_end) / 2,
+                    sprintf("Baixando %s (%d/%d)", toupper(src), idx, n_srcs),
+                    txt,
+                    meta_d
+                  )
+                } else {
+                  progress_callback(
+                    (src_start + src_end) / 2,
+                    sprintf("Baixando %s (%d/%d)", toupper(src), idx, n_srcs),
+                    txt
+                  )
+                }
+              }, error = function(e) NULL)
             }
           }
           if (!isTRUE(progress)) {

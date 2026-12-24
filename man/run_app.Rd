@@ -25,10 +25,11 @@ A Shiny app object representing the interactive bibliolatam application, which r
 }
 \description{
 Launches the interactive bibliolatam scientometric workbench featuring a
-Datawrapper-inspired 4-step analytical pipeline (1. Strategy & Collection,
-2. Cleaning & PRISMA Screening, 3. Duplicate Audit & VOSviewer Thesaurus,
-4. Analytical Readiness & Export), a flush 3-pane master-detail data grid,
-unified API + local file ingestion, and trilingual support (\code{en}, \code{pt}, \code{es}).
+4-step analytical pipeline (1. Strategy & Collection, 2. Cleaning & PRISMA
+Screening, 3. Duplicate Audit & VOSviewer Thesaurus, 4. Analytical Readiness
+& Export), a flush 3-pane master-detail data grid, Simple/Advanced search
+builder, unified API + local file ingestion, local session history, and
+trilingual support (\code{en}, \code{pt}, \code{es}).
 }
 \examples{
 if (interactive()) {

@@ -33,6 +33,7 @@ Suggests:
     testthat (>= 3.0.0),
     bibliometrix,
     shiny,
+    htmltools,
     bslib,
     clipr,
     curl,

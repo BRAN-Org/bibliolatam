@@ -461,6 +461,17 @@ test_that("merge_bibliolatam bloqueia series assimetricas e marcadores espanhois
   expect_equal(nrow(merge_bibliolatam(df_es1, df_es2, match_by = "title", similarity_threshold = 0.85)), 6L)
 })
 
+test_that("normalize_title_str transliterates accents and typographic punctuation without NA across OSes", {
+  raw <- c("Secci\u00f3n 1\u20132: \u201cEducaci\u00f3n\u00a0p\u00fablica\u201d", "Avalia\u00e7\u00e3o & Gest\u00e3o \u2014 Parte I", NA_character_)
+  norm <- normalize_title_str(raw)
+  expect_false(is.na(norm[1L]))
+  expect_false(is.na(norm[2L]))
+  expect_equal(norm[3L], "")
+  expect_equal(norm[1L], "seccion 1 2 educacion publica")
+  expect_equal(norm[2L], "avaliacao gestao parte i")
+  expect_equal(extract_part_token(norm[1L]), "sec_1")
+})
+
 test_that("merge_bibliolatam aplica todos os guardrails no modo intra-fonte (df2 = NULL) e em cascata Reduce", {
   # Intra-fonte: 1 duplicata verdadeira por titulo + 1 conflito DT + 1 conflito DOI + 1 serie Parte 1/2
   df_intra <- as_bibliometrix(data.frame(

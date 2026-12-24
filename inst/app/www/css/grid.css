@@ -1,0 +1,335 @@
+/* ==========================================================================
+   bibliolatam Excel-Style Spreadsheet Data Grid, Formula Bar & Lucide Icons
+   ========================================================================== */
+
+.bl-ico {
+  display: inline-block;
+  vertical-align: -0.14em;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* Spreadsheet Viewport & Table */
+#omniPreviewTable {
+  display: block;
+}
+
+.dw-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--bl-fs-sm);
+}
+
+.dw-grid-table th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--card);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0 12px;
+  height: 32px;
+  border-right: none;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dw-grid-table.dw-corpus-table {
+  table-layout: fixed;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dw-grid-table.dw-corpus-table th {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 33px;
+  padding: 0 12px;
+  background: var(--card);
+  border-right: none;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: var(--text-muted);
+}
+
+.dw-grid-table.dw-corpus-table th .bl-col-tag {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: var(--text-faint);
+  margin-left: 4px;
+}
+
+/* Sticky Row-Number Gutter */
+.dw-grid-table.dw-corpus-table th.bl-col-num,
+.dw-grid-table.dw-corpus-table td.bl-cell-num {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--card);
+  color: var(--text-faint);
+  text-align: center;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+  border-right: 1px solid var(--border);
+}
+
+.dw-grid-table.dw-corpus-table th.bl-col-num {
+  z-index: 8;
+  text-align: center;
+}
+
+.dw-grid-table.dw-corpus-table td {
+  height: 38px;
+  padding: 0 12px;
+  background: var(--card);
+  border-right: none;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.12s var(--bl-ease);
+}
+
+.bl-src-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.69rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.dw-grid-table.dw-corpus-table td.bl-cell-ti {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.dw-grid-table.dw-corpus-table td.bl-cell-muted {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.dw-grid-table.dw-corpus-table td.bl-cell-mono {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-grid-table.dw-corpus-table td.bl-cell-center {
+  text-align: center;
+}
+
+.dw-grid-table.dw-corpus-table td.bl-cell-right {
+  text-align: right;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-grid-table.dw-corpus-table tbody tr.bl-row-may td {
+  background: rgba(255, 149, 0, 0.11);
+}
+
+.dw-grid-table.dw-corpus-table tbody tr.bl-row-may td.bl-cell-num {
+  background: rgba(255, 149, 0, 0.18);
+  color: var(--bl-warn);
+  box-shadow: inset 3px 0 0 var(--bl-warn);
+}
+
+.dw-grid-table.dw-corpus-table tbody tr.bl-row-exc td {
+  background: rgba(255, 59, 48, 0.10);
+}
+
+.dw-grid-table.dw-corpus-table tbody tr.bl-row-exc td.bl-cell-num {
+  background: rgba(255, 59, 48, 0.18);
+  color: var(--bl-danger);
+  box-shadow: inset 3px 0 0 var(--bl-danger);
+}
+
+[data-theme="dark"] .dw-grid-table.dw-corpus-table tbody tr.bl-row-may td {
+  background: rgba(255, 159, 10, 0.16);
+}
+
+[data-theme="dark"] .dw-grid-table.dw-corpus-table tbody tr.bl-row-exc td {
+  background: rgba(255, 69, 58, 0.16);
+}
+
+.dw-seg-btn.is-may-tab.active {
+  color: var(--bl-warn);
+}
+
+.dw-seg-btn.is-exc-tab.active {
+  color: var(--bl-danger);
+}
+
+.dw-grid-table.dw-corpus-table tbody tr:hover td {
+  background: var(--bl-hover);
+}
+
+.dw-grid-table.dw-corpus-table tbody tr:hover td.bl-cell-num {
+  background: var(--bl-hover);
+  color: var(--text-primary);
+}
+
+.dw-grid-table.dw-corpus-table tbody tr.is-selected td {
+  background: var(--dw-accent-soft) !important;
+}
+
+.dw-grid-table.dw-corpus-table tbody tr.is-selected td.bl-cell-num {
+  background: var(--dw-accent) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.dw-grid-table th:last-child,
+.dw-grid-table td:last-child {
+  border-right: none;
+}
+
+.dw-grid-table td {
+  padding: 6px 12px;
+  border-right: none;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text-body);
+}
+
+.dw-grid-table tbody tr {
+  cursor: pointer;
+}
+
+.dw-grid-table tbody tr:hover {
+  background: var(--bl-hover);
+}
+
+.dw-grid-table tbody tr.is-selected {
+  background: var(--dw-accent-soft) !important;
+}
+
+/* PRISMA Status Dot & Compact Code */
+.bl-st-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bl-st-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bl-st-dot.is-inc { background: var(--bl-success); }
+.bl-st-dot.is-may { background: var(--warn-accent); }
+.bl-st-dot.is-exc { background: var(--danger-accent); }
+
+.dw-st-inc {
+  border-left: 2px solid var(--bl-success) !important;
+}
+
+.dw-st-may {
+  border-left: 2px solid var(--warn-accent) !important;
+}
+
+.dw-st-exc {
+  border-left: 2px solid var(--danger-accent) !important;
+  opacity: 0.62;
+}
+
+/* Crisp Icon Indicators & Action Icon Button inside Grid */
+.bl-ico-ok {
+  color: var(--bl-success);
+}
+
+.bl-ico-none {
+  color: var(--text-faint);
+  opacity: 0.45;
+}
+
+.bl-grid-act-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bl-r-xs);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--bl-dur-fast) var(--bl-ease), color var(--bl-dur-fast) var(--bl-ease), border-color var(--bl-dur-fast) var(--bl-ease);
+}
+
+.bl-grid-act-btn:hover {
+  color: var(--danger-accent);
+  background: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.bl-grid-act-btn.is-restore:hover {
+  color: var(--bl-success);
+  background: rgba(47, 125, 79, 0.12);
+  border-color: rgba(47, 125, 79, 0.35);
+}
+
+.dw-chip-mono {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--bl-r-xs);
+  background: var(--card);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--bl-fs-xs);
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.dw-chip-mono:hover {
+  background: var(--bl-hover);
+  border-color: var(--border-strong);
+}
+
+.bl-year-bar-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dw-step-view {
+  display: none;
+}
+
+.dw-step-view.active {
+  display: block;
+}
