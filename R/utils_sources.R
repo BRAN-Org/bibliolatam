@@ -30,6 +30,19 @@ detect_tabular_sep <- function(line) {
   ","
 }
 
+#' Build Dynamic Package User-Agent String
+#'
+#' @param contact Character scalar contact string (email or repository URL).
+#' @return Character scalar formatted as `"bibliolatam/<version> (<contact>)"`.
+#' @noRd
+bl_user_agent <- function(contact = "mailto:gabrielngama@gmail.com") {
+  ver <- tryCatch(as.character(utils::packageVersion("bibliolatam")), error = function(e) "1.1.0")
+  if (is.null(contact) || !nzchar(trimws(as.character(contact[1L])))) {
+    contact <- "https://github.com/BRAN-Org/bibliolatam"
+  }
+  sprintf("bibliolatam/%s (%s)", ver, trimws(as.character(contact[1L])))
+}
+
 #' HTTP GET Text Helper with Retry and Backoff
 #'
 #' @param url Character scalar URL.
@@ -39,7 +52,7 @@ detect_tabular_sep <- function(line) {
 #' @return Character scalar response body.
 #' @noRd
 bl_http_get_text <- function(url,
-                             headers = c("User-Agent" = "bibliolatam/1.1.0 (mailto:gabrielngama@gmail.com)"),
+                             headers = c("User-Agent" = bl_user_agent()),
                              timeout = 30,
                              retries = 2L) {
   old_timeout <- getOption("timeout")
@@ -81,7 +94,7 @@ bl_http_get_text <- function(url,
 #' @return List of character scalars (or NULL for failed URLs).
 #' @noRd
 bl_http_get_batch <- function(urls,
-                              headers = c("User-Agent" = "bibliolatam/1.1.0 (mailto:gabrielngama@gmail.com)"),
+                              headers = c("User-Agent" = bl_user_agent()),
                               timeout = 30,
                               retries = 1L) {
   if (length(urls) == 0L) return(list())
@@ -494,7 +507,7 @@ query_openalex_works <- function(query,
   page_size <- min(limit, 50L)
   accumulated <- list()
   page <- 1L
-  headers <- c("User-Agent" = "bibliolatam/1.1.0 (mailto:gabrielngama@gmail.com)")
+  headers <- c("User-Agent" = bl_user_agent())
 
   while (length(accumulated) < limit) {
     per_page <- min(page_size, limit - length(accumulated))

@@ -155,9 +155,14 @@ export_bibtex <- function(data, file) {
     trimws(val)
   }
 
-  esc_bib <- function(x) {
+  clean_bib <- function(x) {
     x <- gsub("[{}]", "", x)
     gsub("[\r\n]+", " ", x)
+  }
+
+  esc_bib <- function(x) {
+    x <- clean_bib(x)
+    gsub("([&%_])", "\\\\\\1", x, perl = TRUE)
   }
 
   entries <- character(0L)
@@ -201,19 +206,19 @@ export_bibtex <- function(data, file) {
       so_tag <- if (bib_type %in% c("phdthesis", "mastersthesis")) "school" else if (bib_type == "inproceedings") "booktitle" else "journal"
       fields <- c(fields, sprintf("  %s = {%s}", so_tag, esc_bib(so)))
     }
-    if (!is.na(py)) fields <- c(fields, sprintf("  year = {%s}", esc_bib(py)))
+    if (!is.na(py)) fields <- c(fields, sprintf("  year = {%s}", clean_bib(py)))
 
     vl <- get_col("VL", i)
-    if (!is.na(vl)) fields <- c(fields, sprintf("  volume = {%s}", esc_bib(vl)))
+    if (!is.na(vl)) fields <- c(fields, sprintf("  volume = {%s}", clean_bib(vl)))
     is_val <- get_col("IS", i)
-    if (!is.na(is_val)) fields <- c(fields, sprintf("  number = {%s}", esc_bib(is_val)))
+    if (!is.na(is_val)) fields <- c(fields, sprintf("  number = {%s}", clean_bib(is_val)))
 
     bp <- get_col("BP", i)
     ep <- get_col("EP", i)
     if (!is.na(bp) && !is.na(ep)) {
-      fields <- c(fields, sprintf("  pages = {%s--%s}", esc_bib(bp), esc_bib(ep)))
+      fields <- c(fields, sprintf("  pages = {%s--%s}", clean_bib(bp), clean_bib(ep)))
     } else if (!is.na(bp)) {
-      fields <- c(fields, sprintf("  pages = {%s}", esc_bib(bp)))
+      fields <- c(fields, sprintf("  pages = {%s}", clean_bib(bp)))
     }
 
     ab <- get_col("AB", i)
@@ -221,11 +226,11 @@ export_bibtex <- function(data, file) {
     de <- get_col("DE", i)
     if (!is.na(de)) fields <- c(fields, sprintf("  keywords = {%s}", esc_bib(de)))
     di <- get_col("DI", i)
-    if (!is.na(di)) fields <- c(fields, sprintf("  doi = {%s}", esc_bib(di)))
+    if (!is.na(di)) fields <- c(fields, sprintf("  doi = {%s}", clean_bib(di)))
     sn <- get_col("SN", i)
-    if (!is.na(sn)) fields <- c(fields, sprintf("  issn = {%s}", esc_bib(sn)))
+    if (!is.na(sn)) fields <- c(fields, sprintf("  issn = {%s}", clean_bib(sn)))
     ut <- get_col("UT", i)
-    if (!is.na(ut)) fields <- c(fields, sprintf("  url = {%s}", esc_bib(ut)))
+    if (!is.na(ut)) fields <- c(fields, sprintf("  url = {%s}", clean_bib(ut)))
 
     entry <- paste0("@", bib_type, "{", cite_key, ",\n", paste(fields, collapse = ",\n"), "\n}\n")
     entries <- c(entries, entry)
@@ -340,7 +345,7 @@ export_prisma_report <- function(data, excluded_df = NULL, audit = NULL, file) {
     json_txt <- jsonlite::toJSON(report_obj, auto_unbox = TRUE, pretty = TRUE)
     con <- base::file(file, open = "wb")
     on.exit(close(con), add = TRUE)
-    writeBin(charToRaw(enc2utf8(json_txt)), con)
+    writeBin(charToRaw(enc2utf8(paste0(json_txt, "\n"))), con)
   }
 
   invisible(normalizePath(file, mustWork = FALSE))

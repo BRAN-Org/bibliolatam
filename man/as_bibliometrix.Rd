@@ -15,6 +15,13 @@ as_bibliometrix(
 
 \item{dbsource}{Character string identifying the regional source (e.g. "spell", "scielo", "bdtd").}
 }
+\value{
+A data frame of class \code{c("bibliometrixDB", "data.frame")} containing
+standardized Web of Science / \code{bibliometrix} metadata tags (\code{AU}, \code{TI},
+\code{SO}, \code{PY}, \code{AB}, \code{DE}, \code{ID}, \code{DI}, \code{CR}, \code{C1},
+\code{AU_UN}, \code{AU1_UN}, \code{AU_CO}, \code{AU1_CO}, \code{RP}, \code{DT},
+\code{LA}, \code{TC}, \code{UT}, \code{DB}, \code{SR}, \code{SR_FULL}, \code{JI}, \code{J9}).
+}
 \description{
 Convert raw parsed data to a bibliometrix-compatible object
 }

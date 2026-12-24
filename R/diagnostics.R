@@ -7,10 +7,17 @@
 #' @return Character scalar path to cache directory.
 #' @noRd
 bl_diag_dir <- function() {
-  d <- tryCatch(
-    tools::R_user_dir("bibliolatam", which = "cache"),
-    error = function(e) file.path(tempdir(), "bibliolatam_diag")
-  )
+  opt_dir <- getOption("bibliolatam.diag_dir")
+  if (!is.null(opt_dir) && is.character(opt_dir) && length(opt_dir) == 1L && nzchar(trimws(opt_dir))) {
+    d <- opt_dir
+  } else if (identical(Sys.getenv("TESTTHAT"), "true") || nzchar(Sys.getenv("_R_CHECK_PACKAGE_NAME_"))) {
+    d <- file.path(tempdir(), "bibliolatam_diag")
+  } else {
+    d <- tryCatch(
+      tools::R_user_dir("bibliolatam", which = "cache"),
+      error = function(e) file.path(tempdir(), "bibliolatam_diag")
+    )
+  }
   if (!dir.exists(d)) {
     ok <- tryCatch(dir.create(d, recursive = TRUE, showWarnings = FALSE), error = function(e) FALSE)
     if (!isTRUE(ok) && !dir.exists(d)) {
