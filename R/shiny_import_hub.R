@@ -291,7 +291,7 @@ importHubServer <- function(input, output, session, values = NULL, settings = NU
       btn_lbl <- if (is_ex) bl_i18n("omni_btn_restore_row", lang) else bl_i18n("omni_btn_exclude_row", lang)
       row_op <- if (is_ex) "opacity:0.45;" else ""
       sprintf(
-        '<tr style="%s"><td style="font-family:var(--font-mono);font-size:0.75rem;">%s</td><td style="font-family:var(--font-mono);text-align:center;">%s</td><td style="font-weight:500;">%s</td><td style="color:var(--text-muted);font-size:0.786rem;">%s</td><td style="color:var(--text-muted);font-size:0.786rem;">%s</td><td style="text-align:right;"><button type="button" class="btn-subtle" style="height:22px;font-size:0.75rem;padding:0 6px;" onclick="Shiny.setInputValue(\'hubToggleExcludeRow\',\'%s\',{priority:\'event\'})">%s</button></td></tr>',
+        '<tr style="%s"><td style="font-family:var(--font-sans);font-size:0.75rem;font-weight:600;color:var(--text-muted);">%s</td><td style="font-family:var(--font-sans);font-variant-numeric:tabular-nums;text-align:center;">%s</td><td style="font-weight:500;">%s</td><td style="color:var(--text-muted);font-size:0.786rem;">%s</td><td style="color:var(--text-muted);font-size:0.786rem;">%s</td><td style="text-align:right;"><button type="button" class="btn-subtle" style="height:24px;font-size:0.75rem;padding:0 8px;" onclick="Shiny.setInputValue(\'hubToggleExcludeRow\',\'%s\',{priority:\'event\'})">%s</button></td></tr>',
         row_op, db, py, ti, au, so, bl_html_escape(rid), bl_html_escape(btn_lbl)
       )
     }, character(1L))
@@ -300,7 +300,7 @@ importHubServer <- function(input, output, session, values = NULL, settings = NU
     n_inc <- if (!is.null(inc)) nrow(inc) else 0L
 
     shiny::div(
-      style = "margin-top: 12px; border: 1px solid var(--border); background: var(--card);",
+      style = "margin-top: 12px; border: 1px solid var(--border); background: var(--card); border-radius: 10px; overflow: hidden;",
       shiny::div(
         style = "padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;",
         shiny::tags$input(

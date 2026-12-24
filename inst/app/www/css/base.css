@@ -1,0 +1,317 @@
+/* ==========================================================================
+   bibliolatam Base Rules, Form Controls, Buttons & Notifications
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  font-size: calc(14px * var(--dw-zoom, 1)) !important;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--bg) !important;
+  color: var(--text-body) !important;
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-md);
+  line-height: 1.45;
+  letter-spacing: -0.011em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.container-fluid {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-reset {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sr-only-shiny {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Form Controls */
+.form-group {
+  margin-bottom: 7px;
+}
+
+.prop-row .form-group,
+.omni-toolbar .form-group {
+  margin-bottom: 0 !important;
+}
+
+.prop-row .shiny-input-container > div,
+.omni-toolbar .shiny-input-container > div {
+  position: relative;
+}
+
+.prop-row .shiny-input-container > div::after,
+.prop-row .shiny-input-container::after,
+.bl-inline-field .shiny-input-container > div::after,
+.bl-inline-field .shiny-input-container::after,
+.shiny-input-container:has(> div > select.form-control) > div::after,
+.omni-toolbar .shiny-input-container > div::after,
+.omni-toolbar .shiny-input-container::after,
+.selectize-input::after {
+  display: none !important;
+  content: none !important;
+}
+
+.form-control,
+.selectize-input,
+select.form-control,
+input[type="text"].form-control,
+input[type="number"].form-control,
+input[type="password"].form-control {
+  height: 2.2rem;
+  min-height: 2.2rem;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-md);
+  line-height: 1.45;
+  color: var(--text-primary);
+  background-color: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--bl-r-sm) !important;
+  box-shadow: none !important;
+  outline: none;
+  transition: border-color var(--bl-dur-fast) var(--bl-ease);
+}
+
+select.form-control {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  line-height: 32px !important;
+  padding: 0 1.9rem 0 0.65rem !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+  width: 100% !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12' fill='none' stroke='%235f5c57' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='2.5 4.5 6 8 9.5 4.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  background-size: 11px 11px !important;
+}
+
+textarea.form-control {
+  height: auto;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--bl-fs-sm);
+  border-radius: var(--bl-r-sm) !important;
+}
+
+.form-control:focus,
+.selectize-input.focus {
+  border-color: var(--dw-accent) !important;
+  box-shadow: 0 0 0 3px var(--bl-accent-ring) !important;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--dw-accent);
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Buttons */
+.btn-subtle,
+.dw-btn {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-sm);
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: var(--text-primary);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--bl-dur-fast) var(--bl-ease), border-color var(--bl-dur-fast) var(--bl-ease), transform var(--bl-dur-fast) var(--bl-ease);
+}
+
+.bl-icon-btn {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 7px !important;
+}
+
+.btn-subtle:hover:not(:disabled),
+.dw-btn:hover:not(:disabled) {
+  background: var(--bl-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.btn-subtle.is-active {
+  border-color: var(--dw-accent);
+  color: var(--dw-accent);
+  background: var(--dw-accent-soft);
+  font-weight: 600;
+}
+
+.btn-primary-clean,
+.dw-btn-primary {
+  box-sizing: border-box;
+  height: 2.35rem;
+  padding: 0 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bl-btn-primary-fg) !important;
+  background: var(--bl-btn-primary-bg) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  box-shadow: 0 1px 2px rgba(0, 122, 255, 0.22);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--bl-dur-fast) var(--bl-ease), opacity var(--bl-dur-fast) var(--bl-ease);
+}
+
+.btn-primary-clean:hover,
+.dw-btn-primary:hover {
+  background: var(--bl-accent-hover) !important;
+  opacity: 1;
+}
+
+.dw-btn-pending {
+  box-shadow: 0 0 0 2px var(--warn-accent) !important;
+}
+
+/* Dark Theme Bootstrap / Modal Overrides */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .selectize-input,
+[data-theme="dark"] .modal-content {
+  background-color: var(--card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
+}
+
+[data-theme="dark"] select.form-control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12' fill='none' stroke='%23a8a6a1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='2.5 4.5 6 8 9.5 4.5'/%3E%3C/svg%3E") !important;
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+  background-color: var(--surface-soft) !important;
+  border-color: var(--border) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .close {
+  color: var(--text-primary) !important;
+  opacity: 0.85;
+  text-shadow: none;
+}
+
+/* Crisp Light/Dark Shiny Progress & Notification Styling */
+#shiny-notification-panel {
+  width: min(340px, calc(100vw - 24px));
+  right: 16px;
+  bottom: 16px;
+}
+
+.shiny-notification {
+  background-color: var(--card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  padding: 11px 14px !important;
+  font-size: var(--bl-fs-sm) !important;
+  opacity: 1 !important;
+  box-shadow: var(--bl-shadow-2) !important;
+}
+
+.shiny-progress-notification .progress {
+  height: 6px !important;
+  margin-bottom: 8px !important;
+  background-color: var(--surface-soft) !important;
+  border-radius: var(--bl-r-pill) !important;
+  box-shadow: none !important;
+}
+
+.shiny-progress-notification .progress-bar {
+  background-color: var(--dw-accent) !important;
+  transition: width var(--bl-dur) var(--bl-ease) !important;
+}
+
+.shiny-progress-notification .progress-message {
+  font-weight: 600 !important;
+  font-size: var(--bl-fs-md) !important;
+  color: var(--text-primary) !important;
+  display: block;
+}
+
+.shiny-progress-notification .progress-detail {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--bl-fs-xs) !important;
+  color: var(--text-muted) !important;
+  display: block;
+  margin-top: 3px;
+  word-break: break-word;
+}
+
+.shiny-notification-close {
+  color: var(--text-muted) !important;
+}
