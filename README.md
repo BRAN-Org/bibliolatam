@@ -6,6 +6,8 @@
   <a href="https://github.com/BRAN-Org/bibliolatam/blob/main/README.es.md"><img src="https://raw.githubusercontent.com/BRAN-Org/bibliolatam/main/docs/assets/badge-espanol.svg" alt="Versión en Español" height="28" /></a>
 </p>
 
+[![CRAN status](https://www.r-pkg.org/badges/version/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23623700.svg)](https://doi.org/10.5281/zenodo.23623700)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](#governance--principles)
 
@@ -28,9 +30,9 @@ Because the core `bibliometrix` package deliberately restricts its native parser
 ### 1. Standalone Mode (Independent)
 * **No `bibliometrix` dependency**: Operates using only base R and lightweight packages (`shiny`, `jsonlite`, `utils`, `tools`).
 * **Self-Contained Web App (`run_app()`)**: Features a complete interactive dashboard with **live trilingual support** (🇬🇧 English, 🇧🇷 Portuguese, and 🇪🇸 Spanish).
-* **Flexible Harvesting & Ingestion**: Harvests live data from public REST APIs (SciELO, BDTD, Oasisbr, LA Referencia) or parses local files (JATS XML, CSV, TSV, RIS, BibTeX).
+* **Flexible Harvesting & Ingestion**: Harvests live data from public REST APIs (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia) or parses local files (JATS XML, CSV, TSV, RIS, BibTeX, HTML).
 * **Regional Entity Resolution**: Vectorized normalization of Brazilian generational suffixes and Hispanic compound surnames, plus cross-database entity deduplication (canonical DOI + fuzzy title distance).
-* **Universal Export**: Exports harmonized datasets directly to `.csv` or `.RData` for immediate use in R, Python, Excel, VOSviewer, or Gephi.
+* **Universal Export, Sessions & Diagnostics**: Auto-saves local search history and PRISMA screening decisions (via `tools::R_user_dir`), exports/imports portable `.rds` project snapshots, exports harmonized datasets directly to `.csv`, `.RData`, `.ris`, `.bib`, and PRISMA JSON reports, and provides real-time progress tracking with `bibliolatam::bibliolatam_last_run()` terminal diagnostics for GitHub Issues.
 
 ### 2. Integrated Mode (with `bibliometrix` & `biblioshiny`)
 * **Canonical S3 `bibliometrixDB` Contract**: Normalizes and validates all standard tags (`TI`, `AU`, `SO`, `PY`, `CR`, `DE`, `DI`, etc.) for seamless compatibility with `bibliometrix` routines.
@@ -46,7 +48,7 @@ Because the core `bibliometrix` package deliberately restricts its native parser
 |:---|:---:|:---:|
 | **Requires `bibliometrix` installed?** | ❌ No (Only R + Shiny/jsonlite) | ✅ Yes (`bibliometrix` >= 4.0.0) |
 | **Interactive Web Application** | ✅ `bibliolatam::run_app()` (Trilingual EN/PT/ES) | ✅ `biblioshiny` GUI |
-| **Federated Online Search (Omnisearch)** | ✅ Yes (SciELO, BDTD, Oasisbr, LA Referencia) | ✅ Yes |
+| **Federated Online Search (Omnisearch)** | ✅ Yes (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia) | ✅ Yes |
 | **Local File Uploads (XML/CSV/RIS/BibTeX)** | ✅ Yes | ✅ Yes |
 | **Cited References Extraction (`CR`)** | ✅ Yes (SciELO JATS XML) | ✅ Yes |
 | **Regional Author Normalization** | ✅ Yes (`normalize_authors`) | ✅ Yes |
@@ -62,11 +64,13 @@ Because the core `bibliometrix` package deliberately restricts its native parser
 
 ```text
 [ Latin American & Iberian Repositories ]
-├── SciELO          (Files: CSV, JATS XML | APIs: Crossref works, NLM XMLs)
-├── BDTD / Oasisbr  (Files: CSV, TSV      | APIs: IBICT VuFind Solr)
+├── SciELO          (Files: CSV, JATS XML      | APIs: Crossref works, NLM XMLs)
+├── SPELL / ANPAD   (Files: CSV, RIS, BibTeX   | APIs: Crossref curated ISSNs)
+├── Dialnet         (Files: RIS, BibTeX, CSV   | APIs: OpenAlex S4306401293)
+├── BDTD / Oasisbr  (Files: CSV, TSV           | APIs: IBICT VuFind Solr)
+├── TESEO           (Files: CSV, HTML, RIS/Bib | APIs: OpenAlex ES Dissertations)
 ├── LA Referencia   (APIs: VuFind REST v1 across 12 national networks)
-├── Redalyc         (Files: BibTeX, RIS, CSV)
-└── SPELL / ANPAD   (Files: CSV)
+└── Redalyc         (Files: BibTeX, RIS, CSV)
          │
          ▼
 [ bibliolatam Engine (Independent) ]
@@ -90,7 +94,13 @@ Because the core `bibliometrix` package deliberately restricts its native parser
 
 ## Installation
 
-Install the stable development version directly from GitHub:
+Install the official release from CRAN:
+
+```r
+install.packages("bibliolatam")
+```
+
+Or install the development version from GitHub:
 
 ```r
 # Using remotes
@@ -114,13 +124,15 @@ pak::pkg_install("BRAN-Org/bibliolatam")
 
 | Source | Geographic Scope | Typology | Ingestion Mode | Key Capabilities |
 |:---|:---|:---|:---|:---|
-| **SciELO** | Latin America, Caribbean, Iberia | Journal Articles | File (`read_scielo`, `read_scielo_jats`) & API (`download_scielo_search`, `download_scielo_jats`) | Cited references (`CR`) extracted from NLM/JATS XML; live search via Crossref DOI prefix `10.1590`. |
-| **BDTD** | Brazil | Theses & Dissertations | File (`read_bdtd`) & REST API (`download_bdtd`) | Academic advisors (`RP`), degree mapping (`DT` as THESIS/DISSERTATION), IBICT VuFind Solr pagination. |
+| **SciELO** | Latin America, Caribbean, Iberia | Journal Articles | File (`read_scielo`, `read_scielo_jats`) & API (`download_scielo_search`, `download_scielo_jats`) | Cited references (`CR`) extracted from NLM/JATS XML; live search via Crossref across 6 national DOI prefixes (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`). |
+| **SPELL (ANPAD)** | Brazil | Management, Accounting & Tourism | File (`read_spell`) & API (`download_spell`) | Curated ISSN catalog via Crossref with area/ISSN filtering, quote-aware delimiter detection, and page splitting (`BP`/`EP`). |
+| **Dialnet** | Ibero-America | Journals & Reviews | File (`read_dialnet`) & API (`download_dialnet`) | Live search via OpenAlex source `S4306401293` with open-access/work-type filtering and native RIS/BibTeX/CSV parsing. |
+| **BDTD** | Brazil | Theses & Dissertations | File (`read_bdtd`) & REST API (`download_bdtd`) | Academic advisors (`RP`), degree filtering (`masterThesis`/`doctoralThesis`), IBICT VuFind Solr pagination. |
+| **TESEO** | Spain | Doctoral Theses | File (`read_teseo`) & API (`download_teseo`) | Spanish doctoral dissertations via OpenAlex plus CSV/HTML/RIS/BibTeX parser mapping advisors to `RP`. |
 | **Oasisbr** | Brazil | Articles, Theses, Reports | File (`read_oasisbr`) & REST API (`download_oasisbr`) | National open-access research portal, typology normalization. |
 | **LA Referencia** | 12 Countries (AR, BR, CL, CO, CR, EC, ES, MX, PA, PE, SV, UY) | National Repository Networks | REST API (`download_lareferencia`) | Federated querying across Latin American national repository infrastructures. |
 | **Redalyc / AmeliCA** | Ibero-America | Diamond OA Journals | File (`read_redalyc`) | BibTeX (`.bib`), RIS (`.ris`), and CSV formats with Hispanic compound author normalization. |
-| **SPELL (ANPAD)** | Brazil | Management & Economics | File (`read_spell`) | Tabular exports, auto-detection of delimiters (`;`, `,`, `\t`) and Latin-1/UTF-8 encodings. |
-| **Omnisearch** | Regional (Multi-Source) | All Types | Federated Function & Shiny Panel | Simultaneous querying across SciELO, BDTD, Oasisbr, and LA Referencia with API year filtering. |
+| **Omnisearch** | Regional (Multi-Source) | All Types | Federated Function & Shiny Workbench | Simultaneous querying across SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, and LA Referencia with Boolean/trilingual expansion, PRISMA screening, and CSV/RData/RIS/BibTeX/PRISMA-S exports. |
 
 ---
 

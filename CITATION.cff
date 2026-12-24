@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "bibliolatam: Latin American Bibliographic Data Adapters for bibliometrix"
-version: 1.0.0
-date-released: 2026-10-07
+version: 1.1.0
+date-released: 2026-12-23
 url: "https://github.com/BRAN-Org/bibliolatam"
 repository-code: "https://github.com/BRAN-Org/bibliolatam"
 doi: "10.5281/zenodo.23623700"

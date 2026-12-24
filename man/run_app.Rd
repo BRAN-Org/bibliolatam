@@ -24,9 +24,12 @@ run_app(
 A Shiny app object representing the interactive bibliolatam application, which runs locally when executed interactively.
 }
 \description{
-Launches an interactive Shiny application integrating all Latin American
-bibliographic data collectors, parsers, and merging tools with full
-trilingual support (English, Portuguese, Spanish).
+Launches the interactive bibliolatam scientometric workbench featuring a
+4-step analytical pipeline (1. Strategy & Collection, 2. Cleaning & PRISMA
+Screening, 3. Duplicate Audit & VOSviewer Thesaurus, 4. Analytical Readiness
+& Export), a flush 3-pane master-detail data grid, Simple/Advanced search
+builder, unified API + local file ingestion, local session history, and
+trilingual support (\code{en}, \code{pt}, \code{es}).
 }
 \examples{
 if (interactive()) {

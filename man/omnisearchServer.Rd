@@ -2,9 +2,9 @@
 % Please edit documentation in R/shiny_omnisearch.R
 \name{omnisearchServer}
 \alias{omnisearchServer}
-\title{Omnisearch Server Logic for Biblioshiny}
+\title{Omnisearch Server Logic for Biblioshiny and Scientometric Workbench}
 \usage{
-omnisearchServer(input, output, session, values = NULL)
+omnisearchServer(input, output, session, values = NULL, settings = NULL)
 }
 \arguments{
 \item{input}{Shiny input object.}
@@ -14,13 +14,18 @@ omnisearchServer(input, output, session, values = NULL)
 \item{session}{Shiny session object.}
 
 \item{values}{Biblioshiny reactive values container.}
+
+\item{settings}{Optional reactiveValues container from \code{settingsServer()}. Default is \code{NULL}.}
 }
 \value{
-No return value, called for side effects (handles reactive queries across multiple Latin American repositories, updates summary metrics, and manages dataset exports).
+No return value, called for side effects.
 }
 \description{
-Handles the reactive flow of the Omnisearch engine panel, running multi-source
-queries, updating metrics, previewing harmonized datasets, and pushing results into \code{values$M}.
+Handles the reactive flow of the 4-step scientometric workbench: multi-source
+structured/multilingual querying, unified local file merging, instant in-memory
+eligibility & NOT post-filtering, 3-state PRISMA screening (\code{Included} / \code{Maybe} /
+\code{Excluded}), ambiguous duplicate pair detection, VOSviewer thesaurus standardization,
+analytical readiness diagnostics, and PRISMA-S reporting.
 }
 \examples{
 if (interactive()) {

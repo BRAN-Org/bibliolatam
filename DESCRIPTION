@@ -1,6 +1,6 @@
 Package: bibliolatam
 Title: Latin American Bibliographic Data Parsers for 'bibliometrix'
-Version: 1.0.0
+Version: 1.1.0
 Authors@R: c(
     person(
       given = "Gabriel",
@@ -15,10 +15,10 @@ Authors@R: c(
       comment = "Institutional support and hosting"
     )
   )
-Description: Provides parsers and conversion pipelines to adapt Latin
-    American open-access bibliographic databases (such as SciELO, SPELL,
-    BDTD, Redalyc, and LA Referencia) into standardized data frames
-    compatible with 'bibliometrix' and 'biblioshiny'.
+Description: Provides parsers, live search clients, and conversion pipelines to adapt
+    Ibero-American open-access bibliographic databases (such as SciELO, SPELL,
+    BDTD, Oasisbr, Redalyc, LA Referencia, Dialnet, and TESEO) into standardized
+    data frames compatible with 'bibliometrix' and 'biblioshiny'.
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -33,6 +33,11 @@ Suggests:
     testthat (>= 3.0.0),
     bibliometrix,
     shiny,
+    htmltools,
+    bslib,
+    clipr,
+    curl,
+    xml2,
     knitr,
     rmarkdown
 VignetteBuilder: knitr

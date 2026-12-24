@@ -1,0 +1,170 @@
+/* ==========================================================================
+   bibliolatam Design Tokens - Apple HIG Light & Dark System
+   SF Pro typography, cool porcelain light (#F5F5F7), deep graphite dark
+   (#161618 / #1C1C1E), Apple System Blue (#007AFF / #0A84FF), and vibrant
+   semantic status indicators (#34C759, #FF9500, #FF3B30).
+   ========================================================================== */
+
+:root {
+  --bl-zoom: 1;
+  --dw-zoom: var(--bl-zoom);
+
+  /* Light Theme: Apple Porcelain & Pure Surface */
+  --bl-bg-app: #f5f5f7;
+  --bl-tabbar-bg: #e1e3e9;
+  --bl-tab-hover: rgba(0, 0, 0, 0.065);
+  --bl-chrome-bg: #f1f2f5;
+  --bl-sidebar-bg: #f3f4f7;
+  --bl-sidebar-well: #e4e5ea;
+  --bl-seg-thumb-bg: #ffffff;
+  --bl-canvas-bg: #ffffff;
+  --bl-surface: #ffffff;
+  --bl-surface-2: #fafafc;
+  --bl-hover: #f2f2f7;
+  --bl-border: rgba(0, 0, 0, 0.08);
+  --bl-border-strong: rgba(0, 0, 0, 0.14);
+
+  /* Ink & Semantic Colors (Apple HIG Light) */
+  --bl-text-1: #1d1d1f;
+  --bl-text-2: #6e6e73;
+  --bl-text-3: #8e8e93;
+  --bl-accent: #007aff;
+  --bl-accent-hover: #0062cc;
+  --bl-accent-soft: rgba(0, 122, 255, 0.10);
+  --bl-accent-ring: rgba(0, 122, 255, 0.24);
+  --bl-btn-primary-bg: #007aff;
+  --bl-btn-primary-fg: #ffffff;
+  --bl-success: #34c759;
+  --bl-warn: #ff9500;
+  --bl-danger: #ff3b30;
+
+  /* Apple System Typography */
+  --bl-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --bl-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --bl-fs-xs: 0.786rem;
+  --bl-fs-sm: 0.857rem;
+  --bl-fs-md: 0.929rem;
+  --bl-fs-base: 1rem;
+  --bl-fs-lg: 1.143rem;
+  --bl-fs-xl: 1.429rem;
+
+  /* Spacing, Radii, Shadows, Motion */
+  --bl-sp-1: 4px;
+  --bl-sp-2: 8px;
+  --bl-sp-3: 12px;
+  --bl-sp-4: 16px;
+  --bl-sp-5: 20px;
+  --bl-sp-6: 24px;
+  --bl-sp-7: 32px;
+  --bl-sp-8: 48px;
+
+  --bl-r-xs: 5px;
+  --bl-r-sm: 7px;
+  --bl-r-md: 9px;
+  --bl-r-lg: 12px;
+  --bl-r-xl: 16px;
+  --bl-r-pill: 999px;
+
+  --bl-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --bl-shadow-2: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --bl-dur-fast: 120ms;
+  --bl-dur: 180ms;
+  --bl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Visualization Categorical Palette (Okabe-Ito) */
+  --bl-src-scielo: #0072B2;
+  --bl-src-spell: #56B4E9;
+  --bl-src-bdtd: #E69F00;
+  --bl-src-oasisbr: #009E73;
+  --bl-src-redalyc: #CC79A7;
+  --bl-src-lareferencia: #6b6862;
+  --bl-src-dialnet: #D55E00;
+  --bl-src-teseo: #a08c00;
+
+  /* Legacy Variable Aliases */
+  --bg: var(--bl-bg-app);
+  --bg-subtle: var(--bl-hover);
+  --surface-soft: var(--bl-surface-2);
+  --rail-pill: var(--bl-hover);
+  --card: var(--bl-surface);
+  --text-primary: var(--bl-text-1);
+  --text-body: var(--bl-text-1);
+  --text-muted: var(--bl-text-2);
+  --text-faint: var(--bl-text-3);
+  --border: var(--bl-border);
+  --border-strong: var(--bl-border-strong);
+  --dw-accent: var(--bl-accent);
+  --dw-accent-hover: var(--bl-accent-hover);
+  --dw-accent-soft: var(--bl-accent-soft);
+  --toc-accent: var(--bl-accent);
+  --warn-accent: var(--bl-warn);
+  --danger-accent: var(--bl-danger);
+  --hl-bg: rgba(0, 122, 255, 0.14);
+  --hl-underline: var(--bl-accent);
+  --font-sans: var(--bl-font-sans);
+  --font-mono: var(--bl-font-mono);
+  --radius-sm: var(--bl-r-xs);
+  --radius-md: var(--bl-r-sm);
+  --radius-lg: var(--bl-r-md);
+}
+
+[data-theme="dark"] {
+  /* Dark Theme: macOS Sequoia Graphite */
+  --bl-bg-app: #161618;
+  --bl-tabbar-bg: #0c0c0f;
+  --bl-tab-hover: rgba(255, 255, 255, 0.08);
+  --bl-chrome-bg: #111114;
+  --bl-sidebar-bg: #151518;
+  --bl-sidebar-well: #1e1e23;
+  --bl-seg-thumb-bg: #2f2f37;
+  --bl-canvas-bg: #1c1c20;
+  --bl-surface: #1e1e23;
+  --bl-surface-2: #232326;
+  --bl-hover: #2c2c2e;
+  --bl-border: rgba(255, 255, 255, 0.09);
+  --bl-border-strong: rgba(255, 255, 255, 0.16);
+
+  --bl-text-1: #f5f5f7;
+  --bl-text-2: #a1a1a6;
+  --bl-text-3: #6e6e73;
+  --bl-accent: #0a84ff;
+  --bl-accent-hover: #409cff;
+  --bl-accent-soft: rgba(10, 132, 255, 0.18);
+  --bl-accent-ring: rgba(10, 132, 255, 0.34);
+  --bl-btn-primary-bg: #0a84ff;
+  --bl-btn-primary-fg: #ffffff;
+  --bl-success: #30d158;
+  --bl-warn: #ff9f0a;
+  --bl-danger: #ff453a;
+
+  --bl-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.40), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  --bl-shadow-2: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.10);
+  --hl-bg: rgba(10, 132, 255, 0.22);
+
+  /* Re-bind legacy aliases in dark scope (CSS custom props resolve at declaration site) */
+  --bg: var(--bl-bg-app);
+  --bg-subtle: var(--bl-hover);
+  --surface-soft: var(--bl-surface-2);
+  --rail-pill: var(--bl-hover);
+  --card: var(--bl-surface);
+  --text-primary: var(--bl-text-1);
+  --text-body: var(--bl-text-1);
+  --text-muted: var(--bl-text-2);
+  --text-faint: var(--bl-text-3);
+  --border: var(--bl-border);
+  --border-strong: var(--bl-border-strong);
+  --dw-accent: var(--bl-accent);
+  --dw-accent-hover: var(--bl-accent-hover);
+  --dw-accent-soft: var(--bl-accent-soft);
+  --toc-accent: var(--bl-accent);
+  --warn-accent: var(--bl-warn);
+  --danger-accent: var(--bl-danger);
+  --hl-underline: var(--bl-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bl-dur-fast: 0ms;
+    --bl-dur: 0ms;
+  }
+}

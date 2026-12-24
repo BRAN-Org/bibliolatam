@@ -107,3 +107,32 @@ test_that("biblioAnalysis and biblioNetwork tolerate edge cases and institutiona
   collab_names <- rownames(net_edges_collab)
   expect_true(any(grepl("MINISTERIO DA SAUDE DO BRASIL", collab_names)))
 })
+
+test_that("as_bibliometrix pre-populates uppercase AU_UN/AU1_UN/AU_CO/AU1_CO without mutating C1 casing", {
+  real_dir <- system.file("extdata", "real_scielo_samples", package = "bibliolatam")
+  if (!nzchar(real_dir)) {
+    real_dir <- "../../inst/extdata/real_scielo_samples"
+  }
+
+  df <- read_scielo_jats(real_dir, convert = TRUE)
+  expect_s3_class(df, "bibliometrixDB")
+  expect_true(all(c("AU_UN", "AU1_UN", "AU_CO", "AU1_CO") %in% names(df)))
+  expect_true(all(!is.na(df$AU_UN) & nzchar(df$AU_UN)))
+  expect_true(all(df$AU_UN == toupper(df$AU_UN)))
+  expect_true("BRAZIL" %in% df$AU1_CO)
+  expect_true("SPAIN" %in% df$AU1_CO)
+
+  # Original C1 casing remains preserved (no double spaces)
+  expect_true(any(grepl("Universidade Federal do Rio de Janeiro", df$C1, fixed = TRUE)))
+  expect_false(any(grepl("  ", df$C1, fixed = TRUE)))
+
+  # Exact Affiliation_frac aggregation & ordering expression from bibliometrix::biblioAnalysis()
+  listAFF <- strsplit(df$AU_UN, ";", fixed = TRUE)
+  nAFF <- unlist(lapply(listAFF, length))
+  fracAFF <- unlist(sapply(nAFF, function(x) if (x > 0) rep(1 / x, x) else 0))
+  AFF <- trimws(unlist(listAFF))
+  Affiliation_frac <- stats::aggregate(fracAFF, by = list(AFF), "sum")
+  names(Affiliation_frac) <- c("Affiliation", "Frequency")
+  expect_true(is.numeric(Affiliation_frac$Frequency))
+  expect_no_error(Affiliation_frac[order(-Affiliation_frac$Frequency), ])
+})

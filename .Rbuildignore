@@ -17,3 +17,6 @@
 ^cran-comments\.md$
 ^.*\.RData$
 ^.*\.tar\.gz$
+^agent\.md$
+^design$
+^\.\.Rcheck$

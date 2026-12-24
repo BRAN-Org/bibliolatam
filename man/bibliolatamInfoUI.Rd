@@ -2,7 +2,7 @@
 % Please edit documentation in R/shiny_info.R
 \name{bibliolatamInfoUI}
 \alias{bibliolatamInfoUI}
-\title{Bibliolatam Info UI Component for Biblioshiny}
+\title{Bibliolatam Info UI Component for Biblioshiny and BRAN About Page}
 \usage{
 bibliolatamInfoUI(lang = "en")
 }
@@ -13,7 +13,7 @@ bibliolatamInfoUI(lang = "en")
 A Shiny tag list (\code{shiny.tag.list}) containing the HTML documentation and governance overview for bibliolatam.
 }
 \description{
-Renders the information and documentation tab for Bibliolatam inside biblioshiny.
+Renders the information and documentation tab styled with the BRAN editorial design system.
 }
 \examples{
 if (interactive()) {

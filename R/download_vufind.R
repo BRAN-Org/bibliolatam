@@ -7,7 +7,7 @@
 #' @param timeout Numeric. Seconds before timeout.
 #' @return A list with parsed response or stops on error.
 #' @noRd
-query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NULL, timeout = 30) {
+query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NULL, timeout = 30, extra_filters = NULL) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("O pacote 'jsonlite' e necessario para consultas a API da BDTD/Oasisbr. Instale com install.packages('jsonlite').", call. = FALSE)
   }
@@ -41,12 +41,19 @@ query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NU
     }
   }
 
+  extra_flt <- if (!is.null(extra_filters) && length(extra_filters) > 0L) {
+    as.character(extra_filters[nzchar(trimws(as.character(extra_filters)))])
+  } else {
+    character(0L)
+  }
+
   params <- paste(
     c(
       paste0("lookfor=", utils::URLencode(query)),
       paste0("limit=", as.integer(limit)),
       paste0("page=", as.integer(page)),
       yr_filter,
+      extra_flt,
       fields
     ),
     collapse = "&"
@@ -55,7 +62,7 @@ query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NU
   req_url <- paste0(base_url, "?", params)
 
   conn <- tryCatch(
-    url(req_url, open = "rb", headers = c("User-Agent" = "bibliolatam/1.0.0 (https://github.com/BRAN-Org/bibliolatam)")),
+    url(req_url, open = "rb", headers = c("User-Agent" = bl_user_agent(contact = "https://github.com/BRAN-Org/bibliolatam"))),
     error = function(e) {
       stop(sprintf("Falha de conexao com o endpoint IBICT (%s): %s", base_url, e$message), call. = FALSE)
     }
@@ -296,6 +303,9 @@ parse_vufind_records <- function(records, dbsource = c("bdtd", "oasisbr", "laref
 #'   `bibliometrixDB` data frame using [as_bibliometrix()].
 #' @param progress Logical. If `TRUE` (default), prints progress messages during pagination.
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names.
+#' @param timeout Numeric. Maximum seconds before connection timeout. Default is 30.
+#' @param degree Character scalar. Degree filter: `"all"` (default), `"doctoralThesis"`
+#'   (doctoral theses only), or `"masterThesis"` (master's dissertations only).
 #' @return A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 #'   or a standard \code{data.frame} (when \code{convert = FALSE}) containing BDTD thesis and dissertation records.
 #' @export
@@ -311,7 +321,9 @@ download_bdtd <- function(query,
                           years = NULL,
                           convert = TRUE,
                           progress = TRUE,
-                          normalize_authors = TRUE) {
+                          normalize_authors = TRUE,
+                          timeout = 30,
+                          degree = c("all", "doctoralThesis", "masterThesis")) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -320,6 +332,9 @@ download_bdtd <- function(query,
   if (is.na(limit) || limit <= 0L) {
     stop("O argumento 'limit' deve ser um inteiro positivo.", call. = FALSE)
   }
+
+  degree <- match.arg(degree)
+  deg_flt <- if (degree == "all") NULL else paste0("filter[]=format:", degree)
 
   base_url <- "https://bdtd.ibict.br/vufind/api/v1/search"
   page_size <- min(limit, 50L)
@@ -332,7 +347,7 @@ download_bdtd <- function(query,
       message(sprintf("[BDTD API] Consultando pagina %d (buscando ate %d registros)...", page, limit))
     }
 
-    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years)
+    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years, timeout = timeout, extra_filters = deg_flt)
 
     batch <- resp$records
     if (length(batch) == 0L) {
@@ -355,6 +370,17 @@ download_bdtd <- function(query,
   }
 
   df <- parse_vufind_records(accumulated_records, dbsource = "bdtd", normalize_authors_flag = normalize_authors)
+  if (nrow(df) > 0L && "DT" %in% names(df)) {
+    if (degree == "doctoralThesis") {
+      df <- df[df$DT == "THESIS", , drop = FALSE]
+    } else if (degree == "masterThesis") {
+      df <- df[df$DT == "DISSERTATION", , drop = FALSE]
+    }
+  }
+  if (nrow(df) == 0L) {
+    warning("Nenhum registro encontrado na BDTD para o filtro de grau selecionado.", call. = FALSE)
+    return(data.frame())
+  }
 
   if (isTRUE(convert)) {
     df <- as_bibliometrix(df, dbsource = "bdtd")
@@ -376,6 +402,7 @@ download_bdtd <- function(query,
 #'   `bibliometrixDB` data frame using [as_bibliometrix()].
 #' @param progress Logical. If `TRUE` (default), prints progress messages during pagination.
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names.
+#' @param timeout Numeric. Maximum seconds before connection timeout. Default is 30.
 #' @return A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 #'   or a standard \code{data.frame} (when \code{convert = FALSE}) containing Oasisbr multidisciplinary records.
 #' @export
@@ -391,7 +418,8 @@ download_oasisbr <- function(query,
                              years = NULL,
                              convert = TRUE,
                              progress = TRUE,
-                             normalize_authors = TRUE) {
+                             normalize_authors = TRUE,
+                             timeout = 30) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -412,7 +440,7 @@ download_oasisbr <- function(query,
       message(sprintf("[Oasisbr API] Consultando pagina %d (buscando ate %d registros)...", page, limit))
     }
 
-    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years)
+    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years, timeout = timeout)
 
     batch <- resp$records
     if (length(batch) == 0L) {
@@ -457,6 +485,7 @@ download_oasisbr <- function(query,
 #'   `bibliometrixDB` data frame using [as_bibliometrix()].
 #' @param progress Logical. If `TRUE` (default), prints progress messages during pagination.
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names.
+#' @param timeout Numeric. Maximum seconds before connection timeout. Default is 30.
 #' @return A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 #'   or a standard \code{data.frame} (when \code{convert = FALSE}) containing LA Referencia records.
 #' @export
@@ -472,7 +501,8 @@ download_lareferencia <- function(query,
                                   years = NULL,
                                   convert = TRUE,
                                   progress = TRUE,
-                                  normalize_authors = TRUE) {
+                                  normalize_authors = TRUE,
+                                  timeout = 30) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -493,7 +523,7 @@ download_lareferencia <- function(query,
       message(sprintf("[LA Referencia API] Consultando pagina %d (buscando ate %d registros)...", page, limit))
     }
 
-    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years)
+    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years, timeout = timeout)
 
     batch <- resp$records
     if (length(batch) == 0L) {
