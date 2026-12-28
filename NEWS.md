@@ -1,3 +1,21 @@
+# bibliolatam 1.1.1
+
+- **Language inference & filtering fix (Issue #50)**:
+  - Removed hardcoded `"PORTUGUESE"` fallbacks in `download_scielo_search()` (`parse_crossref_scielo_items()`) and `download_vufind.R` (`parse_vufind_records()`), and the hardcoded `"SPANISH"` fallback in `parse_openalex_works()`.
+  - Added `bl_infer_language_label()` and `bl_detect_text_lang()` (`R/utils_sources.R`) to infer `LA` from `TI`/`AB` when APIs omit language metadata, prefer the primary title's language on bilingual VuFind records (e.g., `c("por", "spa")`), and leave ambiguous records as `NA_character_`.
+  - Added optional `languages` parameter to `download_dialnet()` and `download_teseo()` for native OpenAlex `language:` pushdown, and updated `omnisearch_bibliolatam()` to apply per-source language filtering before enforcing `limit_per_source`.
+- **Cross-OS encoding determinism & multilingual safety**:
+  - Promoted `bl_strip_accents_ascii(x, preserve_case = FALSE)` to `R/utils_sources.R` and replaced all remaining `iconv(..., to = "ASCII//TRANSLIT")` and `from = ""` calls across `read_bdtd()`, `read_scielo()`, `read_spell()`, `read_dialnet()`, `read_redalyc()`, `read_teseo()`, `query_engine.R`, `mod_omnisearch_inspector.R`, and `shiny_omnisearch.R`.
+  - Added strict UTF-8 validation (`bl_is_valid_utf8_file()`, `bl_read_lines_utf8()`, `bl_read_csv_utf8()`) prior to Latin-1 fallback so Catalan, Galician, Quechua, and other multibyte UTF-8 exports are not silently corrupted.
+  - Preserved Unicode tokens for non-Latin scripts (Greek, Cyrillic, etc.) in `normalize_title_str()` and guarded `detect_pt_es_lang()` against Catalan and Galician false positives.
+- **HTTP resilience & OpenAlex cursor pagination**:
+  - Upgraded `bl_http_get_text()` (`R/utils_sources.R`) with `curl`-backed status inspection, `HTTP 429 Too Many Requests` + `Retry-After` backoff (`bl_compute_retry_delay()`), and clean base R fallback when `curl` is absent.
+  - Migrated `query_vufind_api()` (BDTD, Oasisbr, LA Referencia) and `download_scielo_search()` (Crossref/SciELO) onto `bl_http_get_text()` for unified timeouts, retries, and dynamic `User-Agent`.
+  - Migrated `query_openalex_works()` (`download_dialnet()`, `download_teseo()`) from `page=` pagination to cursor pagination (`cursor=*` -> `meta$next_cursor`), removing OpenAlex's 10,000-result ceiling.
+- **Release Notes modal, usability feedback & documentation**:
+  - Added trilingual Release Notes & Usability Feedback modal (`R/release_notes.R`) with pre-filled GitHub Issue, email (`mailto:`), and `Log / Issue` diagnostic buttons, triggered once per new version from the clickable version badge on the `run_app()` topbar and embedded in the updated `About` tab (`R/shiny_info.R`).
+  - Updated `About` with explicit source-API transparency notes (including `TC = 0` vs. OpenAlex `cited_by_count`) and synchronized `README.md`, `README.pt-BR.md`, `README.es.md`, `CITATION.cff`, `.zenodo.json`, `CHANGELOG.md`, and `cran-comments.md` for `1.1.1`.
+
 # bibliolatam 1.1.0
 
 - **Structured Boolean Search, Exclusion Filters & Cross-Lingual Expansion (`build_bibliolatam_query`, `expand_query_multilingual`, `omnisearch_bibliolatam`)**:

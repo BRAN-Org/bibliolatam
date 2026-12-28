@@ -4,6 +4,24 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-28
+
+### Fix
+- **Filtro e inferência de idioma `LA` (Issue `#50`)** (`R/utils_sources.R`, `R/download_scielo_search.R`, `R/download_vufind.R`, `R/omnisearch_bibliolatam.R`): remoção dos fallbacks hardcoded `"PORTUGUESE"` / `"SPANISH"` quando a API omite idioma, introdução de `bl_infer_language_label()` / `bl_detect_text_lang()` com priorização do idioma do título em registros bilíngues do VuFind, `NA_character_` para textos ambíguos e filtro por fonte antes do corte `limit_per_source`.
+- **Encoding determinístico multi-OS e scripts não-latinos** (`R/utils_sources.R`, `R/read_bdtd.R`, `R/read_scielo.R`, `R/read_spell.R`, `R/read_dialnet.R`, `R/read_redalyc.R`, `R/read_teseo.R`, `R/query_engine.R`, `R/mod_omnisearch_inspector.R`, `R/shiny_omnisearch.R`, `R/merge_bibliolatam.R`): promoção de `bl_strip_accents_ascii(preserve_case = FALSE)` para `R/utils_sources.R`, remoção de todas as 9 chamadas restantes a `iconv(..., to = "ASCII//TRANSLIT")` e `from = ""`, validação UTF-8 estrita (`bl_is_valid_utf8_file`, `bl_read_lines_utf8`, `bl_read_csv_utf8`) antes de fallback Latin-1, proteção catalão/galego em `detect_pt_es_lang()` e preservação de scripts não-latinos em `normalize_title_str()`.
+- **Cliente HTTP VuFind/Crossref e paginação por cursor OpenAlex** (`R/utils_sources.R`, `R/download_vufind.R`, `R/download_scielo_search.R`, `R/download_dialnet.R`, `R/download_teseo.R`): suporte a `HTTP 429` + `Retry-After` em `bl_http_get_text()`, migração de `query_vufind_api()` e `download_scielo_search()` para o cliente com retry, paginação por cursor (`cursor=*` -> `meta$next_cursor`) em `query_openalex_works()` e pushdown nativo `language:` em `download_dialnet()` e `download_teseo()`.
+
+### Feat
+- **Notas da Versão (Patch Notes) e feedback de usabilidade no app** (`R/release_notes.R`, `R/app_bibliolatam.R`, `R/shiny_info.R`, `R/i18n.R`, `R/ui_icons.R`, `inst/app/www/js/shell.js`, `inst/app/www/css/layout.css`, `inst/app/www/css/components.css`): badge clicável `v1.1.1` na barra superior com ponto de novidade, abertura automática 1x por versão nova do modal trilíngue de patch notes e pedido de feedback (GitHub Issue pré-preenchida, e-mail e log da última busca) e integração do mesmo conteúdo na aba `Sobre` com notas de transparência metodológica das APIs.
+
+### Docs
+- Sincronização de `README.md`, `README.pt-BR.md` e `README.es.md` (Workflow/Fluxo/Flujo 1 atualizado para o Workbench atual, Dialnet/TESEO e `TC` real do OpenAlex na matriz de compatibilidade, versão `1.1.1` no BibTeX e seção de feedback).
+- Atualização de `DESCRIPTION`, `NEWS.md`, `CITATION.cff`, `.zenodo.json`, `cran-comments.md`, `TODO.md` e documentação Rd (`man/download_dialnet.Rd`, `man/download_teseo.Rd`).
+
+### Test
+- Adição de `tests/testthat/test-encoding_and_http.R` cobrindo transliteração determinística, validação UTF-8 vs Latin-1, catalão/galego e não-latinos, inferência de idioma da Issue `#50`, `Retry-After` de `HTTP 429`, paginação por cursor OpenAlex e pushdown `language:`.
+- Ampliação de testes de UI/i18n para o modal de notas da versão, badge `#dwReleaseNotesBtn` e card de feedback nos 3 idiomas.
+
 ## [1.1.0] - 2026-12-23
 
 ### Feat

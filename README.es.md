@@ -152,12 +152,12 @@ run_app()
 run_app(port = 7860, default_lang = "es")
 ```
 
-**Funcionalidades de la App Standalone:**
-* **Selector de Idiomas Dinámico**: Alterne entre 🇬🇧 English, 🇧🇷 Português y 🇪🇸 Español directamente en el encabezado sin recargar la página ni perder el estado de las búsquedas.
-* **Módulo Omnisearch**: Consulte SciELO, BDTD, Oasisbr y LA Referencia simultáneamente con filtros de año, límites por base y desduplicación automática.
-* **Portales Dedicados**: Pestañas específicas para SciELO (búsqueda por DOIs/PIDs o carga de JATS XML), BDTD (filtro de maestría/doctorado), Oasisbr y Redalyc.
-* **Fusión de Colecciones**: Interfaz visual para cargar dos colecciones y resolver duplicados mediante coincidencia fuzzy.
-* **Descarga Directa**: Exporte conjuntos armonizados a `.csv` o `.RData` con un solo clic.
+**Funcionalidades del Workbench Standalone:**
+* **Pantalla Única de Búsqueda (Omnisearch)**: Modos Simple y Avanzado para SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr y LA Referencia con constructor booleano (`AND`, `OR`, `NOT`), expansión opcional PT/ES/EN y ajustes por fuente.
+* **Idioma, Tema y Escala**: Alterne entre Español, Portugués e Inglés sin perder el texto escrito, cambie entre tema claro y oscuro y ajuste la escala de texto (`A-` / `A` / `A+`) para portátiles.
+* **Cribado Previo y Sesiones Locales**: Marcado rápido (`Incluir`, `Duda`, `Excluir`), panel lateral con resumen resaltado y casillas de completitud, guardado automático local y proyectos portátiles `.rds`.
+* **Importación por Lote, Diagnóstico y Exportación**: Importador autodetección (`read_bibliolatam()`), estado de APIs (`APIs y Red`), progreso real con `bibliolatam::bibliolatam_last_run()` y exportación a CSV, `.RData` (`bibliometrix`), RIS, BibTeX, tesauro VOSviewer e informe PRISMA-S.
+* **Notas de la Versión y Feedback**: Haga clic en la versión de la barra superior (o en la pestaña *Acerca de*) para leer los cambios por versión y enviar comentarios por GitHub, correo o adjuntando el log de la última búsqueda.
 
 ---
 
@@ -251,11 +251,18 @@ A continuación se detalla la matriz de compatibilidad con las rutinas de `bibli
 
 | Módulo Analítico | Etiquetas Requeridas | Fuentes Regionales Soportadas | Comportamiento y Estado Práctico |
 |:---|:---|:---|:---|
-| **Producción Anual y Crecimiento** | `PY`, `SO`, `DT` | **Todas** (SciELO, BDTD, Oasisbr, Redalyc, LA Referencia, SPELL) | **100% Funcional**. Producción anual, ley de Bradford y relevancia de fuentes funcionan nativamente. |
-| **Estructura Conceptual y Tópicos** | `TI`, `AB`, `DE`, `ID` | **Todas** | **100% Funcional**. Redes de coocurrencia de palabras clave, mapas temáticos (`thematicMap`) y análisis factorial (MCA) funcionan sin inconvenientes. |
-| **Redes de Colaboración (Coautoría)** | `AU`, `C1`, `RP` | **Todas** | **100% Funcional**. Normalizado mediante `normalize_authors()` (maneja sufijos de parentesco y apellidos hispanos). BDTD asigna asesores a `RP`. |
-| **Estructura Intelectual (Co-citación y Acoplamiento)** | `CR` (Referencias Citadas) | **SciELO (vía JATS XML)** | **Soportado en SciELO**: `read_scielo_jats()` y `download_scielo_search(enrich_references = TRUE)` reconstruyen `<ref-list>` en `CR`.<br>**No Disponible en BDTD / LA Referencia / Redalyc CSV**: Los repositorios no indexan bibliografías completas en texto plano. |
-| **Impacto y Citaciones Recibidas** | `TC` (Times Cited) | N/A (inicializado en `0`) | **Etiqueta Presente, Métrica Limitada**: Las APIs abiertas no ofrecen recuentos comerciales de citas. `TC` se inicializa en `0` para que `bibliometrix` no falle, pero los rankings basados en citas reflejarán la ausencia de este índice. |
+| **Producción Anual y Crecimiento** | `PY`, `SO`, `DT` | **Todas** (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia, Redalyc) | **Funcional**. Producción anual, ley de Bradford y relevancia de fuentes funcionan nativamente. |
+| **Estructura Conceptual y Tópicos** | `TI`, `AB`, `DE`, `ID` | **Todas** | **Funcional**. Redes de coocurrencia, mapas temáticos (`thematicMap`) y MCA funcionan directamente. |
+| **Redes de Colaboración (Coautoría)** | `AU`, `C1`, `RP` | **Todas** | **Funcional**. Normalizado mediante `normalize_authors()` (sufijos brasileños y apellidos compuestos hispanos). BDTD y TESEO mapean asesores en `RP`. |
+| **Estructura Intelectual (Co-citación y Acoplamiento)** | `CR` (Referencias Citadas) | **SciELO (vía JATS XML)** | **Soportado en SciELO**: `read_scielo_jats()` y `download_scielo_search(enrich_references = TRUE)` reconstruyen `<ref-list>` en `CR`.<br>**No disponible en BDTD / Oasisbr / LA Referencia / SPELL / Redalyc CSV**: esos servicios no exponen listas estructuradas de referencias. |
+| **Impacto y Citaciones Recibidas** | `TC` (Times Cited) | **Dialnet / TESEO (OpenAlex)** | **Según fuente**: los registros de OpenAlex (Dialnet/TESEO) incluyen `cited_by_count`. En las demás fuentes sin índice de citas, `TC` recibe `0` solo por requisito estructural de `bibliometrix` (no indexado en la fuente, no cero citas reales). |
+
+### De dónde provienen los datos de cada fuente
+- **SciELO**: consulta en Crossref por 6 prefijos DOI nacionales (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`), con descarga opcional de XML JATS de SciELO para `CR`.
+- **SPELL**: consulta en Crossref filtrada por la lista curada de ISSNs (`inst/extdata/spell_issns.csv`), además de lectura local CSV/RIS/BibTeX.
+- **Dialnet y TESEO**: índice abierto de OpenAlex (fuente `S4306401293` y tesis españolas) con paginación por cursor, además de archivos locales RIS/BibTeX/CSV/HTML.
+- **BDTD, Oasisbr y LA Referencia**: APIs oficiales VuFind/Solr con reintentos automáticos ante fallos transitorios.
+- **Redalyc**: lectura de archivos locales exportados del portal (BibTeX, RIS y CSV).
 
 ---
 
@@ -282,6 +289,16 @@ Las etiquetas no proporcionadas por la fuente se completan con `NA` (o `0` para 
 
 ---
 
+## Feedback y Pruebas de Usabilidad
+
+La interfaz principal en pantalla única y los filtros iniciales están en validación práctica. Si algo resulta confuso, aparecen registros en otro idioma o falla una consulta, abra una issue en [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues/new) (o escriba a `gabrielngama@gmail.com`) adjuntando la salida de:
+
+```r
+bibliolatam::bibliolatam_last_run()
+```
+
+---
+
 ## Cómo Citar
 
 Si utiliza `bibliolatam` en su investigación o flujos de trabajo cienciométricos, por favor cite:
@@ -291,7 +308,7 @@ Si utiliza `bibliolatam` en su investigación o flujos de trabajo cienciométric
   title  = {bibliolatam: Latin American Bibliographic Data Parsers for 'bibliometrix'},
   author = {Gama, Gabriel and {BRAN Org}},
   year   = {2026},
-  note   = {R package version 1.0.0},
+  note   = {R package version 1.1.1},
   url    = {https://github.com/BRAN-Org/bibliolatam},
   doi    = {10.5281/zenodo.23623700}
 }

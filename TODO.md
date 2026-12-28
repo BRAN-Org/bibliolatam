@@ -5,7 +5,7 @@
 Planejamento baseado na auditoria pós-`v1.1.0` (merge/arquitetura, suporte multilíngue/encoding e contratos de APIs), na ordem recomendada de execução:
 
 ### Etapa 1 — Encoding Determinístico Multi-OS & Suporte Multilíngue
-- [ ] Promover `bl_strip_accents_ascii()` a helper interno compartilhado do pacote em `R/utils_sources.R` e substituir todas as chamadas restantes de `iconv(..., to = "ASCII//TRANSLIT")` em:
+- [x] Promover `bl_strip_accents_ascii()` a helper interno compartilhado do pacote em `R/utils_sources.R` e substituir todas as chamadas restantes de `iconv(..., to = "ASCII//TRANSLIT")` em:
   - `R/read_bdtd.R:63`
   - `R/read_scielo.R:56`
   - `R/read_spell.R:66`
@@ -16,15 +16,16 @@ Planejamento baseado na auditoria pós-`v1.1.0` (merge/arquitetura, suporte mult
   - `R/mod_omnisearch_inspector.R:169`
   - `R/shiny_omnisearch.R:664`
   (evita `NA` e apóstrofos do `libiconv` no macOS ao mapear cabeçalhos acentuados e termos de busca).
-- [ ] Eliminar todo `iconv(..., from = "")` (dependente do locale do sistema em Windows não-UTF-8), trocando por `enc2utf8()` e `from = "UTF-8"` explícito.
-- [ ] Endurecer a detecção de encoding na leitura de arquivos antes do fallback para `latin1`: validar UTF-8 (`validUTF8()` / checagem estrita de bytes ou `readr::guess_encoding`) antes de cair para `latin1`, prevenindo corrupção silenciosa em catalão, galego, quéchua e outros idiomas multibyte.
-- [ ] Refinar a heurística lexical `PT/ES` (`detect_pt_es_lang()`) para evitar falsos positivos em títulos em catalão e galego.
-- [ ] Preservar tokens de alfabetos não-latinos (grego, cirílico, etc.) na normalização de títulos para que registros distintos não colapsem em strings vazias.
+- [x] Eliminar todo `iconv(..., from = "")` (dependente do locale do sistema em Windows não-UTF-8), trocando por `enc2utf8()` e `from = "UTF-8"` explícito.
+- [x] Endurecer a detecção de encoding na leitura de arquivos antes do fallback para `latin1`: validar UTF-8 (`validUTF8()` / checagem estrita de bytes via `bl_is_valid_utf8_file()` / `bl_read_lines_utf8()` / `bl_read_csv_utf8()`) antes de cair para `latin1`, prevenindo corrupção silenciosa em catalão, galego, quéchua e outros idiomas multibyte.
+- [x] Refinar a heurística lexical `PT/ES` (`detect_pt_es_lang()`) para evitar falsos positivos em títulos em catalão e galego.
+- [x] Preservar tokens de alfabetos não-latinos (grego, cirílico, etc.) na normalização de títulos para que registros distintos não colapsem em strings vazias.
+- [x] Corrigir vazamento de idioma `PT -> ES` (Issue `#50`): remover fallbacks hardcoded `"PORTUGUESE"` / `"SPANISH"` nos 3 conectores online (`parse_crossref_scielo_items`, `parse_vufind_records`, `parse_openalex_works`), inferir `LA` via `bl_infer_language_label()` (priorizando idioma do título em registros bilíngues do VuFind) e filtrar `languages` por fonte antes do corte `limit_per_source`.
 
 ### Etapa 2 — Unificação do Cliente HTTP (`VuFind`), Rate-Limit (`HTTP 429`) & Paginação por Cursor (`OpenAlex`)
-- [ ] Refatorar `query_vufind_api()` (`R/download_vufind.R`, base de `download_bdtd()`, `download_oasisbr()` e `download_lareferencia()`) para usar `bl_http_get_text()` em vez de `url()` direto sem retry, herdando timeout unificado, retries com backoff exponencial e `bl_user_agent()`.
-- [ ] Adicionar tratamento de `HTTP 429 Too Many Requests` e leitura do cabeçalho `Retry-After` em `bl_http_get_text()` (`R/utils_sources.R`).
-- [ ] Migrar os conectores OpenAlex (`download_dialnet()` e `download_teseo()`) de paginação por `page` (cap de 10.000 resultados no OpenAlex) para paginação por cursor (`cursor=*` -> `meta$next_cursor`).
+- [x] Refatorar `query_vufind_api()` (`R/download_vufind.R`, base de `download_bdtd()`, `download_oasisbr()` e `download_lareferencia()`) e `download_scielo_search()` para usar `bl_http_get_text()` em vez de `url()` direto sem retry, herdando timeout unificado, retries com backoff exponencial e `bl_user_agent()`.
+- [x] Adicionar tratamento de `HTTP 429 Too Many Requests` e leitura do cabeçalho `Retry-After` em `bl_http_get_text()` (`R/utils_sources.R`).
+- [x] Migrar os conectores OpenAlex (`download_dialnet()` e `download_teseo()`) de paginação por `page` (cap de 10.000 resultados no OpenAlex) para paginação por cursor (`cursor=*` -> `meta$next_cursor`) e adicionar pushdown nativo `language:`.
 
 ### Etapa 3 — Extração Única de Guardrails no Merge & Normalização Canônica de `DT`
 - [ ] Extrair helper único `apply_guardrails(i, cand_indices, ctx)` para unificar as regras de conflito de DOI, incompatibilidade de `DT`, janela de ano (`PY`), partes/volumes/séries, colisão `PT <-> ES` e compatibilidade de sobrenomes, eliminando a duplicação atual entre os estágios de título e estrutural em `deduplicate_internal()` (~400 linhas) e `merge_bibliolatam()`.
