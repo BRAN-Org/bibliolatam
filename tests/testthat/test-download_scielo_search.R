@@ -80,11 +80,11 @@ test_that("download_scielo_search retrieves live data from Crossref API", {
 test_that("download_scielo_search constructs Crossref year and multi-country prefix filters properly", {
   mock_called_url <- NULL
   testthat::with_mocked_bindings(
-    url = function(description, ...) {
-      mock_called_url <<- description
-      textConnection('{"status":"ok","message":{"total-results":0,"items":[]}}')
+    bl_http_get_text = function(url, ...) {
+      mock_called_url <<- url
+      '{"status":"ok","message":{"total-results":0,"items":[]}}'
     },
-    .package = "base",
+    .package = "bibliolatam",
     {
       # Default multi-country prefixes + year range
       suppressWarnings(download_scielo_search("dengue", limit = 5L, years = c(2021, 2024), progress = FALSE))
@@ -122,22 +122,17 @@ test_that("download_scielo_search integrates enrich_references logic", {
   )
 
   testthat::with_mocked_bindings(
-    url = function(description, ...) {
-      textConnection(mock_json)
+    bl_http_get_text = function(url, ...) {
+      mock_json
     },
-    .package = "base",
+    download_scielo_jats = function(...) {
+      mock_jats_df
+    },
+    .package = "bibliolatam",
     {
-      testthat::with_mocked_bindings(
-        download_scielo_jats = function(...) {
-          mock_jats_df
-        },
-        .package = "bibliolatam",
-        {
-          res <- download_scielo_search("dengue", limit = 1L, enrich_references = TRUE, progress = FALSE)
-          expect_true("CR" %in% names(res))
-          expect_equal(res$CR[1], "SILVA J, 2010, REV MED, V1, P10")
-        }
-      )
+      res <- download_scielo_search("dengue", limit = 1L, enrich_references = TRUE, progress = FALSE)
+      expect_true("CR" %in% names(res))
+      expect_equal(res$CR[1], "SILVA J, 2010, REV MED, V1, P10")
     }
   )
 })

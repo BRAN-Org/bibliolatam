@@ -182,9 +182,10 @@ omnisearch_bibliolatam <- function(query,
     NULL
   }
 
-  # Fetch extra headroom when post-retrieval NOT exclusions are active
-  fetch_limit <- if (!is.null(q_obj) && length(q_obj$exclude_terms) > 0L) {
-    min(as.integer(ceiling(limit_per_source * 1.4)), limit_per_source + 50L)
+  # Fetch extra headroom when post-retrieval NOT exclusions or language filters are active
+  has_lang_filter <- !is.null(languages) && length(languages) > 0L && any(toupper(trimws(as.character(languages))) != "ALL")
+  fetch_limit <- if ((!is.null(q_obj) && length(q_obj$exclude_terms) > 0L) || has_lang_filter) {
+    min(as.integer(ceiling(limit_per_source * 1.6)), limit_per_source + 80L)
   } else {
     limit_per_source
   }
@@ -276,7 +277,8 @@ omnisearch_bibliolatam <- function(query,
             normalize_authors = normalize_authors,
             timeout = timeout,
             work_type = dialnet_type,
-            open_access_only = isTRUE(openalex_oa_only)
+            open_access_only = isTRUE(openalex_oa_only),
+            languages = languages
           ),
           "teseo" = download_teseo(
             query = q_for_src,
@@ -287,7 +289,8 @@ omnisearch_bibliolatam <- function(query,
             progress = inner_prog,
             normalize_authors = normalize_authors,
             timeout = timeout,
-            open_access_only = isTRUE(openalex_oa_only)
+            open_access_only = isTRUE(openalex_oa_only),
+            languages = languages
           ),
           "spell" = download_spell(
             query = q_for_src,
@@ -340,7 +343,7 @@ omnisearch_bibliolatam <- function(query,
     elapsed_sec <- round(proc.time()[["elapsed"]] - t_start, 2)
 
     if (is.data.frame(df_src) && nrow(df_src) > 0L) {
-      # Apply per-source post-filter first when exclude_terms boosted fetch_limit
+      # Apply per-source post-filter first when exclude_terms or language filters boosted fetch_limit
       if (!is.null(q_obj)) {
         df_src <- apply_query_post_filters(
           df = df_src,
@@ -348,9 +351,12 @@ omnisearch_bibliolatam <- function(query,
           field_scope = q_obj$field,
           required_terms = q_obj$positive_terms
         )
-        if (nrow(df_src) > limit_per_source) {
-          df_src <- df_src[seq_len(limit_per_source), , drop = FALSE]
-        }
+      }
+      if (isTRUE(has_lang_filter) && nrow(df_src) > 0L && "LA" %in% names(df_src)) {
+        df_src <- apply_omnisearch_quality_filters(df = df_src, languages = languages)
+      }
+      if ((!is.null(q_obj) || isTRUE(has_lang_filter)) && nrow(df_src) > limit_per_source) {
+        df_src <- df_src[seq_len(limit_per_source), , drop = FALSE]
       }
 
       if (nrow(df_src) > 0L) {

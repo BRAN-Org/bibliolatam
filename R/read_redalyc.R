@@ -226,7 +226,7 @@ read_redalyc <- function(file, convert = TRUE) {
     stop("Arquivo nao encontrado ou caminho invalido.", call. = FALSE)
   }
 
-  raw_lines <- readLines(file, encoding = "UTF-8", warn = FALSE)
+  raw_lines <- bl_read_lines_utf8(file)
   non_empty <- raw_lines[nzchar(trimws(raw_lines))]
   if (length(non_empty) == 0L) {
     stop("Arquivo vazio.", call. = FALSE)
@@ -240,15 +240,11 @@ read_redalyc <- function(file, convert = TRUE) {
   } else if (grepl("^[A-Z0-9]{2}\\s*-", first_chunk) || grepl("\\.ris$", file, ignore.case = TRUE)) {
     raw_df <- parse_redalyc_ris(raw_lines)
   } else {
-    # Formato tabular CSV
-    raw_df <- tryCatch(
-      utils::read.csv(file, stringsAsFactors = FALSE, encoding = "UTF-8", check.names = FALSE),
-      error = function(e) {
-        utils::read.csv(file, sep = ";", stringsAsFactors = FALSE, encoding = "UTF-8", check.names = FALSE)
-      }
-    )
-    # Mapeia colunas comuns
-    cnames_clean <- tolower(iconv(names(raw_df), to = "ASCII//TRANSLIT"))
+    # Formato tabular CSV com deteccao de separador e validacao UTF-8
+    sep <- detect_tabular_sep(non_empty[1L])
+    raw_df <- bl_read_csv_utf8(file, sep = sep)
+    # Mapeia colunas comuns de forma deterministica multi-OS
+    cnames_clean <- bl_strip_accents_ascii(strip_utf8_bom(names(raw_df)))
     cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
     mapping <- list(

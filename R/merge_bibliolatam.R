@@ -95,61 +95,35 @@ clean_bib_locator <- function(x) {
   s
 }
 
-#' Transliterate Common Latin Accents to Pure ASCII Deterministically Across OSes
-#'
-#' Avoids platform-specific `iconv(..., to = "ASCII//TRANSLIT")` discrepancies on
-#' macOS `libiconv` (which returns `NA` on typographic punctuation or inserts
-#' apostrophes like `"secci'on"`).
-#'
-#' @param x Character vector.
-#' @return Lowercase ASCII-safe character vector (`NA` only where input is `NA`).
-#' @noRd
-bl_strip_accents_ascii <- function(x) {
-  if (is.null(x) || length(x) == 0L) return(character(0L))
-  out <- as.character(x)
-  is_na <- is.na(out)
-  if (all(is_na)) return(out)
-  s <- out[!is_na]
-  s <- tolower(enc2utf8(s))
-  from_chars <- paste0(
-    "\u00e1\u00e0\u00e2\u00e3\u00e4\u00e5",
-    "\u00e9\u00e8\u00ea\u00eb",
-    "\u00ed\u00ec\u00ee\u00ef",
-    "\u00f3\u00f2\u00f4\u00f5\u00f6",
-    "\u00fa\u00f9\u00fb\u00fc",
-    "\u00e7\u00f1\u00fd\u00ff"
-  )
-  to_chars <- paste0(
-    "aaaaaa",
-    "eeee",
-    "iiii",
-    "ooooo",
-    "uuuu",
-    "cnyy"
-  )
-  s <- chartr(from_chars, to_chars, s)
-  s <- gsub("\u00df", "ss", s, fixed = TRUE)
-  s <- gsub("[\u00e6]", "ae", s)
-  s <- gsub("[\u0153]", "oe", s)
-  # Replace any remaining non-ASCII bytes/punctuation safely with spaces (never NA)
-  s <- suppressWarnings(iconv(s, from = "UTF-8", to = "ASCII", sub = " "))
-  s[is.na(s)] <- ""
-  out[!is_na] <- s
-  out
-}
-
 #' Normalize title strings for fuzzy comparison
 #'
+#' Uses deterministic ASCII transliteration for Latin scripts and preserves
+#' lowercase Unicode word tokens for non-Latin scripts (e.g., Greek, Cyrillic)
+#' so distinct non-Latin titles do not collapse into empty strings.
+#'
 #' @param titles Character vector of titles.
-#' @return Normalized ASCII lowercase title strings.
+#' @return Normalized title strings.
 #' @noRd
 normalize_title_str <- function(titles) {
   if (is.null(titles)) return(character(0L))
-  t <- bl_strip_accents_ascii(trimws(as.character(titles)))
+  raw_in <- trimws(as.character(titles))
+  t <- bl_strip_accents_ascii(raw_in)
   # remove pontuacao e espacos multiplos
   t <- gsub("[^a-z0-9]", " ", t)
   t <- gsub("\\s+", " ", t)
   t <- trimws(t)
+
+  # Preserve non-Latin scripts (Greek, Cyrillic, etc.) when ASCII strip collapses the title
+  raw_ok <- !is.na(raw_in) & nchar(raw_in) >= 3L
+  non_latin <- raw_ok & nchar(gsub("[^a-z0-9]", "", t)) < 3L
+  if (any(non_latin)) {
+    nl <- tolower(enc2utf8(raw_in[non_latin]))
+    nl <- gsub("[[:punct:][:cntrl:]]+", " ", nl, perl = TRUE)
+    nl <- trimws(gsub("\\s+", " ", nl))
+    nl[is.na(nl)] <- ""
+    t[non_latin] <- nl
+  }
+
   # harmoniza abreviacoes comuns de series em titulos
   t <- gsub("\\bvol\\b", "volume", t)
   t <- gsub("\\bpt\\b", "parte", t)
@@ -240,9 +214,13 @@ detect_pt_es_lang <- function(raw_titles, la_col = NULL, is_bilingual = NULL) {
     es_words <- grepl("\\b(del|los|las|una|unas|con|salud|atencion|educacion|evaluacion|gestion|produccion|vacunacion|poblacion|informacion|innovacion|analisis|investigacion|espanol|espanola|ninos|anos)\\b", ascii_low)
     es_score <- as.integer(es_ortho) * 2L + as.integer(es_suffix) * 2L + as.integer(es_words)
 
+    ca_gl_guard <- grepl("l\u00b7l", raw_low, fixed = TRUE) |
+      grepl("\\b(dels|pel|pels|amb|seva|seves|aquest|aquesta|recerca|catalunya|universitat|unha|unhas|pola|polas|galicia|galego|galega)\\b", ascii_low) |
+      grepl("\\b[a-z]{3,}(acio|acions)\\b", ascii_low)
+
     det <- rep(NA_character_, length(raw_low))
-    det[pt_score >= 2L & es_score == 0L] <- "pt"
-    det[es_score >= 2L & pt_score == 0L] <- "es"
+    det[pt_score >= 2L & es_score == 0L & !ca_gl_guard] <- "pt"
+    det[es_score >= 2L & pt_score == 0L & !ca_gl_guard] <- "es"
     out[need_detect] <- det
   }
 

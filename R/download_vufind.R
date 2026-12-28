@@ -12,10 +12,6 @@ query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NU
     stop("O pacote 'jsonlite' e necessario para consultas a API da BDTD/Oasisbr. Instale com install.packages('jsonlite').", call. = FALSE)
   }
 
-  old_timeout <- getOption("timeout")
-  on.exit(options(timeout = old_timeout), add = TRUE)
-  options(timeout = max(timeout, 10))
-
   fields <- c(
     "field[]=title",
     "field[]=authors",
@@ -61,23 +57,18 @@ query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NU
 
   req_url <- paste0(base_url, "?", params)
 
-  conn <- tryCatch(
-    url(req_url, open = "rb", headers = c("User-Agent" = bl_user_agent(contact = "https://github.com/BRAN-Org/bibliolatam"))),
+  raw_txt <- tryCatch(
+    bl_http_get_text(
+      url = req_url,
+      headers = c("User-Agent" = bl_user_agent()),
+      timeout = timeout,
+      retries = 2L
+    ),
     error = function(e) {
-      stop(sprintf("Falha de conexao com o endpoint IBICT (%s): %s", base_url, e$message), call. = FALSE)
+      stop(sprintf("Falha de conexao com o endpoint IBICT/VuFind (%s): %s", base_url, e$message), call. = FALSE)
     }
   )
 
-  raw_lines <- tryCatch(
-    readLines(conn, warn = FALSE, encoding = "UTF-8"),
-    error = function(e) {
-      close(conn)
-      stop(sprintf("Erro ao ler resposta da API IBICT: %s", e$message), call. = FALSE)
-    }
-  )
-  close(conn)
-
-  raw_txt <- paste(raw_lines, collapse = "\n")
   # Limpa mensagens de log eventuais do PHP/VuFind antes do JSON
   clean_txt <- sub("^[^{]*(\\{.*)$", "\\1", raw_txt)
 
@@ -231,21 +222,17 @@ parse_vufind_records <- function(records, dbsource = c("bdtd", "oasisbr", "laref
       }
     }
 
-    # Idioma (LA)
-    la_val <- "PORTUGUESE"
-    if (!is.null(r$languages) && length(r$languages) > 0L) {
-      l_raw <- tolower(trimws(r$languages[[1]]))
-      la_val <- if (l_raw %in% c("por", "pt", "portugues", "portuguese")) {
-        "PORTUGUESE"
-      } else if (l_raw %in% c("eng", "en", "ingles", "english")) {
-        "ENGLISH"
-      } else if (l_raw %in% c("spa", "es", "espanhol", "spanish")) {
-        "SPANISH"
-      } else {
-        toupper(l_raw)
-      }
+    # Idioma (LA) - sem fallback hardcoded para portugues; em registros bilingues usa idioma do titulo
+    raw_langs <- if (!is.null(r$languages) && length(r$languages) > 0L) {
+      unlist(r$languages, use.names = FALSE)
+    } else {
+      NULL
     }
-    languages[i] <- la_val
+    languages[i] <- bl_infer_language_label(
+      raw_lang = raw_langs,
+      title = titles[i],
+      abstract = abstracts[i]
+    )
 
     # Identificador / URL (UT)
     ut_val <- NA_character_

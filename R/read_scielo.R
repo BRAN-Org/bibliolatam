@@ -18,42 +18,25 @@ read_scielo <- function(file, convert = TRUE) {
     stop("Arquivo nao encontrado ou caminho invalido.", call. = FALSE)
   }
 
-  primeira_linha <- readLines(file, n = 2L, encoding = "UTF-8", warn = FALSE)
+  primeira_linha <- bl_read_lines_utf8(file, n = 5L)
   primeira_linha <- primeira_linha[nzchar(trimws(primeira_linha))][1]
   if (is.na(primeira_linha) || !nzchar(primeira_linha)) {
     stop("Arquivo vazio.", call. = FALSE)
   }
 
   # detecta delimitador comum
-  sep <- if (grepl(";", primeira_linha)) ";" else if (grepl("\t", primeira_linha)) "\t" else ","
+  sep <- detect_tabular_sep(primeira_linha)
 
-  # le tentando utf-8 com fallback pra latin1
-  raw_df <- tryCatch(
-    utils::read.csv(
-      file,
-      sep = sep,
-      stringsAsFactors = FALSE,
-      encoding = "UTF-8",
-      check.names = FALSE
-    ),
-    error = function(e) {
-      utils::read.csv(
-        file,
-        sep = sep,
-        stringsAsFactors = FALSE,
-        fileEncoding = "Latin1",
-        check.names = FALSE
-      )
-    }
-  )
+  # le validando UTF-8 antes de qualquer fallback para latin1
+  raw_df <- bl_read_csv_utf8(file, sep = sep)
 
   if (nrow(raw_df) == 0L) {
     stop("Nenhum registro encontrado no arquivo do SciELO.", call. = FALSE)
   }
 
-  # higieniza nomes de colunas
-  cnames_raw <- names(raw_df)
-  cnames_clean <- tolower(iconv(cnames_raw, to = "ASCII//TRANSLIT"))
+  # higieniza nomes de colunas de forma deterministica multi-OS
+  cnames_raw <- strip_utf8_bom(names(raw_df))
+  cnames_clean <- bl_strip_accents_ascii(cnames_raw)
   cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
   # dicionario de sinonimos pt / es / en do portal scielo

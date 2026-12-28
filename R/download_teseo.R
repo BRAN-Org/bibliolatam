@@ -15,6 +15,8 @@
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names via [normalize_authors()].
 #' @param timeout Numeric. Maximum seconds per HTTP request. Default is 30.
 #' @param open_access_only Logical. If `TRUE`, restricts results to Open Access dissertations (`is_oa:true`). Default is `FALSE`.
+#' @param languages Optional character vector of language labels/codes (e.g. `c("PORTUGUESE", "SPANISH")`)
+#'   pushed down to OpenAlex's native `language:` filter. Default is `NULL`.
 #' @return A data frame with class `c("bibliometrixDB", "data.frame")` (when `convert = TRUE`)
 #'   or a standard `data.frame` (when `convert = FALSE`) containing Spanish doctoral thesis records.
 #' @export
@@ -33,7 +35,8 @@ download_teseo <- function(query,
                            progress = TRUE,
                            normalize_authors = TRUE,
                            timeout = 30,
-                           open_access_only = FALSE) {
+                           open_access_only = FALSE,
+                           languages = NULL) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -56,7 +59,8 @@ download_teseo <- function(query,
     api_key = api_key,
     timeout = timeout,
     progress = progress,
-    label = "TESEO"
+    label = "TESEO",
+    languages = languages
   )
 
   if (length(items) == 0L) {
