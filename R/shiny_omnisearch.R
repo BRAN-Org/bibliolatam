@@ -661,7 +661,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     # 5. Optional ASCII keyword normalization for VOSviewer
     if (isTRUE(input$omniAsciiKeywords) && nrow(df) > 0L) {
       for (kc in intersect(c("DE", "ID"), names(df))) {
-        df[[kc]] <- iconv(as.character(df[[kc]]), from = "", to = "ASCII//TRANSLIT")
+        df[[kc]] <- trimws(gsub("\\s+", " ", bl_strip_accents_ascii(as.character(df[[kc]]), preserve_case = TRUE)))
       }
     }
 

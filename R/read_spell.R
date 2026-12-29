@@ -5,8 +5,7 @@
 #' @return A data.frame with raw SPELL fields.
 #' @noRd
 parse_single_spell_file <- function(single_file, normalize_authors_flag = TRUE) {
-  raw_lines <- readLines(single_file, encoding = "UTF-8", warn = FALSE)
-  raw_lines <- strip_utf8_bom(raw_lines)
+  raw_lines <- bl_read_lines_utf8(single_file)
   non_empty <- raw_lines[nzchar(trimws(raw_lines))]
   if (length(non_empty) == 0L) {
     stop("Arquivo vazio.", call. = FALSE)
@@ -28,43 +27,14 @@ parse_single_spell_file <- function(single_file, normalize_authors_flag = TRUE) 
     primeira_linha <- non_empty[1L]
     sep <- detect_tabular_sep(primeira_linha)
 
-    raw_df <- tryCatch(
-      utils::read.csv(
-        single_file,
-        sep = sep,
-        stringsAsFactors = FALSE,
-        fileEncoding = "UTF-8-BOM",
-        check.names = FALSE
-      ),
-      error = function(e) {
-        tryCatch(
-          utils::read.csv(
-            single_file,
-            sep = sep,
-            stringsAsFactors = FALSE,
-            encoding = "UTF-8",
-            check.names = FALSE
-          ),
-          error = function(e2) {
-            utils::read.csv(
-              single_file,
-              sep = sep,
-              stringsAsFactors = FALSE,
-              fileEncoding = "Latin1",
-              check.names = FALSE
-            )
-          }
-        )
-      }
-    )
+    raw_df <- bl_read_csv_utf8(single_file, sep = sep)
 
     if (nrow(raw_df) == 0L) {
       stop("Nenhum registro encontrado no CSV do SPELL.", call. = FALSE)
     }
 
     cnames_raw <- strip_utf8_bom(names(raw_df))
-    cnames_clean <- tolower(iconv(cnames_raw, to = "ASCII//TRANSLIT"))
-    cnames_clean[is.na(cnames_clean)] <- tolower(cnames_raw[is.na(cnames_clean)])
+    cnames_clean <- bl_strip_accents_ascii(cnames_raw)
     cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
     mapa_tags <- list(

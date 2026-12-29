@@ -17,6 +17,8 @@
 #' @param work_type Character scalar. OpenAlex work type filter: `"all"` (default),
 #'   `"article"`, or `"article|review"`.
 #' @param open_access_only Logical. If `TRUE`, restricts results to Open Access works (`is_oa:true`). Default is `FALSE`.
+#' @param languages Optional character vector of language labels/codes (e.g. `c("PORTUGUESE", "SPANISH")`)
+#'   pushed down to OpenAlex's native `language:` filter. Default is `NULL`.
 #' @return A data frame with class `c("bibliometrixDB", "data.frame")` (when `convert = TRUE`)
 #'   or a standard `data.frame` (when `convert = FALSE`) containing Dialnet records.
 #' @export
@@ -36,7 +38,8 @@ download_dialnet <- function(query,
                              normalize_authors = TRUE,
                              timeout = 30,
                              work_type = c("all", "article", "article|review"),
-                             open_access_only = FALSE) {
+                             open_access_only = FALSE,
+                             languages = NULL) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -63,7 +66,8 @@ download_dialnet <- function(query,
     api_key = api_key,
     timeout = timeout,
     progress = progress,
-    label = "Dialnet"
+    label = "Dialnet",
+    languages = languages
   )
 
   if (length(items) == 0L) {

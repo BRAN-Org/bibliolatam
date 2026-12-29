@@ -46,6 +46,41 @@ bibliolatamInfoUI <- function(lang = "en") {
         )
       ),
 
+      shiny::div(
+        class = "soft-block",
+        shiny::tags$h4(
+          bl_i18n("info_sources_transparency_title", lang),
+          `data-i18n` = "info_sources_transparency_title",
+          style = "font-weight: 600; color: var(--text-primary); margin-top: 0;"
+        ),
+        shiny::tags$p(
+          bl_i18n("info_sources_transparency_lead", lang),
+          `data-i18n` = "info_sources_transparency_lead",
+          style = "font-size: 0.90rem; margin-bottom: 8px;"
+        ),
+        shiny::tags$ul(
+          style = "color: var(--text-muted); line-height: 1.75; font-size: 0.89rem; padding-left: 18px; margin-bottom: 10px;",
+          shiny::tags$li(shiny::HTML(bl_i18n("info_src_scielo_api", lang)), `data-i18n-html` = "info_src_scielo_api"),
+          shiny::tags$li(shiny::HTML(bl_i18n("info_src_spell_api", lang)), `data-i18n-html` = "info_src_spell_api"),
+          shiny::tags$li(shiny::HTML(bl_i18n("info_src_openalex_api", lang)), `data-i18n-html` = "info_src_openalex_api"),
+          shiny::tags$li(shiny::HTML(bl_i18n("info_src_vufind_api", lang)), `data-i18n-html` = "info_src_vufind_api"),
+          shiny::tags$li(shiny::HTML(bl_i18n("info_src_redalyc_api", lang)), `data-i18n-html` = "info_src_redalyc_api")
+        ),
+        shiny::tags$p(
+          shiny::HTML(bl_i18n("info_tc_method_note", lang)),
+          `data-i18n-html` = "info_tc_method_note",
+          style = "font-size: 0.84rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0; padding-top: 8px; border-top: 1px solid var(--border);"
+        )
+      ),
+
+      shiny::h4(
+        bl_i18n("rn_section_title", lang),
+        `data-i18n` = "rn_section_title",
+        class = "section-heading"
+      ),
+      bl_render_feedback_callout(lang = lang, in_modal = FALSE),
+      bl_render_release_notes(lang = lang),
+
       shiny::h4(
         bl_i18n("info_repos_title", lang),
         `data-i18n` = "info_repos_title",

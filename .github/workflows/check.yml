@@ -6,8 +6,48 @@ on:
   pull_request:
     branches: [main, development]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  check-matrix:
+  check-fast:
+    runs-on: ubuntu-latest
+    name: ubuntu-latest (release)
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check workbench JavaScript syntax
+        run: |
+          node --check inst/app/www/js/shell.js
+          node --check inst/app/www/js/workbench.js
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - name: Run R CMD check (CRAN flags on main, fast check on development)
+        if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+          args: 'c("--no-manual", "--as-cran")'
+          error-on: '"error"'
+      - name: Run R CMD check (fast check on development)
+        if: "!((github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'push' && github.ref == 'refs/heads/main'))"
+        uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+          args: 'c("--no-manual")'
+          error-on: '"error"'
+
+  check-cran-matrix:
+    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ${{ matrix.config.os }}
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
     strategy:
@@ -17,17 +57,11 @@ jobs:
           - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest, r: 'release'}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
     steps:
       - uses: actions/checkout@v4
-      - name: Check workbench JavaScript syntax
-        if: runner.os == 'Linux'
-        run: |
-          node --check inst/app/www/js/shell.js
-          node --check inst/app/www/js/workbench.js
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: ${{ matrix.config.r }}
@@ -45,14 +79,18 @@ jobs:
 
   R-CMD-check:
     name: R-CMD-check
-    needs: check-matrix
+    needs: [check-fast, check-cran-matrix]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require all multi-OS CRAN checks to pass
+      - name: Require fast check (and full CRAN matrix on main) to pass
         run: |
-          if [ "${{ needs.check-matrix.result }}" != "success" ]; then
-            echo "One or more R-CMD-check matrix jobs failed (result: ${{ needs.check-matrix.result }})"
+          if [ "${{ needs.check-fast.result }}" != "success" ]; then
+            echo "Fast Linux check failed (result: ${{ needs.check-fast.result }})"
             exit 1
           fi
-          echo "All multi-OS R-CMD-check jobs passed."
+          if [ "${{ needs.check-cran-matrix.result }}" != "success" ] && [ "${{ needs.check-cran-matrix.result }}" != "skipped" ]; then
+            echo "CRAN multi-OS matrix failed (result: ${{ needs.check-cran-matrix.result }})"
+            exit 1
+          fi
+          echo "Required checks passed (fast=${{ needs.check-fast.result }}, cran_matrix=${{ needs.check-cran-matrix.result }})."

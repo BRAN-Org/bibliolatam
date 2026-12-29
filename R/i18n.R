@@ -297,25 +297,69 @@ BL_I18N_DICT <- list(
   # About
   info_title = list(en = "bibliolatam", pt = "bibliolatam", es = "bibliolatam"),
   info_tagline = list(
-    en = "Latin American & Iberian Bibliographic Data Adapter for 'bibliometrix' and 'biblioshiny'.",
-    pt = "Adaptador de Dados Bibliograficos Latino-Americanos e Ibericos para 'bibliometrix' e 'biblioshiny'.",
-    es = "Adaptador de Datos Bibliograficos Latinoamericanos e Ibericos para 'bibliometrix' y 'biblioshiny'."
+    en = "Search, deduplicate, screen, and export open-access scientific databases from Latin America and Iberia in one place.",
+    pt = "Busca, limpeza de duplicatas, triagem e exporta\u00e7\u00e3o de bases cient\u00edficas abertas da Am\u00e9rica Latina e Pen\u00ednsula Ib\u00e9rica em um s\u00f3 lugar.",
+    es = "B\u00fasqueda, limpieza de duplicados, cribado y exportaci\u00f3n de bases cient\u00edficas abiertas de Am\u00e9rica Latina e Iberia en un solo lugar."
   ),
-  info_why = list(en = "Why bibliolatam?", pt = "Por que o bibliolatam?", es = "Por que bibliolatam?"),
+  info_why = list(
+    en = "What the app does today",
+    pt = "O que o app faz hoje",
+    es = "Qu\u00e9 hace la app hoy"
+  ),
   info_why_p1 = list(
-    en = "Mainstream bibliometric pipelines primarily support commercial North American and European indexes (Scopus, Web of Science, Dimensions, PubMed). In Latin America, Spain, and Portugal, a vast portion of high-impact research is published under <strong>Diamond Open Access</strong> repositories (SciELO, Redalyc) or preserved in national graduate thesis libraries (BDTD/Oasisbr, LA Referencia).",
-    pt = "Os principais fluxos de trabalho bibliometricos atendem primordialmente a indices comerciais norte-americanos e europeus (Scopus, Web of Science, Dimensions, PubMed). Na America Latina, Espanha e Portugal, uma parcela substancial da pesquisa de alto impacto e publicada em repositorios de <strong>Acesso Aberto Diamante</strong> (SciELO, Redalyc) ou preservada em bibliotecas nacionais de teses e dissertacoes (BDTD/Oasisbr, LA Referencia).",
-    es = "Los principales flujos de trabajo bibliometricos atienden primordialmente a indices comerciales norteamericanos y europeos (Scopus, Web of Science, Dimensions, PubMed). En America Latina, Espana y Portugal, una parte sustancial de la investigacion de alto impacto se publica en repositorios de <strong>Acceso Abierto Diamante</strong> (SciELO, Redalyc) o se preserva en bibliotecas nacionales de tesis y disertaciones (BDTD/Oasisbr, LA Referencia)."
+    en = "<strong>bibliolatam</strong> brings search, duplicate cleanup, pre-download screening, and export across 7 open Latin American and Iberian databases into a single screen. You can use the standalone app on its own to build and filter your dataset (exporting to Excel, Zotero, VOSviewer, or R), or send the result straight into <code>bibliometrix</code> and <code>biblioshiny</code>.",
+    pt = "O <strong>bibliolatam</strong> re\u00fane busca, limpeza de duplicatas, triagem e exporta\u00e7\u00e3o de bases cient\u00edficas abertas da Am\u00e9rica Latina e Pen\u00ednsula Ib\u00e9rica em um \u00fanico fluxo. Voc\u00ea pode usar s\u00f3 o aplicativo standalone para montar e filtrar sua base (exportando para Excel, Zotero, VOSviewer ou R), ou jogar o resultado direto no <code>bibliometrix</code> / <code>biblioshiny</code>.",
+    es = "<strong>bibliolatam</strong> re\u00fane b\u00fasqueda, limpieza de duplicados, cribado y exportaci\u00f3n de bases cient\u00edficas abiertas de Am\u00e9rica Latina e Iberia en un solo flujo. Puede usar la app standalone para armar y filtrar su base (exportando a Excel, Zotero, VOSviewer o R), o enviar el resultado directo a <code>bibliometrix</code> / <code>biblioshiny</code>."
   ),
   info_why_p2 = list(
-    en = "Because <code>bibliometrix</code> limits its built-in parsers to global multidisciplinary databases to keep maintenance sustainable (Issue #689), <strong>bibliolatam</strong> acts as an official bridge. It parses raw XML, CSV, and OAI-PMH records from Latin American platforms, normalizes regional author naming patterns (Brazilian generational suffixes and Hispanic compound surnames), and injects standardized <code>bibliometrixDB</code> data frames directly into the analysis engine.",
-    pt = "Como o <code>bibliometrix</code> restringe seus parsers nativos a bases globais multidisciplinares para manter sua sustentabilidade (Issue #689), o <strong>bibliolatam</strong> atua como uma ponte oficial. Ele processa registros brutos em XML, CSV e OAI-PMH de plataformas latino-americanas, normaliza padroes regionais de nomes de autores (aglutinacoes geracionais brasileiras e sobrenomes compostos hispanicos) e injeta data frames padronizados do <code>bibliometrixDB</code> diretamente no motor de analise.",
-    es = "Dado que <code>bibliometrix</code> restringe sus analizadores nativos a bases globales multidisciplinares para mantener la sostenibilidad (Issue #689), <strong>bibliolatam</strong> actua como un puente oficial. Procesa registros brutos en XML, CSV y OAI-PMH de plataformas latinoamericanas, normaliza patrones regionales de nombres de autores (sufijos generacionales brasilenos y apellidos compuestos hispanos) e inyecta data frames estandarizados de <code>bibliometrixDB</code> directamente en el motor de analisis."
+    en = "Because <code>bibliometrix</code> keeps its native parsers focused on global indexes (Issue #689), this package bridges regional repositories (CSV, TSV, RIS, BibTeX, HTML, and JATS XML), normalizes Brazilian and Hispanic author names, and outputs standard <code>bibliometrixDB</code> tables.",
+    pt = "Como o <code>bibliometrix</code> restringe seus parsers nativos a bases globais (Issue #689), o pacote faz a ponte com os reposit\u00f3rios regionais (CSV, TSV, RIS, BibTeX, HTML e XML JATS), normaliza nomes brasileiros e hisp\u00e2nicos e entrega tabelas no padr\u00e3o <code>bibliometrixDB</code>.",
+    es = "Como <code>bibliometrix</code> mantiene sus analizadores nativos enfocados en \u00edndices globales (Issue #689), este paquete conecta los repositorios regionales (CSV, TSV, RIS, BibTeX, HTML y XML JATS), normaliza nombres brasile\u00f1os e hispanos y entrega tablas en el formato <code>bibliometrixDB</code>."
+  ),
+  info_sources_transparency_title = list(
+    en = "Where each source's data comes from",
+    pt = "De onde v\u00eam os dados de cada fonte (transpar\u00eancia metodol\u00f3gica)",
+    es = "De d\u00f3nde salen los datos de cada fuente (transparencia metodol\u00f3gica)"
+  ),
+  info_sources_transparency_lead = list(
+    en = "Each connector queries the most stable open API available for that network:",
+    pt = "Cada conector consulta a API aberta mais est\u00e1vel dispon\u00edvel para aquela rede:",
+    es = "Cada conector consulta la API abierta m\u00e1s estable disponible para esa red:"
+  ),
+  info_src_scielo_api = list(
+    en = "<strong>SciELO:</strong> Crossref search across 6 national DOI prefixes (BR, CL, ES, CR, PE, UY), with optional JATS XML download directly from SciELO to extract cited references (<code>CR</code>).",
+    pt = "<strong>SciELO:</strong> busca via Crossref pelos prefixos DOI de 6 cole\u00e7\u00f5es nacionais (BR, CL, ES, CR, PE, UY), com op\u00e7\u00e3o de baixar o XML JATS original do SciELO para extrair refer\u00eancias citadas (<code>CR</code>).",
+    es = "<strong>SciELO:</strong> b\u00fasqueda v\u00eda Crossref por los prefijos DOI de 6 colecciones nacionales (BR, CL, ES, CR, PE, UY), con opci\u00f3n de descargar el XML JATS original de SciELO para extraer referencias citadas (<code>CR</code>)."
+  ),
+  info_src_spell_api = list(
+    en = "<strong>SPELL:</strong> Crossref search filtered by the curated ISSN list of journals indexed in SPELL, plus direct reading of files exported from the portal.",
+    pt = "<strong>SPELL:</strong> busca via Crossref filtrada pela lista curada de ISSNs dos peri\u00f3dicos indexados no SPELL, al\u00e9m de leitura direta dos arquivos exportados do portal.",
+    es = "<strong>SPELL:</strong> b\u00fasqueda v\u00eda Crossref filtrada por la lista curada de ISSNs de revistas indexadas en SPELL, adem\u00e1s de lectura directa de archivos exportados del portal."
+  ),
+  info_src_openalex_api = list(
+    en = "<strong>Dialnet and TESEO:</strong> search via OpenAlex (source <code>S4306401293</code> and Spanish dissertations), plus local RIS, BibTeX, CSV, and HTML exports from the original portals.",
+    pt = "<strong>Dialnet e TESEO:</strong> busca via \u00edndice aberto do OpenAlex (fonte <code>S4306401293</code> e teses espanholas), al\u00e9m de leitura de arquivos RIS, BibTeX, CSV e HTML exportados dos portais originais.",
+    es = "<strong>Dialnet y TESEO:</strong> b\u00fasqueda v\u00eda \u00edndice abierto de OpenAlex (fuente <code>S4306401293</code> y tesis espa\u00f1olas), adem\u00e1s de lectura de archivos RIS, BibTeX, CSV y HTML exportados de los portales originales."
+  ),
+  info_src_vufind_api = list(
+    en = "<strong>BDTD, Oasisbr, and LA Referencia:</strong> direct queries against the official VuFind/Solr APIs maintained by IBICT and LA Referencia (12 countries).",
+    pt = "<strong>BDTD, Oasisbr e LA Referencia:</strong> consulta direta nas APIs oficiais VuFind/Solr mantidas pelo IBICT e pela rede LA Referencia (12 pa\u00edses).",
+    es = "<strong>BDTD, Oasisbr y LA Referencia:</strong> consulta directa en las APIs oficiales VuFind/Solr mantenidas por IBICT y la red LA Referencia (12 pa\u00edses)."
+  ),
+  info_src_redalyc_api = list(
+    en = "<strong>Redalyc:</strong> reads local files exported from the portal (BibTeX, RIS, and CSV).",
+    pt = "<strong>Redalyc:</strong> leitura de arquivos locais exportados do portal (BibTeX, RIS e CSV).",
+    es = "<strong>Redalyc:</strong> lectura de archivos locales exportados del portal (BibTeX, RIS y CSV)."
+  ),
+  info_tc_method_note = list(
+    en = "<em>Note on citations (<code>TC</code>):</em> thesis and repository sources (BDTD, Oasisbr, LA Referencia, SPELL) do not supply citation counts; there <code>TC</code> is set to <code>0</code> only to satisfy <code>bibliometrix</code> (it means not indexed in that source, not zero real citations). Records from OpenAlex (Dialnet/TESEO) carry the citation count reported there.",
+    pt = "<em>Nota sobre cita\u00e7\u00f5es (<code>TC</code>):</em> bases de teses e reposit\u00f3rios (BDTD, Oasisbr, LA Referencia, SPELL) n\u00e3o fornecem contagem de cita\u00e7\u00f5es; nesses casos <code>TC</code> recebe <code>0</code> apenas por exig\u00eancia estrutural do <code>bibliometrix</code> (significa \"n\u00e3o indexado na fonte\", n\u00e3o zero cita\u00e7\u00f5es reais). J\u00e1 registros vindos via OpenAlex (Dialnet/TESEO) trazem a contagem registrada l\u00e1.",
+    es = "<em>Nota sobre citas (<code>TC</code>):</em> las bases de tesis y repositorios (BDTD, Oasisbr, LA Referencia, SPELL) no ofrecen conteo de citas; en esos casos <code>TC</code> recibe <code>0</code> solo por requisito estructural de <code>bibliometrix</code> (significa no indexado en la fuente, no cero citas reales). Los registros de OpenAlex (Dialnet/TESEO) traen el conteo registrado all\u00ed."
   ),
   info_repos_title = list(
-    en = "Supported & Planned Regional Repositories",
-    pt = "Repositorios Regionais Suportados e Planejados",
-    es = "Repositorios Regionales Soportados y Planificados"
+    en = "Sources covered",
+    pt = "Fontes atendidas",
+    es = "Fuentes cubiertas"
   ),
   info_badge_active = list(en = "ACTIVE", pt = "ATIVO", es = "ACTIVO"),
   info_scielo_desc = list(
@@ -349,14 +393,14 @@ BL_I18N_DICT <- list(
     es = "Red Federada de Repositorios Institucionales de Publicaciones Cientificas. Agregador continental que integra la produccion cientifica universitaria de 12 paises latinoamericanos mediante API VuFind."
   ),
   info_omnisearch_box_title = list(
-    en = "Omnisearch Engine (SciELO + BDTD + Oasisbr + LA Referencia)",
-    pt = "Mecanismo Omnisearch (SciELO + BDTD + Oasisbr + LA Referencia)",
-    es = "Motor Omnisearch (SciELO + BDTD + Oasisbr + LA Referencia)"
+    en = "Omnisearch (7 online sources)",
+    pt = "Omnisearch (7 bases online)",
+    es = "Omnisearch (7 fuentes en l\u00ednea)"
   ),
   info_omnisearch_desc = list(
-    en = "Unified 1-click discovery engine across peer-reviewed journals, national graduate thesis archives, and open access repositories across Latin America with automated DOI and fuzzy title deduplication.",
-    pt = "Mecanismo unificado de busca em 1 clique abrangendo periodicos revisados por pares, bancos nacionais de teses e repositorios de acesso aberto na America Latina, com deduplicacao automatica por DOI e titulo aproximado.",
-    es = "Motor unificado de busqueda en 1 clic que abarca revistas revisadas por pares, repositorios nacionales de tesis y archivos de acceso abierto en America Latina, con deduplicacion automatica por DOI y titulo aproximado."
+    en = "Single search screen covering SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, and LA Referencia with Boolean filters, optional PT/ES/EN expansion, automatic deduplication, screening, and exports.",
+    pt = "Tela \u00fanica de busca cobrindo SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr e LA Referencia com filtros booleanos, expans\u00e3o opcional PT/ES/EN, deduplica\u00e7\u00e3o autom\u00e1tica, triagem e exporta\u00e7\u00f5es.",
+    es = "Pantalla \u00fanica de b\u00fasqueda cubriendo SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr y LA Referencia con filtros booleanos, expansi\u00f3n opcional PT/ES/EN, deduplicaci\u00f3n autom\u00e1tica, cribado y exportaciones."
   ),
   info_gov_title = list(
     en = "Principles & Governance",
@@ -566,7 +610,114 @@ BL_I18N_DICT <- list(
   dw_sec_boolean = list(en = "Boolean Strategy", pt = "Construtor Booleano", es = "Constructor Booleano"),
   dw_block1_lbl = list(en = "Block 1 (Core concept)", pt = "Bloco 1 (Conceito central)", es = "Bloque 1 (Concepto central)"),
   dw_block2_lbl = list(en = "Block 2 (Context / Method)", pt = "Bloco 2 (Contexto / M\u00e9todo)", es = "Bloque 2 (Contexto / M\u00e9todo)"),
-  omni_expand_short = list(en = "Trilingual expansion (PT/ES/EN)", pt = "Expans\u00e3o tril\u00edngue (PT/ES/EN)", es = "Expansi\u00f3n triling\u00fce (PT/ES/EN)")
+  omni_expand_short = list(en = "Trilingual expansion (PT/ES/EN)", pt = "Expans\u00e3o tril\u00edngue (PT/ES/EN)", es = "Expansi\u00f3n triling\u00fce (PT/ES/EN)"),
+
+  # Release Notes & Usability Feedback keys
+  header_patch_notes_tip = list(
+    en = "Release notes & feedback",
+    pt = "Notas da vers\u00e3o e feedback",
+    es = "Notas de la versi\u00f3n y comentarios"
+  ),
+  rn_modal_title = list(
+    en = "Release notes",
+    pt = "Notas da vers\u00e3o",
+    es = "Notas de la versi\u00f3n"
+  ),
+  rn_section_title = list(
+    en = "What changed in each version",
+    pt = "Notas da vers\u00e3o",
+    es = "Cambios por versi\u00f3n"
+  ),
+  rn_tag_current = list(
+    en = "current",
+    pt = "atual",
+    es = "actual"
+  ),
+  rn_ack_btn = list(
+    en = "Got it",
+    pt = "Entendi",
+    es = "Entendido"
+  ),
+  rn_fb_title = list(
+    en = "Usability testing \u2014 I need your feedback",
+    pt = "Teste de usabilidade \u2014 preciso do seu feedback",
+    es = "Prueba de usabilidad \u2014 necesito tu feedback"
+  ),
+  rn_fb_p1 = list(
+    en = "I rebuilt the main interface and search flow to keep all 7 databases on a single screen, without switching between separate tabs for each source.",
+    pt = "Refiz a interface principal e o sistema de busca para concentrar as 7 bases numa tela s\u00f3, sem precisar abrir uma aba separada para cada fonte.",
+    es = "Rehice la interfaz principal y el sistema de b\u00fasqueda para concentrar las 7 bases en una sola pantalla, sin abrir una pesta\u00f1a distinta para cada fuente."
+  ),
+  rn_fb_p2 = list(
+    en = "Since the layout and initial search filters changed a lot, I need to know how it holds up in real use: whether any setting feels hidden or confusing, if unexpected results slip through (such as articles in another language), or if reading feels cramped on a laptop screen.",
+    pt = "Como essa parte visual e os filtros iniciais mudaram bastante, preciso saber como o app est\u00e1 se comportando na pr\u00e1tica: se algum ajuste da busca ficou escondido ou confuso, se vieram resultados fora do esperado (como artigos em outro idioma), ou se a leitura ficou apertada na tela do seu notebook.",
+    es = "Como esta parte visual y los filtros iniciales cambiaron bastante, necesito saber c\u00f3mo se comporta en la pr\u00e1ctica: si alg\u00fan ajuste qued\u00f3 escondido o confuso, si aparecieron resultados inesperados (como art\u00edculos en otro idioma), o si la lectura qued\u00f3 apretada en tu port\u00e1til."
+  ),
+  rn_btn_github = list(
+    en = "Send feedback on GitHub",
+    pt = "Enviar feedback no GitHub",
+    es = "Enviar feedback en GitHub"
+  ),
+  rn_btn_email = list(
+    en = "Send by email",
+    pt = "Mandar por e-mail",
+    es = "Mandar por correo"
+  ),
+  rn_btn_diag = list(
+    en = "Copy last search log",
+    pt = "Copiar log da \u00faltima busca",
+    es = "Copiar log de la \u00faltima b\u00fasqueda"
+  ),
+  rn_v111_b1 = list(
+    en = "<strong>Language filter fixed:</strong> searches restricted to Portuguese no longer pull in Spanish records that lacked a declared language in Crossref or LA Referencia.",
+    pt = "<strong>Filtro de idioma corrigido:</strong> buscas restritas ao portugu\u00eas n\u00e3o trazem mais registros em espanhol que vinham sem idioma preenchido no Crossref ou no LA Referencia.",
+    es = "<strong>Filtro de idioma corregido:</strong> las b\u00fasquedas restringidas a portugu\u00e9s ya no traen registros en espa\u00f1ol que ven\u00edan sin idioma declarado en Crossref o LA Referencia."
+  ),
+  rn_v111_b2 = list(
+    en = "<strong>More reliable connections to BDTD, Oasisbr, and LA Referencia:</strong> added automatic retries when VuFind/IBICT servers stall, plus handling for rate limits (<code>HTTP 429</code>).",
+    pt = "<strong>Conex\u00e3o mais est\u00e1vel com BDTD, Oasisbr e LA Referencia:</strong> adicionada nova tentativa autom\u00e1tica quando os servidores VuFind/IBICT demoram a responder, al\u00e9m de respeito a limites de requisi\u00e7\u00e3o (<code>HTTP 429</code>).",
+    es = "<strong>Conexi\u00f3n m\u00e1s estable con BDTD, Oasisbr y LA Referencia:</strong> reintento autom\u00e1tico cuando los servidores VuFind/IBICT tardan en responder y manejo de l\u00edmites (<code>HTTP 429</code>)."
+  ),
+  rn_v111_b3 = list(
+    en = "<strong>Larger harvests from Dialnet and TESEO:</strong> switched OpenAlex pagination to cursors, removing the old 10,000-record ceiling.",
+    pt = "<strong>Coleta maior em Dialnet e TESEO:</strong> pagina\u00e7\u00e3o atualizada para cursor no OpenAlex, removendo o teto antigo de 10.000 registros.",
+    es = "<strong>Recolecci\u00f3n m\u00e1s amplia en Dialnet y TESEO:</strong> paginaci\u00f3n actualizada a cursor en OpenAlex, quitando el l\u00edmite antiguo de 10.000 registros."
+  ),
+  rn_v111_b4 = list(
+    en = "<strong>Consistent accents on Windows, macOS, and Linux:</strong> fixed mapping of accented column headers and search terms when reading local files.",
+    pt = "<strong>Acentua\u00e7\u00e3o consistente entre Windows, macOS e Linux:</strong> corrigido o mapeamento de colunas e termos acentuados na leitura de arquivos locais.",
+    es = "<strong>Acentuaci\u00f3n consistente en Windows, macOS y Linux:</strong> corregido el mapeo de columnas y t\u00e9rminos acentuados al leer archivos locales."
+  ),
+  rn_v110_b1 = list(
+    en = "<strong>Single search screen (Omnisearch):</strong> Simple and Advanced modes, Boolean builder (<code>AND</code>, <code>OR</code>, <code>NOT</code>), optional PT/ES/EN term expansion, and per-source settings.",
+    pt = "<strong>Tela \u00fanica de busca (Omnisearch):</strong> modos Simples e Avan\u00e7ado, construtor booleano (<code>AND</code>, <code>OR</code>, <code>NOT</code>), expans\u00e3o opcional do termo em PT/ES/EN e ajustes pr\u00f3prios por base marcada.",
+    es = "<strong>Pantalla \u00fanica de b\u00fasqueda (Omnisearch):</strong> modos Simple y Avanzado, constructor booleano (<code>AND</code>, <code>OR</code>, <code>NOT</code>), expansi\u00f3n opcional PT/ES/EN y ajustes por base."
+  ),
+  rn_v110_b2 = list(
+    en = "<strong>New sources:</strong> added Dialnet and TESEO (via OpenAlex + local files) and live journal search on SPELL.",
+    pt = "<strong>Novas fontes:</strong> entrada de Dialnet e TESEO (via OpenAlex + arquivos locais) e busca online no cat\u00e1logo de peri\u00f3dicos do SPELL.",
+    es = "<strong>Nuevas fuentes:</strong> incorporaci\u00f3n de Dialnet y TESEO (v\u00eda OpenAlex + archivos locales) y b\u00fasqueda en l\u00ednea del cat\u00e1logo de revistas de SPELL."
+  ),
+  rn_v110_b3 = list(
+    en = "<strong>Screening before download:</strong> quick triage (<code>Include</code>, <code>Maybe</code>, <code>Exclude</code>), side abstract/metadata inspector, auto-saved local sessions, and exports to CSV, <code>.RData</code> (<code>bibliometrix</code>), RIS, BibTeX, VOSviewer thesaurus, and PRISMA-S report.",
+    pt = "<strong>Triagem antes do download:</strong> marca\u00e7\u00e3o r\u00e1pida de artigos (<code>Incluir</code>, <code>D\u00favida</code>, <code>Excluir</code>), visualiza\u00e7\u00e3o de resumo e metadados na lateral, salvamento autom\u00e1tico da sess\u00e3o e exporta\u00e7\u00e3o em CSV, <code>.RData</code> (<code>bibliometrix</code>), RIS, BibTeX, tesauro VOSviewer e relat\u00f3rio PRISMA-S.",
+    es = "<strong>Cribado antes de descargar:</strong> marcado r\u00e1pido (<code>Incluir</code>, <code>Duda</code>, <code>Excluir</code>), vista lateral de resumen y metadatos, sesi\u00f3n guardada localmente y exportaci\u00f3n a CSV, <code>.RData</code> (<code>bibliometrix</code>), RIS, BibTeX, tesauro VOSviewer e informe PRISMA-S."
+  ),
+  rn_v110_b4 = list(
+    en = "<strong>Error diagnostics:</strong> live per-source/page progress and <code>bibliolatam::bibliolatam_last_run()</code> to inspect where a run stopped.",
+    pt = "<strong>Diagn\u00f3stico de erro:</strong> progresso real por base/p\u00e1gina e comando <code>bibliolatam::bibliolatam_last_run()</code> para recuperar onde uma coleta parou.",
+    es = "<strong>Diagn\u00f3stico de errores:</strong> progreso real por base/p\u00e1gina y comando <code>bibliolatam::bibliolatam_last_run()</code> para ver d\u00f3nde se detuvo una consulta."
+  ),
+  rn_v100_b1 = list(
+    en = "First CRAN release with parsers and clients for SciELO (CSV and JATS XML with <code>CR</code>), BDTD, Oasisbr, LA Referencia, SPELL, and Redalyc.",
+    pt = "Primeira vers\u00e3o no CRAN com parsers e clientes para SciELO (CSV e XML JATS com <code>CR</code>), BDTD, Oasisbr, LA Referencia, SPELL e Redalyc.",
+    es = "Primera versi\u00f3n en CRAN con analizadores y clientes para SciELO (CSV y XML JATS con <code>CR</code>), BDTD, Oasisbr, LA Referencia, SPELL y Redalyc."
+  ),
+  rn_v100_b2 = list(
+    en = "Cross-database deduplication (<code>merge_bibliolatam</code>), Brazilian/Hispanic author normalization, and native <code>bibliometrixDB</code> conversion.",
+    pt = "Deduplica\u00e7\u00e3o entre bases (<code>merge_bibliolatam</code>), normaliza\u00e7\u00e3o de autores brasileiros/hisp\u00e2nicos e convers\u00e3o nativa para <code>bibliometrixDB</code>.",
+    es = "Deduplicaci\u00f3n entre bases (<code>merge_bibliolatam</code>), normalizaci\u00f3n de autores brasile\u00f1os/hispanos y conversi\u00f3n nativa a <code>bibliometrixDB</code>."
+  )
 )
 
 #' Translate a Key to the Selected Language

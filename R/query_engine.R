@@ -76,9 +76,9 @@ bl_norm_ascii_lower <- function(x) {
   if (is.null(x) || length(x) == 0L) return(character(0L))
   x_chr <- as.character(x)
   x_chr[is.na(x_chr)] <- ""
-  tr <- suppressWarnings(iconv(x_chr, from = "", to = "ASCII//TRANSLIT"))
-  tr[is.na(tr)] <- x_chr[is.na(tr)]
-  tolower(trimws(gsub("\\s+", " ", tr)))
+  tr <- bl_strip_accents_ascii(x_chr)
+  tr[is.na(tr)] <- ""
+  trimws(gsub("\\s+", " ", tr))
 }
 
 #' Split Comma/Semicolon/Newline Separated Terms Preserving Quoted Phrases

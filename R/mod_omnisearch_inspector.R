@@ -166,7 +166,7 @@ bl_render_side_inspector <- function(row_df,
   ut_v <- get_v("UT")
 
   if (isTRUE(ascii_kw) && nzchar(de_v)) {
-    de_v <- iconv(de_v, from = "", to = "ASCII//TRANSLIT")
+    de_v <- trimws(gsub("\\s+", " ", bl_strip_accents_ascii(de_v, preserve_case = TRUE)))
   }
 
   st_lbl <- if (st_key == "exc") "Exclu\u00eddo" else if (st_key == "may") "D\u00favida" else "Inclu\u00eddo"

@@ -84,4 +84,72 @@ $(document).ready(function() {
     var sk = $(this).attr('data-step');
     if (sk) window.setBibliolatamStep(sk);
   });
+
+  // Release notes badge & one-time modal prompt per package version
+  var $rnBtn = $('#dwReleaseNotesBtn');
+  var pkgVer = $rnBtn.length ? ($rnBtn.attr('data-pkg-ver') || '') : '';
+  var seenKey = 'bibliolatam_seen_version';
+
+  function markVersionSeen() {
+    if (!pkgVer) return;
+    try { localStorage.setItem(seenKey, pkgVer); } catch (e) {}
+    $rnBtn.removeClass('has-unread');
+  }
+
+  function hasUnreadVersion() {
+    if (!pkgVer) return false;
+    try {
+      return localStorage.getItem(seenKey) !== pkgVer;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (hasUnreadVersion()) {
+    $rnBtn.addClass('has-unread');
+    $(document).one('shiny:connected', function() {
+      setTimeout(function() {
+        if (window.Shiny && typeof Shiny.setInputValue === 'function') {
+          Shiny.setInputValue('blOpenReleaseNotes', Date.now(), { priority: 'event' });
+        }
+      }, 350);
+    });
+  }
+
+  $(document).off('click.dwRnOpen', '#dwReleaseNotesBtn').on('click.dwRnOpen', '#dwReleaseNotesBtn', function() {
+    markVersionSeen();
+    if (window.Shiny && typeof Shiny.setInputValue === 'function') {
+      Shiny.setInputValue('blOpenReleaseNotes', Date.now(), { priority: 'event' });
+    }
+  });
+
+  $(document).off('click.dwRnAck', '.bl-rn-ack-btn').on('click.dwRnAck', '.bl-rn-ack-btn', function() {
+    markVersionSeen();
+  });
+
+  $(document).off('hidden.bs.modal.dwRn', '#shiny-modal').on('hidden.bs.modal.dwRn', '#shiny-modal', function() {
+    if ($('.bl-rn-modal-body').length || $rnBtn.hasClass('has-unread')) {
+      markVersionSeen();
+    }
+  });
+
+  // Open last-run diagnostic modal from Release Notes or About page
+  $(document).off('click.dwOpenDiag', '.bl-open-diag-trigger').on('click.dwOpenDiag', '.bl-open-diag-trigger', function() {
+    markVersionSeen();
+    var $m = $('#shiny-modal');
+    var triggerDiag = function() {
+      if (typeof window.setBibliolatamStep === 'function') {
+        window.setBibliolatamStep('1');
+      }
+      setTimeout(function() {
+        $('#omniShowDiagBtn').trigger('click');
+      }, 120);
+    };
+    if ($m.length && $m.is(':visible') && typeof $m.modal === 'function') {
+      $m.one('hidden.bs.modal', triggerDiag);
+      $m.modal('hide');
+    } else {
+      triggerDiag();
+    }
+  });
 });

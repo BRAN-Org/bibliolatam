@@ -152,12 +152,12 @@ run_app()
 run_app(port = 7860, default_lang = "en")
 ```
 
-**Standalone App Features:**
-* **Real-Time Language Switcher**: Toggle dynamically between 🇬🇧 English, 🇧🇷 Portuguese, and 🇪🇸 Spanish in the navbar header without reloading the page or losing typed query parameters.
-* **Omnisearch Panel**: Query SciELO, BDTD, Oasisbr, and LA Referencia simultaneously with date range bounds, source limits, and automated deduplication.
-* **Dedicated Portals**: Targeted modules for SciELO (DOI/PID lookup or JATS XML parsing), BDTD (degree filters: master vs doctoral), Oasisbr, and Redalyc.
-* **Collection Harmonizer**: Visual interface to merge two independent datasets and resolve duplicates via fuzzy string matching.
-* **1-Click Export**: Download harmonized datasets directly as `.csv` or `.RData`.
+**Standalone Workbench Features:**
+* **Single Search Screen (Omnisearch)**: Simple and Advanced modes covering SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, and LA Referencia with a Boolean builder (`AND`, `OR`, `NOT`), optional PT/ES/EN term expansion, and per-source sub-settings.
+* **Live Language Switcher, Theme & Scaling**: Toggle dynamically between English, Portuguese, and Spanish without losing typed inputs, switch light/dark themes, and adjust text scale (`A-` / `A` / `A+`) for laptop readability.
+* **Pre-Download Screening & Local Sessions**: 3-state triage (`Include`, `Maybe`, `Exclude`), side inspector with abstract highlights and metadata checkboxes, automatic local session saving, and portable `.rds` project snapshots.
+* **Batch Import, API Diagnostics & Exports**: Auto-detecting local file importer (`read_bibliolatam()`), live API health check (`APIs & Quotas`), real-time progress with `bibliolatam::bibliolatam_last_run()` diagnostics, and exports to CSV, `.RData` (`bibliometrix`), RIS, BibTeX, VOSviewer `thesaurus.txt`, and PRISMA-S reports.
+* **Release Notes & Feedback**: Click the version badge in the top bar (or open the *About* tab) to read patch notes per version and send usability feedback via GitHub Issues, email, or a copied run log.
 
 ---
 
@@ -251,11 +251,18 @@ Here is the exact compatibility matrix with `bibliometrix` routines:
 
 | Analytical Module | Required Tags | Supported Regional Sources | Practical Behavior & Status |
 |:---|:---|:---|:---|
-| **Annual Production & Growth** | `PY`, `SO`, `DT` | **All** (SciELO, BDTD, Oasisbr, Redalyc, LA Referencia, SPELL) | **100% Functional**. Annual scientific production, Bradford's law, and source relevance run out of the box. |
-| **Conceptual Structure & Topics** | `TI`, `AB`, `DE`, `ID` | **All** | **100% Functional**. Keyword co-occurrence networks, thematic maps (`thematicMap`), and factor analysis (MCA) work as expected. |
-| **Author Collaboration Networks** | `AU`, `C1`, `RP` | **All** | **100% Functional**. Normalized via `normalize_authors()` (handles Brazilian and Hispanic compound names). BDTD maps academic advisors to `RP`. |
-| **Intellectual Structure (Co-citation & Coupling)** | `CR` (Cited References) | **SciELO (via JATS XML)** | **Supported on SciELO**: `read_scielo_jats()` and `download_scielo_search(enrich_references = TRUE)` reconstruct `<ref-list>` into `CR`.<br>**Not Available on BDTD / LA Referencia / Redalyc CSV**: Repositories do not extract full bibliographies from PDF attachments. |
-| **Impact & Times Cited Metrics** | `TC` (Times Cited) | N/A (initialized to `0`) | **Field Present, Metric Limited**: Open regional APIs do not provide proprietary global citation counts. `TC` is initialized to `0` so `bibliometrix` routines do not crash, but citation-based rankings will reflect uncounted regional metrics. |
+| **Annual Production & Growth** | `PY`, `SO`, `DT` | **All** (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia, Redalyc) | **Functional**. Annual production, Bradford's law, and source relevance run out of the box. |
+| **Conceptual Structure & Topics** | `TI`, `AB`, `DE`, `ID` | **All** | **Functional**. Keyword co-occurrence networks, thematic maps (`thematicMap`), and MCA work directly. |
+| **Author Collaboration Networks** | `AU`, `C1`, `RP` | **All** | **Functional**. Normalized via `normalize_authors()` (Brazilian suffixes and Hispanic compound surnames). BDTD and TESEO map advisors to `RP`. |
+| **Intellectual Structure (Co-citation & Coupling)** | `CR` (Cited References) | **SciELO (via JATS XML)** | **Supported on SciELO**: `read_scielo_jats()` and `download_scielo_search(enrich_references = TRUE)` reconstruct `<ref-list>` into `CR`.<br>**Not available on BDTD / Oasisbr / LA Referencia / SPELL / Redalyc CSV**: those endpoints do not expose structured reference lists. |
+| **Impact & Times Cited Metrics** | `TC` (Times Cited) | **Dialnet / TESEO (OpenAlex)** | **Source-dependent**: OpenAlex records (Dialnet/TESEO) carry `cited_by_count`. Other regional sources do not provide citation counts, so `TC` is set to `0` strictly for `bibliometrix` compatibility (it means unindexed in that source, not zero real citations). |
+
+### Underlying API Index Transparency
+- **SciELO**: Crossref works filtered by 6 national DOI prefixes (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`), plus optional direct JATS XML download from SciELO for `CR`.
+- **SPELL**: Crossref works filtered by the curated ISSN list in `inst/extdata/spell_issns.csv`, plus local CSV/RIS/BibTeX reading.
+- **Dialnet & TESEO**: OpenAlex index (source `S4306401293` and Spanish dissertations) using cursor pagination, plus local RIS/BibTeX/CSV/HTML exports.
+- **BDTD, Oasisbr & LA Referencia**: Official VuFind/Solr REST APIs with automatic retries on transient errors.
+- **Redalyc**: Local exports only (BibTeX, RIS, CSV).
 
 ---
 
@@ -282,6 +289,16 @@ Missing tags are populated with `NA` (or `0` for numeric citations) without data
 
 ---
 
+## Feedback & Usability Testing
+
+The single-screen Omnisearch workbench and initial search filters are under active refinement. If a control feels confusing, results come back in the wrong language, or a query fails, open an issue at [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues/new) (you can also email `gabrielngama@gmail.com`) and attach the output of:
+
+```r
+bibliolatam::bibliolatam_last_run()
+```
+
+---
+
 ## Citation
 
 If you use `bibliolatam` in your research or scientometric workflows, please cite:
@@ -291,7 +308,7 @@ If you use `bibliolatam` in your research or scientometric workflows, please cit
   title  = {bibliolatam: Latin American Bibliographic Data Parsers for 'bibliometrix'},
   author = {Gama, Gabriel and {BRAN Org}},
   year   = {2026},
-  note   = {R package version 1.0.0},
+  note   = {R package version 1.1.1},
   url    = {https://github.com/BRAN-Org/bibliolatam},
   doi    = {10.5281/zenodo.23623700}
 }

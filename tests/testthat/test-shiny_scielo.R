@@ -20,7 +20,7 @@ test_that("bibliolatamInfoUI returns valid Shiny UI structure with documentation
 
   ui_char <- as.character(ui)
   expect_true(grepl("bibliolatam", ui_char))
-  expect_true(grepl("Why bibliolatam?", ui_char))
+  expect_true(grepl("What the app does today", ui_char))
   expect_true(grepl("SciELO", ui_char))
   expect_true(grepl("BDTD", ui_char))
   expect_true(grepl("Oasisbr", ui_char))
@@ -34,8 +34,8 @@ test_that("bibliolatamInfoUI supports Portuguese and Spanish localization", {
   # Portuguese
   ui_pt <- as.character(bibliolatamInfoUI(lang = "pt"))
   expect_true(grepl("bibliolatam", ui_pt))
-  expect_true(grepl("Por que o bibliolatam?", ui_pt))
-  expect_true(grepl("Repositorios Regionais", ui_pt))
+  expect_true(grepl("O que o app faz hoje", ui_pt))
+  expect_true(grepl("Fontes atendidas", ui_pt))
   expect_true(grepl("Principios FAIR", ui_pt))
   expect_true(grepl("Adesao a BOAI", ui_pt))
   expect_true(grepl("data-i18n-html", ui_pt))
@@ -43,8 +43,8 @@ test_that("bibliolatamInfoUI supports Portuguese and Spanish localization", {
   # Spanish
   ui_es <- as.character(bibliolatamInfoUI(lang = "es"))
   expect_true(grepl("bibliolatam", ui_es))
-  expect_true(grepl("Por que bibliolatam?", ui_es))
-  expect_true(grepl("Repositorios Regionales", ui_es))
+  expect_true(grepl("Qu\u00e9 hace la app hoy", ui_es))
+  expect_true(grepl("Fuentes cubiertas", ui_es))
   expect_true(grepl("Principios FAIR", ui_es))
   expect_true(grepl("Adhesion a BOAI", ui_es))
   expect_true(grepl("data-i18n-html", ui_es))

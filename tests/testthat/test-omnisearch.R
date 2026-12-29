@@ -311,11 +311,11 @@ test_that("per-source sub-configuration filters work across SPELL, BDTD, Dialnet
   # Verify BDTD sends format filter to VuFind API
   captured_bdtd_url <- NULL
   testthat::with_mocked_bindings(
-    url = function(description, ...) {
-      captured_bdtd_url <<- description
-      textConnection('{"status":"OK","resultCount":0,"records":[]}')
+    bl_http_get_text = function(url, ...) {
+      captured_bdtd_url <<- url
+      '{"status":"OK","resultCount":0,"records":[]}'
     },
-    .package = "base",
+    .package = "bibliolatam",
     {
       suppressWarnings(download_bdtd("saude", limit = 2L, progress = FALSE, degree = "doctoralThesis"))
     }

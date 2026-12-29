@@ -148,23 +148,13 @@ download_scielo_search <- function(query,
 
     h <- c("User-Agent" = bl_user_agent())
 
-    conn <- tryCatch(
-      url(req_url, open = "rb", headers = h),
+    raw_txt <- tryCatch(
+      bl_http_get_text(req_url, headers = h, timeout = timeout, retries = 2L),
       error = function(e) {
         stop(sprintf("Falha de conexao com o endpoint Crossref/SciELO: %s", e$message), call. = FALSE)
       }
     )
 
-    raw_lines <- tryCatch(
-      readLines(conn, warn = FALSE, encoding = "UTF-8"),
-      error = function(e) {
-        close(conn)
-        stop(sprintf("Erro ao ler resposta da API SciELO/Crossref: %s", e$message), call. = FALSE)
-      }
-    )
-    close(conn)
-
-    raw_txt <- paste(raw_lines, collapse = "\n")
     if (!nzchar(raw_txt) || !grepl("^\\{", trimws(raw_txt))) {
       stop("Resposta invalida recebida da API SciELO/Crossref (formato nao-JSON).", call. = FALSE)
     }
@@ -380,21 +370,12 @@ parse_crossref_scielo_items <- function(items, normalize_authors_flag = TRUE) {
     }
     doctypes[i] <- dt_val
 
-    # Idioma (LA)
-    la_val <- "PORTUGUESE"
-    if (!is.null(it$language) && nzchar(trimws(it$language))) {
-      l_raw <- tolower(trimws(it$language))
-      la_val <- if (l_raw %in% c("pt", "por", "portuguese", "portugues")) {
-        "PORTUGUESE"
-      } else if (l_raw %in% c("es", "spa", "spanish", "espanhol")) {
-        "SPANISH"
-      } else if (l_raw %in% c("en", "eng", "english", "ingles")) {
-        "ENGLISH"
-      } else {
-        toupper(l_raw)
-      }
-    }
-    languages[i] <- la_val
+    # Idioma (LA) - sem fallback hardcoded para portugues quando o Crossref omite idioma
+    languages[i] <- bl_infer_language_label(
+      raw_lang = it$language,
+      title = titles[i],
+      abstract = abstracts[i]
+    )
 
     # DOI (DI) e Identificador (UT)
     doi_val <- if (!is.null(it$DOI) && nzchar(trimws(it$DOI))) trimws(it$DOI) else NA_character_
