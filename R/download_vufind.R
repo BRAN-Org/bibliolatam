@@ -29,7 +29,7 @@
 #' @examples
 #' \donttest{
 #' tryCatch({
-#'   df <- download_bdtd("inteligencia artificial", limit = 3L, progress = FALSE)
+#'   df <- download_bdtd("inteligencia artificial", limit = 3L, progress = FALSE, timeout = 4)
 #'   head(df[, c("AU", "TI", "PY")])
 #' }, error = function(e) message("Service temporarily unavailable."))
 #' }
@@ -141,7 +141,7 @@ download_bdtd <- function(query,
 #' @examples
 #' \donttest{
 #' tryCatch({
-#'   df <- download_oasisbr("energia solar", limit = 3L, progress = FALSE)
+#'   df <- download_oasisbr("energia solar", limit = 3L, progress = FALSE, timeout = 4)
 #'   head(df[, c("AU", "TI", "PY")])
 #' }, error = function(e) message("Service temporarily unavailable."))
 #' }
@@ -239,7 +239,7 @@ download_oasisbr <- function(query,
 #' @examples
 #' \donttest{
 #' tryCatch({
-#'   df <- download_lareferencia("salud publica", limit = 3L, progress = FALSE, timeout = 10)
+#'   df <- download_lareferencia("salud publica", limit = 3L, progress = FALSE, timeout = 4)
 #'   head(df[, c("AU", "TI", "PY")])
 #' }, error = function(e) message("Service temporarily unavailable."))
 #' }

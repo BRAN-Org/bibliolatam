@@ -1,7 +1,7 @@
 #' Resolve Local Directory for Saved Bibliolatam Sessions
 #'
 #' Checks `getOption("bibliolatam.sessions_dir")` first, isolates under
-#' `tempdir()` when running inside `testthat`, and otherwise uses the standard
+#' `tempdir()` in non-interactive sessions, and otherwise uses the standard
 #' CRAN-compliant `tools::R_user_dir("bibliolatam", which = "data")` location.
 #'
 #' @return Character scalar directory path (created if missing when writable).
@@ -10,7 +10,7 @@ bl_sessions_dir <- function() {
   opt_dir <- getOption("bibliolatam.sessions_dir")
   if (!is.null(opt_dir) && is.character(opt_dir) && length(opt_dir) == 1L && nzchar(trimws(opt_dir))) {
     target <- opt_dir
-  } else if (identical(Sys.getenv("TESTTHAT"), "true") || nzchar(Sys.getenv("_R_CHECK_PACKAGE_NAME_"))) {
+  } else if (!interactive()) {
     target <- file.path(tempdir(), "bibliolatam_sessions")
   } else {
     base_dir <- tryCatch(

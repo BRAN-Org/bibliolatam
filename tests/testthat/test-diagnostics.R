@@ -8,7 +8,10 @@ test_that("diagnostics isolates cache under TESTTHAT and redacts sensitive API k
 
   options(bibliolatam.diag_dir = NULL)
   diag_dir <- bl_diag_dir()
-  expect_true(grepl(basename(tempdir()), diag_dir, fixed = TRUE))
+  if (!interactive()) {
+    expect_true(grepl(basename(tempdir()), diag_dir, fixed = TRUE))
+  }
+  expect_identical(formals(bibliolatam_last_run)$copy, FALSE)
 
   td <- tempfile("bl_diag_test_")
   options(bibliolatam.diag_dir = td)

@@ -10,7 +10,7 @@ bl_diag_dir <- function() {
   opt_dir <- getOption("bibliolatam.diag_dir")
   if (!is.null(opt_dir) && is.character(opt_dir) && length(opt_dir) == 1L && nzchar(trimws(opt_dir))) {
     d <- opt_dir
-  } else if (identical(Sys.getenv("TESTTHAT"), "true") || nzchar(Sys.getenv("_R_CHECK_PACKAGE_NAME_"))) {
+  } else if (!interactive()) {
     d <- file.path(tempdir(), "bibliolatam_diag")
   } else {
     d <- tryCatch(
@@ -191,13 +191,14 @@ bl_diag_load_last <- function() {
 #' @return Logical `TRUE` if copied to system clipboard, `FALSE` otherwise.
 #' @noRd
 bl_copy_to_clipboard <- function(text) {
+  if (!interactive()) return(FALSE)
   if (!is.character(text) || length(text) == 0L) return(FALSE)
   payload <- paste(text, collapse = "\n")
 
   if (requireNamespace("clipr", quietly = TRUE)) {
     ok <- tryCatch({
       if (isTRUE(clipr::clipr_available())) {
-        clipr::write_clip(payload, allow_non_interactive = TRUE)
+        clipr::write_clip(payload)
         TRUE
       } else {
         FALSE
@@ -319,26 +320,26 @@ bl_format_github_issue <- function(run) {
   )
 }
 
-#' Inspect Last Omnisearch Execution and Copy GitHub Issue Diagnostic Report
+#' Inspect Last Omnisearch Execution and Format GitHub Issue Diagnostic Report
 #'
 #' Displays the chronological execution trace of the most recent [omnisearch_bibliolatam()]
 #' run (including from a previous interrupted or hung session), showing the exact stage
-#' and source where execution completed, failed, or stalled. By default, formats a
-#' sanitized GitHub Issue report (with API keys redacted) and copies it automatically
-#' to the system clipboard.
+#' and source where execution completed, failed, or stalled. Formats a sanitized
+#' GitHub Issue report (with API keys redacted); copying to the system clipboard is
+#' opt-in (`copy = TRUE`) and only attempted in interactive sessions.
 #'
-#' @param copy Logical. If `TRUE` (default), attempts to copy the Markdown diagnostic
-#'   report automatically to the system clipboard.
+#' @param copy Logical. If `TRUE` (in an interactive session), copies the Markdown
+#'   diagnostic report to the system clipboard. Defaults to `FALSE`.
 #' @param print Logical. If `TRUE` (default), prints a concise terminal report and
-#'   the GitHub Issue URL (`https://github.com/BRAN-Org/bibliolatam/issues/new`).
+#'   the GitHub Issue URL (`https://github.com/BRAN-Org/bibliolatam/issues`).
 #' @return Invisibly returns a list with elements `run`, `issue_markdown`, `copied`,
 #'   `log_file`, and `issue_url`.
 #' @export
 #' @examples
-#' bibliolatam_last_run(copy = FALSE)
-bibliolatam_last_run <- function(copy = TRUE, print = TRUE) {
+#' bibliolatam_last_run()
+bibliolatam_last_run <- function(copy = FALSE, print = TRUE) {
   run <- bl_diag_load_last()
-  issue_url <- "https://github.com/BRAN-Org/bibliolatam/issues/new"
+  issue_url <- "https://github.com/BRAN-Org/bibliolatam/issues"
   log_file <- file.path(bl_diag_dir(), "last_run.log")
 
   if (is.null(run)) {
@@ -370,6 +371,8 @@ bibliolatam_last_run <- function(copy = TRUE, print = TRUE) {
       } else {
         cat("[INFO] Area de transferencia indisponivel neste terminal; copie o bloco acima.\n")
       }
+    } else {
+      cat("[DICA] Use bibliolatam_last_run(copy = TRUE) em sessao interativa para copiar para a area de transferencia.\n")
     }
     cat("============================================================\n\n")
   }

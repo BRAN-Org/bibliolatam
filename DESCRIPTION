@@ -25,6 +25,8 @@ Roxygen: list(markdown = TRUE)
 URL: https://github.com/BRAN-Org/bibliolatam,
     https://doi.org/10.5281/zenodo.23623700
 BugReports: https://github.com/BRAN-Org/bibliolatam/issues
+Depends: 
+    R (>= 4.0.0)
 Imports: 
     jsonlite,
     utils,
