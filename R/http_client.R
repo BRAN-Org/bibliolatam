@@ -139,7 +139,7 @@ bl_http_get_text <- function(url,
 
 #' Concurrent HTTP GET Batch Using curl Multi-Pool with Sequential Retry Fallback
 #'
-#' Retries only failed URLs sequentially via [bl_http_get_text()] so transient
+#' Retries only failed URLs sequentially via `bl_http_get_text()` so transient
 #' `HTTP 429` or timeout responses do not silently drop ISSN batches.
 #'
 #' @param urls Character vector of URLs.
