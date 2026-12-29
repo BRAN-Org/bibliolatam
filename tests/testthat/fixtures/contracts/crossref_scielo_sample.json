@@ -1,0 +1,308 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message": {
+    "total-results": 2,
+    "items": [
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              10,
+              6
+            ]
+          ],
+          "date-time": "2026-10-06T14:22:20Z",
+          "timestamp": 1791296540417,
+          "version": "4.1.0"
+        },
+        "reference-count": 41,
+        "publisher": "FapUNIFESP (SciELO)",
+        "issue": "2",
+        "content-domain": {
+          "domain": [],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Hist. cienc. saude-Manguinhos"
+        ],
+        "published-print": {
+          "date-parts": [
+            [
+              2013,
+              6
+            ]
+          ]
+        },
+        "abstract": "<jats:p>Analisa os congressos sanit\u00e1rios internacionais que aconteceram na Am\u00e9rica do Sul em 1873 e 1887, e que envolveram o Imp\u00e9rio do Brasil e as Rep\u00fablicas da Argentina e do Uruguai, numa perspectiva de integra\u00e7\u00e3o a eventos similares ocorridos na Europa e na Am\u00e9rica do Norte a partir da segunda metade do s\u00e9culo XIX. Discutem-se os interesses dos pa\u00edses envolvidos no que se refere \u00e0s rela\u00e7\u00f5es comerciais e ao fluxo imigrat\u00f3rio europeu, diretamente atingidos pelas epidemias, e apontam-se as repercuss\u00f5es desses acordos sanit\u00e1rios nos demais pa\u00edses do continente americano. As conven\u00e7\u00f5es sanit\u00e1rias americanas do final do s\u00e9culo XIX representaram as primeiras iniciativas do continente para solucionar os problemas de sa\u00fade p\u00fablica internacional.</jats:p>",
+        "DOI": "10.1590/s0104-597020130002000004",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2013,
+              8,
+              16
+            ]
+          ],
+          "date-time": "2013-08-16T12:38:36Z",
+          "timestamp": 1376656716000
+        },
+        "page": "411-434",
+        "source": "Crossref",
+        "is-referenced-by-count": 5,
+        "title": [
+          "Poder e saude na America do Sul: os congressos sanitarios internacionais, 1870-1889"
+        ],
+        "prefix": "10.1590",
+        "volume": "20",
+        "author": [
+          {
+            "given": "Cleide de Lima",
+            "family": "Chaves",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "Universidade Estadual do Sudoeste da Bahia, Brasil"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "member": "530",
+        "reference": [
+          {
+            "key": "ref1",
+            "series-title": "Das cordilheiras dos Andes \u00e0 Isla de Cuba, passando pelo Brasil: os Congressos M\u00e9dicos Latino-Americanos e Brasileiros (1888-1929)",
+            "author": "ALMEIDA Marta de",
+            "year": "2003"
+          },
+          {
+            "issue": "2",
+            "key": "ref2",
+            "article-title": "Resignificando los conceptos de la higiene: el surgimiento de una autoridad sanitaria en el Buenos Aires de los a\u00f1os 80",
+            "volume": "6",
+            "author": "ALVAREZ Adriana",
+            "year": "1999",
+            "journal-title": "Hist\u00f3ria, Ci\u00eancias, Sa\u00fade - Manguinhos"
+          }
+        ],
+        "container-title": [
+          "Hist\u00f3ria, Ci\u00eancias, Sa\u00fade-Manguinhos"
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2022,
+              3,
+              4
+            ]
+          ],
+          "date-time": "2022-03-04T00:14:22Z",
+          "timestamp": 1646352862000
+        },
+        "score": 13.238642,
+        "resource": {
+          "primary": {
+            "URL": "http://www.scielo.br/scielo.php?script=sci_arttext&pid=S0104-59702013000200411&lng=pt&tlng=pt"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2013,
+              6
+            ]
+          ]
+        },
+        "references-count": 41,
+        "journal-issue": {
+          "issue": "2",
+          "published-print": {
+            "date-parts": [
+              [
+                2013,
+                6
+              ]
+            ]
+          }
+        },
+        "alternative-id": [
+          "S0104-59702013000200411"
+        ],
+        "URL": "https://doi.org/10.1590/s0104-597020130002000004",
+        "ISSN": [
+          "0104-5970"
+        ],
+        "issn-type": [
+          {
+            "value": "0104-5970",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2013,
+              6
+            ]
+          ]
+        }
+      },
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2022,
+              3,
+              29
+            ]
+          ],
+          "date-time": "2022-03-29T20:09:22Z",
+          "timestamp": 1648584562575
+        },
+        "reference-count": 9,
+        "publisher": "FapUNIFESP (SciELO)",
+        "issue": "suppl 1",
+        "content-domain": {
+          "domain": [],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Hist. cienc. saude-Manguinhos"
+        ],
+        "published-print": {
+          "date-parts": [
+            [
+              2013,
+              11,
+              30
+            ]
+          ]
+        },
+        "DOI": "10.1590/s0104-59702013000400023",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2014,
+              1,
+              16
+            ]
+          ],
+          "date-time": "2014-01-16T13:28:37Z",
+          "timestamp": 1389878917000
+        },
+        "page": "1430-1433",
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "Ideologia e formacao de trabalhadores tecnicos em saude no Brasil e no Mercosul"
+        ],
+        "prefix": "10.1590",
+        "volume": "20",
+        "author": [
+          {
+            "given": "Paulo Henrique de Almeida",
+            "family": "Rodrigues",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "Universidade do Estado do Rio de Janeiro"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "member": "530",
+        "reference": [
+          {
+            "key": "ref1",
+            "series-title": "As refer\u00eancias da pedagogia das compet\u00eancias",
+            "author": "ARAUJO Ronaldo M.L."
+          },
+          {
+            "key": "ref2",
+            "series-title": "Ci\u00eancias da natureza, matem\u00e1tica e suas tecnologias (Orienta\u00e7\u00f5es curriculares para o ensino m\u00e9dio, v. 2)",
+            "year": "2006"
+          }
+        ],
+        "container-title": [
+          "Hist\u00f3ria, Ci\u00eancias, Sa\u00fade-Manguinhos"
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2017,
+              5,
+              27
+            ]
+          ],
+          "date-time": "2017-05-27T13:18:52Z",
+          "timestamp": 1495891132000
+        },
+        "score": 13.073966,
+        "resource": {
+          "primary": {
+            "URL": "http://www.scielo.br/scielo.php?script=sci_arttext&pid=S0104-59702013000501430&lng=pt&tlng=pt"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2013,
+              11,
+              30
+            ]
+          ]
+        },
+        "references-count": 9,
+        "journal-issue": {
+          "issue": "suppl 1",
+          "published-print": {
+            "date-parts": [
+              [
+                2013,
+                11,
+                30
+              ]
+            ]
+          }
+        },
+        "alternative-id": [
+          "S0104-59702013000501430"
+        ],
+        "URL": "https://doi.org/10.1590/s0104-59702013000400023",
+        "ISSN": [
+          "0104-5970"
+        ],
+        "issn-type": [
+          {
+            "value": "0104-5970",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2013,
+              11,
+              30
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

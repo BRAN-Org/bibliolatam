@@ -1,0 +1,763 @@
+{
+  "meta": {
+    "count": 2,
+    "next_cursor": null
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W1494154831",
+      "doi": null,
+      "title": "Educaci\u00f3n emocional en la Educaci\u00f3n Primaria: Curriculo y Pr\u00e1ctica; La",
+      "publication_year": 2003,
+      "language": "es",
+      "type": "dissertation",
+      "cited_by_count": 95,
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5168827748",
+            "display_name": "Maria Mireya Abarca Castillo",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I71999127",
+              "display_name": "Universitat de Barcelona",
+              "ror": "https://ror.org/021018s57",
+              "country_code": "ES",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I71999127"
+              ]
+            }
+          ],
+          "countries": [
+            "ES"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Abarca Castillo, Maria Mireya",
+          "raw_affiliation_strings": [
+            "Universitat de Barcelona"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Universitat de Barcelona",
+              "institution_ids": [
+                "https://openalex.org/I71999127"
+              ]
+            }
+          ]
+        }
+      ],
+      "primary_location": {
+        "id": "pmh:oai:dnet:tdr_________::1b4b9fd7322c143b0af597a77d9d2d00",
+        "doi": null,
+        "is_oa": true,
+        "landing_page_url": "http://hdl.handle.net/10803/2349",
+        "pdf_url": "https://www.tdx.cat/bitstream/10803/2349/5/04.MMAC_ANEXOS.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306402641",
+          "display_name": "LA Referencia (Red Federada de Repositorios Institucionales de Publicaciones Cient\u00edficas)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4383465926",
+          "host_organization_name": "LA Referencia",
+          "host_organization_lineage": [
+            "https://openalex.org/I4383465926"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "TDX (Tesis Doctorals en Xarxa)",
+        "raw_type": "info:eu-repo/semantics/doctoralThesis"
+      },
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://www.tdx.cat/bitstream/10803/2349/5/04.MMAC_ANEXOS.pdf",
+        "any_repository_has_fulltext": true
+      },
+      "concepts": [
+        {
+          "id": "https://openalex.org/C15708023",
+          "wikidata": "https://www.wikidata.org/wiki/Q80083",
+          "display_name": "Humanities",
+          "level": 1,
+          "score": 0.7721521854400635
+        },
+        {
+          "id": "https://openalex.org/C138885662",
+          "wikidata": "https://www.wikidata.org/wiki/Q5891",
+          "display_name": "Philosophy",
+          "level": 0,
+          "score": 0.33594778180122375
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/emotional-education",
+          "display_name": "emotional education",
+          "score": 0.9929999709129333
+        },
+        {
+          "id": "https://openalex.org/keywords/primary-education",
+          "display_name": "primary education",
+          "score": 0.8849999904632568
+        },
+        {
+          "id": "https://openalex.org/keywords/curriculum",
+          "display_name": "course program",
+          "score": 0.7089999914169312
+        }
+      ],
+      "abstract_inverted_index": {
+        "Este": [
+          0,
+          452
+        ],
+        "estudio": [
+          1
+        ],
+        "analiza": [
+          2,
+          485
+        ],
+        "y": [
+          3,
+          20,
+          47,
+          67,
+          71,
+          82,
+          87,
+          171,
+          176,
+          199,
+          221,
+          226,
+          238,
+          266,
+          277,
+          331,
+          352,
+          400,
+          486
+        ],
+        "contrasta": [
+          4
+        ],
+        "la": [
+          5,
+          13,
+          22,
+          26,
+          60,
+          72,
+          80,
+          112,
+          117,
+          140,
+          143,
+          157,
+          191,
+          222,
+          233,
+          257,
+          264,
+          285,
+          288,
+          303,
+          332,
+          339,
+          346,
+          362,
+          366,
+          375,
+          383,
+          386,
+          401,
+          408,
+          446,
+          474,
+          488,
+          491,
+          495
+        ],
+        "presencia": [
+          6
+        ],
+        "de": [
+          7,
+          12,
+          25,
+          38,
+          49,
+          52,
+          77,
+          84,
+          108,
+          133,
+          145,
+          159,
+          165,
+          184,
+          186,
+          194,
+          206,
+          219,
+          224,
+          275,
+          280,
+          302,
+          312,
+          320,
+          334,
+          338,
+          348,
+          365,
+          377,
+          379,
+          385,
+          398,
+          410,
+          425,
+          432,
+          459,
+          476,
+          490,
+          508,
+          510,
+          518
+        ],
+        "los": [
+          8,
+          50,
+          163,
+          166,
+          217,
+          245,
+          259,
+          300,
+          324,
+          479
+        ],
+        "aspectos": [
+          9,
+          462,
+          480
+        ],
+        "m\u00e1s": [
+          10
+        ],
+        "relevantes": [
+          11
+        ],
+        "Educaci\u00f3n": [
+          14,
+          399
+        ],
+        "Emocional": [
+          15
+        ],
+        "en": [
+          16,
+          21,
+          63,
+          244,
+          256,
+          295,
+          309,
+          317,
+          323,
+          345,
+          389,
+          429,
+          449,
+          494,
+          503,
+          516
+        ],
+        "el": [
+          17,
+          55,
+          64,
+          104,
+          137,
+          196,
+          214,
+          272,
+          293,
+          310,
+          318,
+          329,
+          356,
+          371,
+          390,
+          396,
+          404,
+          418,
+          422,
+          436,
+          450,
+          504
+        ],
+        "dise\u00f1o": [
+          18,
+          372,
+          391,
+          419
+        ],
+        "curricular": [
+          19,
+          392,
+          420
+        ],
+        "pr\u00e1ctica": [
+          23,
+          340,
+          367,
+          496
+        ],
+        "educativa": [
+          24,
+          114,
+          341
+        ],
+        "educaci\u00f3n": [
+          27,
+          304,
+          313,
+          321,
+          387,
+          447,
+          492
+        ],
+        "primaria,": [
+          28
+        ],
+        "para": [
+          29,
+          444,
+          472
+        ],
+        "lo": [
+          30
+        ],
+        "cual": [
+          31
+        ],
+        "se": [
+          32,
+          58,
+          155,
+          230,
+          240,
+          251,
+          254,
+          290,
+          307,
+          354,
+          381,
+          440,
+          484,
+          514
+        ],
+        "establecieron": [
+          33
+        ],
+        "cinco": [
+          34
+        ],
+        "ejes": [
+          35
+        ],
+        "b\u00e1sicos:": [
+          36
+        ],
+        "surgimiento": [
+          37
+        ],
+        "las": [
+          39,
+          134,
+          150,
+          182,
+          278,
+          349,
+          470,
+          506,
+          511
+        ],
+        "emociones,": [
+          40
+        ],
+        "reactividad": [
+          41
+        ],
+        "emocional,": [
+          42,
+          44,
+          98,
+          110,
+          439
+        ],
+        "expresi\u00f3n": [
+          43
+        ],
+        "conciencia": [
+          45
+        ],
+        "emocional": [
+          46,
+          62,
+          161,
+          208,
+          305,
+          322,
+          364,
+          388,
+          493
+        ],
+        "generaci\u00f3n": [
+          48
+        ],
+        "procesos": [
+          51,
+          218
+        ]
+      },
+      "referenced_works": [
+        "https://openalex.org/W2171666",
+        "https://openalex.org/W4698492"
+      ]
+    },
+    {
+      "id": "https://openalex.org/W2542251843",
+      "doi": null,
+      "title": "Educaci\u00f3n emocional en Educaci\u00f3n infantil",
+      "publication_year": 2016,
+      "language": "es",
+      "type": "dissertation",
+      "cited_by_count": 0,
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5007566698",
+            "display_name": "Jennifer Jorge Sanfiel",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I158438070",
+              "display_name": "Universidad de La Laguna",
+              "ror": "https://ror.org/01r9z8p25",
+              "country_code": "ES",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I158438070"
+              ]
+            }
+          ],
+          "countries": [
+            "ES"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Jennifer Jorge Sanfiel",
+          "raw_affiliation_strings": [
+            "Universidad de La Laguna"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Universidad de La Laguna",
+              "institution_ids": [
+                "https://openalex.org/I158438070"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5027458506",
+            "display_name": "Lidia del Mar Barroso Reyes",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [],
+          "countries": [],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lidia del Mar Barroso Reyes",
+          "raw_affiliation_strings": [],
+          "raw_orcid": null,
+          "affiliations": []
+        }
+      ],
+      "primary_location": {
+        "id": "pmh:oai:riull.ull.es:915/2694",
+        "doi": null,
+        "is_oa": true,
+        "landing_page_url": "http://riull.ull.es/xmlui/handle/915/2694",
+        "pdf_url": "https://riull.ull.es/xmlui/bitstream/915/2694/1/EDUCACION%20EMOCIONAL%20EN%20EDUCACION%20INFANTIL.pdf",
+        "source": {
+          "id": "https://openalex.org/S7407148570",
+          "display_name": "RIULL (Universidad de La Laguna)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I158438070",
+          "host_organization_name": "Universidad de La Laguna",
+          "host_organization_lineage": [
+            "https://openalex.org/I158438070"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by-nc-nd",
+        "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "info:eu-repo/semantics/bachelorThesis"
+      },
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://riull.ull.es/xmlui/bitstream/915/2694/1/EDUCACION%20EMOCIONAL%20EN%20EDUCACION%20INFANTIL.pdf",
+        "any_repository_has_fulltext": true
+      },
+      "concepts": [
+        {
+          "id": "https://openalex.org/C15708023",
+          "wikidata": "https://www.wikidata.org/wiki/Q80083",
+          "display_name": "Humanities",
+          "level": 1,
+          "score": 0.4805772304534912
+        },
+        {
+          "id": "https://openalex.org/C15744967",
+          "wikidata": "https://www.wikidata.org/wiki/Q9418",
+          "display_name": "Psychology",
+          "level": 0,
+          "score": 0.44202062487602234
+        },
+        {
+          "id": "https://openalex.org/C142362112",
+          "wikidata": "https://www.wikidata.org/wiki/Q735",
+          "display_name": "Art",
+          "level": 0,
+          "score": 0.33976173400878906
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/emotional-education",
+          "display_name": "emotional education",
+          "score": 0.9990000128746033
+        },
+        {
+          "id": "https://openalex.org/keywords/early-childhood-education",
+          "display_name": "early childhood education",
+          "score": 0.9919999837875366
+        },
+        {
+          "id": "https://openalex.org/keywords/second-cycle-of-early-childhood-education",
+          "display_name": "second cycle of early childhood education",
+          "score": 0.847000002861023
+        }
+      ],
+      "abstract_inverted_index": {
+        "realizar\u00e1n": [
+          0
+        ],
+        "un": [
+          1,
+          38,
+          90
+        ],
+        "trabajo": [
+          2
+        ],
+        "de": [
+          3,
+          5,
+          7,
+          22,
+          37,
+          42,
+          53,
+          70,
+          78,
+          94,
+          112
+        ],
+        "fin": [
+          4
+        ],
+        "grado": [
+          6
+        ],
+        "la": [
+          8,
+          13,
+          17,
+          32,
+          59,
+          71,
+          100,
+          110,
+          130
+        ],
+        "modalidad": [
+          9
+        ],
+        "profesionalizador,": [
+          10
+        ],
+        "bas\u00e1ndose": [
+          11
+        ],
+        "en": [
+          12,
+          45,
+          75,
+          99
+        ],
+        "educaci\u00f3n": [
+          14,
+          23,
+          60,
+          97
+        ],
+        "emocional,": [
+          15
+        ],
+        "para": [
+          16,
+          30,
+          67,
+          118,
+          129
+        ],
+        "etapa": [
+          18
+        ],
+        "del": [
+          19,
+          34,
+          107
+        ],
+        "segundo": [
+          20
+        ],
+        "ciclo": [
+          21
+        ],
+        "infantil,": [
+          24
+        ],
+        "las": [
+          25,
+          63
+        ],
+        "actividades": [
+          26
+        ],
+        "han": [
+          27
+        ],
+        "sido": [
+          28
+        ],
+        "realizadas": [
+          29
+        ],
+        "que": [
+          31,
+          44,
+          74,
+          101,
+          119
+        ],
+        "duraci\u00f3n": [
+          33
+        ],
+        "proyecto": [
+          35
+        ],
+        "sea": [
+          36
+        ],
+        "curso": [
+          39
+        ],
+        "escolar": [
+          40
+        ],
+        "entero,": [
+          41
+        ],
+        "modo": [
+          43
+        ],
+        "cada": [
+          46
+        ],
+        "semana": [
+          47
+        ],
+        "se": [
+          48
+        ],
+        "llevar\u00e1n": [
+          49
+        ],
+        "a": [
+          50
+        ],
+        "cabo": [
+          51
+        ],
+        "m\u00e1s": [
+          52,
+          65
+        ],
+        "una": [
+          54,
+          96,
+          127
+        ]
+      },
+      "referenced_works": []
+    }
+  ]
+}

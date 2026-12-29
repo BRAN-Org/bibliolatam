@@ -28,27 +28,27 @@ Planejamento baseado na auditoria pós-`v1.1.0` (merge/arquitetura, suporte mult
 - [x] Migrar os conectores OpenAlex (`download_dialnet()` e `download_teseo()`) de paginação por `page` (cap de 10.000 resultados no OpenAlex) para paginação por cursor (`cursor=*` -> `meta$next_cursor`) e adicionar pushdown nativo `language:`.
 
 ### Etapa 3 — Extração Única de Guardrails no Merge & Normalização Canônica de `DT`
-- [ ] Extrair helper único `apply_guardrails(i, cand_indices, ctx)` para unificar as regras de conflito de DOI, incompatibilidade de `DT`, janela de ano (`PY`), partes/volumes/séries, colisão `PT <-> ES` e compatibilidade de sobrenomes, eliminando a duplicação atual entre os estágios de título e estrutural em `deduplicate_internal()` (~400 linhas) e `merge_bibliolatam()`.
-- [ ] Normalizar canonicamente `DT` na entrada antes dos guardrails (`"Tese"`, `"doctoralThesis"`, `"Dissertação"`, `"article"`, etc. -> `"THESIS"`, `"DISSERTATION"`, `"ARTICLE"` em inglês maiúsculo), impedindo que saídas não-normalizadas de parsers escapem do bloqueio documental.
+- [x] Extrair helper único `apply_merge_guardrails(i, cand_indices, ctx1, ctx2)` (`R/merge_dedup.R`) para unificar as regras de conflito de DOI, incompatibilidade de `DT`, janela de ano (`PY`), partes/volumes/séries e colisão `PT <-> ES`, eliminando os blocos duplicados entre os estágios de título e estrutural.
+- [x] Normalizar canonicamente `DT` na entrada antes dos guardrails (`normalize_doc_type_token()` em `R/merge_normalize.R`: `"Tese"`, `"doctoralThesis"`, `"Dissertação"`, `"article"`, `"journal-article"`, etc. -> `"THESIS"`, `"DISSERTATION"`, `"ARTICLE"`).
 
 ### Etapa 4 — Modularização de Arquivos Grandes & Blocking Sub-Quadrático
-- [ ] Dividir `R/merge_bibliolatam.R` (1.322 linhas) em:
-  - `R/merge_normalize.R` (helpers de normalização de DOI, título, autor, `DT` e acentos)
-  - `R/merge_dedup.R` (`apply_guardrails`, blocking, `deduplicate_internal`, `merge_bibliolatam`)
-  - `R/merge_fuse.R` (fusão de metadados)
-- [ ] Modularizar `R/shiny_omnisearch.R` (2.602 linhas), extraindo a etapa `Qualidade & PRISMA-S`, gráficos de síntese e modais de exportação para submódulos `R/mod_omnisearch_*.R`.
-- [ ] Implementar *blocking* pré-loop por `(ano_bucket, primeira_palavra_significativa)` (com suporte aos segmentos de títulos bilíngues) para evitar varredura $O(n^2)$ em corpora com dezenas de milhares de registros.
+- [x] Dividir `R/merge_bibliolatam.R` (1.300 -> ~200 linhas) em:
+  - `R/merge_normalize.R` (normalização de DOI, título, autor, `DT`, bucket por ano e índice invertido)
+  - `R/merge_dedup.R` (`apply_merge_guardrails`, lookup `O(1)` por hash e `resolve_duplicate_pairs`)
+  - `R/merge_fuse.R` (fusão de metadados com prioridade por fonte e regeneração de `SR`)
+- [x] Modularizar `R/shiny_omnisearch.R` (2.617 -> 762 linhas) em 6 submódulos server (`R/mod_omnisearch_sessions.R`, `query.R`, `insights.R`, `screening.R`, `table.R`, `exports.R`) e dividir `components.css` (2.612 -> 627 linhas) em `sidebar.css`, `inspector.css`, `modals.css` e `components.css`.
+- [x] Implementar *blocking* pré-loop por hash (DOI e `(VL, BP)`), bucket de ano `+- 1` e índice invertido de tokens para corpora grandes.
 
 ### Etapa 5 — Fusão de Metadados com Prioridade por Fonte e Completude
-- [ ] Substituir a fusão ingênua em `R/merge_fuse.R` ("apenas preenche campo vazio + união de `CR` e `DE`") por fusão guiada por prioridade de fonte e completude de metadados (ex.: priorizar `AB`, `SO`, `VL`/`IS`/`BP`/`EP` e `C1` estruturados de SciELO/Crossref sobre metadados rasos de repositórios, escolhendo o `C1`/`AB` mais completo em caso de empate).
+- [x] Substituir a fusão ingênua em `R/merge_fuse.R` por fusão guiada por prioridade de fonte (`scielo > spell > redalyc > dialnet > teseo > bdtd > lareferencia > oasisbr`) e completude de metadados (`AB`, `C1`, `RP`, `TC`, `TI`, `SO`, `VL`, `IS`, `BP`, `EP`, união case-insensitive de `CR`/`DE`/`ID`).
 
 ### Etapa 6 — Testes de Contrato Offline, Monitor Semanal de APIs na CI & Check Pré-CRAN `1.1.1`
 - [x] Limpar artefatos locais antigos fora de versão (`bibliolatam_0.1.0.9000.tar.gz`, `bibliolatam.Rcheck/` e `..Rcheck/`).
-- [ ] Criar testes de contrato offline por API com fixtures reais gravadas (`httptest2` ou `vcr`/JSON+XML reais) para Crossref/SciELO, Crossref/SPELL, OpenAlex/Dialnet (`S4306401293`), OpenAlex/TESEO e VuFind BDTD/Oasisbr/LA Referencia, permitindo que a CI padrão detecte mudanças de formato sem rede.
-- [ ] Adicionar validação explícita de existência e cobertura dos Source IDs do OpenAlex (ex.: `S4306401293` para Dialnet).
-- [ ] Adicionar workflow agendado semanal (`.github/workflows/api-contract-monitor.yml`) que chama cada API ao vivo e abre issue automática no GitHub caso o schema mude.
-- [ ] Executar `R CMD check --as-cran` limpo para `1.1.1` (gerando `00check.log` atualizado com `gabrielngama@gmail.com`).
-- [ ] Rodar pré-voo no Win-Builder (`R-release` e `R-devel`) e submeter atualização `1.1.1` no CRAN (`cransubmit`).
+- [x] Criar testes de contrato offline por API com fixtures reais gravadas (`tests/testthat/fixtures/contracts/*.json` e `tests/testthat/test-api_contracts.R`) para Crossref/SciELO, Crossref/SPELL, OpenAlex/Dialnet (`S4306401293`), OpenAlex/TESEO e VuFind BDTD/Oasisbr/LA Referencia.
+- [x] Adicionar validação explícita de existência e cobertura do Source ID do OpenAlex (`S4306401293` para Dialnet) no modo live de `test-api_contracts.R`.
+- [x] Adicionar workflow agendado semanal (`.github/workflows/api-contract-monitor.yml`) que chama cada API ao vivo e abre/comenta issue automática no GitHub caso o schema mude.
+- [x] Executar `R CMD check --as-cran` limpo para `1.1.1` na `main` (`0 ERRORS | 0 WARNINGS | 0 NOTES`, tarball `bibliolatam_1.1.1.tar.gz` pronto).
+- [ ] Rodar pré-voo no Win-Builder (`R-release` e `R-devel`) e submeter atualização `1.1.1` no CRAN quando o portal reabrir em 8 de janeiro de 2027.
 
 ## Parsers & Data Adapters
 - [x] SPELL / ANPAD parser (`read_spell`) and Crossref ISSN search client (`download_spell`)
