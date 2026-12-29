@@ -1,0 +1,590 @@
+/* ==========================================================================
+ * bibliolatam UI - Inspector Sheet, Subbar Tabs & Screening Dock
+ * ========================================================================== */
+
+/* Quiet Ghost Pane Toggle & Borderless Inline Subbar View Tabs */
+.bl-ghost-btn {
+  height: 26px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--bl-r-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-sm);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s var(--bl-ease), color 0.14s var(--bl-ease);
+}
+
+.bl-ghost-btn:hover,
+.bl-ghost-btn.is-active {
+  background: var(--bl-hover);
+  color: var(--text-primary);
+}
+
+.bl-ghost-btn.is-icon-only {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+.dw-center-pane.is-insights-view .bl-records-view-part {
+  display: none !important;
+}
+
+.dw-center-pane.is-insights-view #dwInsightsDrawer {
+  display: block !important;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.bl-subview-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.bl-subview-tab {
+  position: relative;
+  height: 100%;
+  padding: 0 9px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-sm);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s var(--bl-ease), border-color 0.14s var(--bl-ease);
+}
+
+.bl-subview-tab:hover {
+  color: var(--text-primary);
+}
+
+.bl-subview-tab.is-active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+  font-weight: 600;
+}
+
+.bl-tab-count {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bl-hover);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-acc-body {
+  display: block;
+  padding: 2px 14px 14px;
+  border-top: none;
+  background: transparent;
+}
+
+.dw-acc-badge {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--bl-r-pill);
+  background: var(--dw-accent-soft);
+  color: var(--dw-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-acc-badge.is-zero {
+  background: var(--bl-sidebar-well);
+  color: var(--text-faint);
+}
+
+/* Step 4 Subtabs (retained for PRISMA-S / R Script switcher) */
+.dw-subtab-btn {
+  height: 100%;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+
+.dw-subtab-btn:last-child {
+  border-right: none;
+}
+
+.dw-subtab-btn:hover {
+  color: var(--text-primary);
+}
+
+.dw-subtab-btn.active {
+  background: var(--card);
+  color: var(--dw-accent);
+  border-bottom-color: var(--dw-accent);
+  font-weight: 600;
+}
+
+/* Segmented Filter Tabs & Metrics Strip */
+.dw-seg-group {
+  display: inline-flex;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+  background: var(--bl-sidebar-well);
+}
+
+.dw-seg-btn {
+  height: 100%;
+  padding: 0 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.14s var(--bl-ease), color 0.14s var(--bl-ease);
+}
+
+.dw-seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.dw-seg-btn.active {
+  background: var(--bl-seg-thumb-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+}
+
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  flex-shrink: 0;
+}
+
+.metric-cell {
+  padding: 7px 12px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-cell:last-child {
+  border-right: none;
+}
+
+.metric-label {
+  font-size: var(--bl-fs-xs);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.metric-number {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--bl-fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inspector Sheet & Highlights */
+mark.hl,
+.hl-inc {
+  background: var(--hl-bg);
+  color: var(--text-primary);
+  border-bottom: 1.5px solid var(--hl-underline);
+  font-weight: 500;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.hl-exc {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--text-primary);
+  border-bottom: 1.5px solid var(--warn-accent);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.dw-insp-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.bl-insp-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bl-insp-eyebrow-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bl-insp-submeta {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.dw-insp-title {
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+
+.dw-insp-meta {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.38rem 0.65rem;
+  font-size: var(--bl-fs-sm);
+  line-height: 1.45;
+  padding: 0.72rem 0.85rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.dw-insp-meta-lbl {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.dw-insp-meta-val {
+  color: var(--text-primary);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.bl-insp-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bl-insp-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--dw-accent) !important;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: border-color 0.14s var(--bl-ease), background-color 0.14s var(--bl-ease);
+}
+
+.bl-insp-link-pill:hover {
+  border-color: var(--dw-accent);
+  background: var(--dw-accent-soft);
+}
+
+.bl-insp-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--bl-sidebar-well);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-insp-abstract {
+  font-size: 0.92rem;
+  line-height: 1.66;
+  color: var(--text-body);
+  padding: 0.85rem 0.95rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  white-space: pre-line;
+}
+
+.dw-kw-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dw-kw-chip {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.35;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--bl-r-pill);
+  background: var(--card);
+  color: var(--text-body);
+}
+
+.bl-insp-refs-details {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 8px 11px;
+}
+
+.bl-insp-refs-details summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-body);
+  user-select: none;
+}
+
+.bl-insp-refs-details ol {
+  margin: 8px 0 2px;
+  padding-left: 18px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.bl-insp-fields-bar {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.bl-field-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  cursor: help;
+  user-select: none;
+  outline: none;
+  transition: background-color 0.14s var(--bl-ease);
+}
+
+.bl-field-check:hover,
+.bl-field-check:focus {
+  background: var(--bl-sidebar-well);
+}
+
+.bl-field-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+  border: 1.5px solid var(--bl-border-strong);
+  background: var(--card);
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: background-color 0.14s var(--bl-ease), border-color 0.14s var(--bl-ease);
+}
+
+.bl-field-check.is-checked .bl-field-box {
+  background: var(--bl-success);
+  border-color: var(--bl-success);
+}
+
+.bl-field-box .bl-ico {
+  stroke-width: 2.8;
+}
+
+.bl-field-code {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.bl-field-check.is-checked .bl-field-code {
+  color: var(--text-primary);
+}
+
+.bl-field-tip {
+  width: 224px;
+  padding: 8px 10px;
+}
+
+.bl-field-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  font-size: 0.74rem;
+}
+
+.bl-field-tip-head strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bl-field-tip-st {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.bl-field-tip-st.is-ok {
+  background: rgba(52, 199, 89, 0.22);
+  color: #6ee78f;
+}
+
+.bl-field-tip-st.is-miss {
+  background: rgba(255, 255, 255, 0.14);
+  color: #d4d4d8;
+}
+
+.bl-field-tip-desc {
+  display: block;
+  color: #d4d4d8;
+  font-size: 0.72rem;
+  line-height: 1.38;
+}
+
+/* Right Inspector Bottom Screening Dock */
+.bl-insp-dock {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bl-sidebar-bg);
+  flex-shrink: 0;
+}
+
+.bl-triage-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bl-sidebar-well);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.bl-triage-btn {
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent !important;
+  border-radius: 6.5px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-muted) !important;
+  font-family: var(--font-sans);
+  font-size: var(--bl-fs-xs);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: background-color 0.14s var(--bl-ease), color 0.14s var(--bl-ease), box-shadow 0.14s var(--bl-ease);
+}
+
+.bl-triage-btn:hover {
+  color: var(--text-primary) !important;
+}
+
+#omniSideIncludeBtn.is-active {
+  background: var(--bl-seg-thumb-bg) !important;
+  color: #1f7a38 !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+#omniSideMaybeBtn.is-active {
+  background: var(--bl-seg-thumb-bg) !important;
+  color: #b25e09 !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+#omniSideExcludeBtn.is-active {
+  background: var(--bl-seg-thumb-bg) !important;
+  color: #c62828 !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+[data-theme="dark"] #omniSideIncludeBtn.is-active {
+  color: #6ee79a !important;
+}
+
+[data-theme="dark"] #omniSideMaybeBtn.is-active {
+  color: #ffd080 !important;
+}
+
+[data-theme="dark"] #omniSideExcludeBtn.is-active {
+  color: #ff9e98 !important;
+}
+
+.bl-insp-dock-fields .form-control {
+  height: 32px !important;
+  min-height: 32px !important;
+  font-size: var(--bl-fs-xs);
+}
+
