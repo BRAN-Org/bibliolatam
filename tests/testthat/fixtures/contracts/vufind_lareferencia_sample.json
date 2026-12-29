@@ -1,0 +1,80 @@
+{
+  "resultCount": 2,
+  "status": "OK",
+  "records": [
+    {
+      "title": "Salud, Salud Reproductiva y Mujer",
+      "authors": {
+        "primary": {
+          "Santiso G., Roberto": {
+            "role": [
+              "author"
+            ]
+          }
+        },
+        "secondary": [],
+        "corporate": []
+      },
+      "publicationDates": [
+        "2017"
+      ],
+      "institutions": [
+        "Universidad Nacional de Costa Rica"
+      ],
+      "formats": [
+        "article"
+      ],
+      "summary": [
+        "La salud forma parte inherente del bienestar del ser humano y es pilar fundamental para el desarrollo de los pueblos. La falta de salud le impide al individuo, parcial o totalmente, participar en los diferentes procesos sociales y econ\u00f3micos. Las enfermedades cr\u00f3nicas debilitantes frecuentemente ocasionan problemas de aprendizaje que resultan en menores posibilidades de acceder a niveles educativos superiores y a la capacidad de adiestrarse y prepararse para la vida productiva y para ocupar empleos mejor calidicados."
+      ],
+      "subjects": [],
+      "urls": [
+        {
+          "url": "https://www.revistas.una.ac.cr/index.php/tdna/article/view/9355",
+          "desc": "https://www.revistas.una.ac.cr/index.php/tdna/article/view/9355"
+        }
+      ],
+      "id": "CR_47e9e0b523088d47de081537e9722973",
+      "languages": [
+        "spa"
+      ]
+    },
+    {
+      "title": "Salud, Salud Reproductiva y Mujer",
+      "authors": {
+        "primary": {
+          "Santiso G., Roberto": {
+            "role": [
+              "author"
+            ]
+          }
+        },
+        "secondary": [],
+        "corporate": []
+      },
+      "publicationDates": [
+        "2017"
+      ],
+      "institutions": [
+        "Universidad Nacional de Costa Rica"
+      ],
+      "formats": [
+        "article"
+      ],
+      "summary": [
+        "La salud forma parte inherente del bienestar del ser humano y es pilar fundamental para el desarrollo de los pueblos. La falta de salud le impide al individuo, parcial o totalmente, participar en los diferentes procesos sociales y econ\u00f3micos. Las enfermedades cr\u00f3nicas debilitantes frecuentemente ocasionan problemas de aprendizaje que resultan en menores posibilidades de acceder a niveles educativos superiores y a la capacidad de adiestrarse y prepararse para la vida productiva y para ocupar empleos mejor calidicados."
+      ],
+      "subjects": [],
+      "urls": [
+        {
+          "url": "https://www.revistas.una.ac.cr/index.php/tdna/article/view/9355",
+          "desc": "https://www.revistas.una.ac.cr/index.php/tdna/article/view/9355"
+        }
+      ],
+      "id": "CR_cbc05c37f63a3a52ac2bcea7791c77f7",
+      "languages": [
+        "spa"
+      ]
+    }
+  ]
+}

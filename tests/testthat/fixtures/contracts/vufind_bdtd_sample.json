@@ -1,0 +1,128 @@
+{
+  "resultCount": 2,
+  "status": "OK",
+  "records": [
+    {
+      "title": "Para al\u00e9m da ci\u00eancia: por uma gaia ci\u00eancia",
+      "authors": {
+        "primary": {
+          "Galv\u00e3o, T\u00falio Madson de Oliveira": []
+        },
+        "secondary": [],
+        "corporate": []
+      },
+      "publicationDates": [
+        "2012"
+      ],
+      "institutions": [
+        "UFRN"
+      ],
+      "formats": [
+        "masterThesis"
+      ],
+      "summary": [
+        "Em A gaia ci\u00eancia Nietzsche ir\u00e1 abordar a ci\u00eancia, especificamente a sua finalidade, sob uma perspectiva cr\u00edtica, apontando a necessidade de um conhecimento cient\u00edfico mais humano e menos mecanicista, uma ci\u00eancia mais pr\u00f3xima \u00e0 arte, que ao inv\u00e9s de descobrir verdades, se ocupe em criar novos valores, vis\u00f5es e perspectivas. Ao longo da obra fica evidente a inten\u00e7\u00e3o do fil\u00f3sofo em n\u00e3o apenas criticar a ci\u00eancia, mas tamb\u00e9m, conceber um novo m\u00e9todo, uma nova ci\u00eancia, uma gaya scienza, em alus\u00e3o \u00e0 arte dos trovadores medievais. Objetiva-se, com isso, unir vida e conhecimento como partes constituintes de um mesmo processo, fazendo da busca pelo conhecimento, n\u00e3o apenas um \u00f3cio ou profiss\u00e3o, mas, sobretudo, um meio de vida. Nietzsche anseia por uma ci\u00eancia que n\u00e3o se enquadra nas categorias de verdadeiro ou falso, pois o seu valor \u00e9 diferente do valor da verdade, seu valor maior \u00e9 a m\u00e1xima potencialidade da vida em todos os seus aspectos"
+      ],
+      "subjects": [
+        [
+          "CNPQ::CIENCIAS HUMANAS::FILOSOFIA"
+        ],
+        [
+          "Nietzsche"
+        ],
+        [
+          "gaya scienza"
+        ],
+        [
+          "reason"
+        ],
+        [
+          "truth"
+        ],
+        [
+          "life"
+        ],
+        [
+          "Nietzsche. Gaia ci\u00eancia. Raz\u00e3o. Verdade. vida"
+        ]
+      ],
+      "urls": [
+        {
+          "url": "https://repositorio.ufrn.br/jspui/handle/123456789/16515",
+          "desc": "https://repositorio.ufrn.br/jspui/handle/123456789/16515"
+        }
+      ],
+      "id": "UFRN_b7567ceb4b31ff09fbb1971012bebec0",
+      "languages": [
+        "por"
+      ]
+    },
+    {
+      "title": "Ci\u00eancia como montagem, montagem como ci\u00eancia",
+      "authors": {
+        "primary": {
+          "Fontes, Carlos Henrique Lisboa": []
+        },
+        "secondary": [],
+        "corporate": []
+      },
+      "publicationDates": [
+        "2006"
+      ],
+      "institutions": [
+        "UFRN"
+      ],
+      "formats": [
+        "masterThesis"
+      ],
+      "summary": [
+        "The thesis describes parallel possibilities between the knowledge built in theatre and in Science. The narrative is constructed through a reflexive observation of the process of making a threatical play, specifically O Tempo da Chuva by Grupo Beira de Teatro , in analogy to the process of making a scientific theory, specifically the one described by Werner Heisenberg in his book Physics and Beyond: encounters and conversations . It sets a dialog with authors/actors from various areas of knowledge, such as Edgar Morin, Werner Heisenberg, Ren\u00e9 Descartes, Paul Feyerabend, Paul Caro, Juremir Machado da Silva, Maria da Concei\u00e7\u00e3o de Almeida, Renato Ferracini, among others. It discusses the hypothesis that Science is the process of building and the theatrical process of building a play can also be systematized, likewise science. The thesis defends, as the complexities science may suggest, a method as a strategy. Developed throughout the process, such method could only be verified at the end, when the elements of the setting of atomic physics theories and theatre were correlated. Questions such as: the place of theatre and science in our contemporary society and the political and ethical role of artists and scientists are at the episthemological basis of this narrative which we have started, but it is not even close to a conclusion"
+      ],
+      "subjects": [
+        [
+          "CNPQ::CIENCIAS HUMANAS::SOCIOLOGIA"
+        ],
+        [
+          "Theatre"
+        ],
+        [
+          "Science"
+        ],
+        [
+          "Strategy"
+        ],
+        [
+          "Complexity"
+        ],
+        [
+          "Ethics"
+        ],
+        [
+          "Teatro"
+        ],
+        [
+          "Ci\u00eancia"
+        ],
+        [
+          "Estrat\u00e9gia"
+        ],
+        [
+          "Complexidade"
+        ],
+        [
+          "\u00c9tica"
+        ]
+      ],
+      "urls": [
+        {
+          "url": "https://repositorio.ufrn.br/jspui/handle/123456789/13752",
+          "desc": "https://repositorio.ufrn.br/jspui/handle/123456789/13752"
+        }
+      ],
+      "id": "UFRN_7004320d2606e9214af66846ff2b9e13",
+      "languages": [
+        "por"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "resultCount": 2,
+  "status": "OK",
+  "records": [
+    {
+      "title": "\u201cCi\u00eancia para quem precisa/Ci\u00eancia para quem precisa de ci\u00eancia\u201d",
+      "authors": {
+        "primary": {
+          "Hickel, Eduardo Rodrigues": []
+        },
+        "secondary": [],
+        "corporate": []
+      },
+      "publicationDates": [
+        "2020"
+      ],
+      "institutions": [
+        "EPAGRI"
+      ],
+      "formats": [
+        "article"
+      ],
+      "summary": [],
+      "subjects": [],
+      "urls": [
+        {
+          "url": "https://publicacoes.epagri.sc.gov.br/rac/article/view/778",
+          "desc": "https://publicacoes.epagri.sc.gov.br/rac/article/view/778"
+        }
+      ],
+      "id": "EPAGRI_0d7e164def1a43f2585ba3ea23752d8b",
+      "languages": [
+        "por"
+      ]
+    },
+    {
+      "title": "\u201cCi\u00eancia para quem precisa/Ci\u00eancia para quem precisa de ci\u00eancia\u201d",
+      "authors": {
+        "primary": {
+          "Hickel, Eduardo Rodrigues": []
+        },
+        "secondary": [],
+        "corporate": []
+      },
+      "publicationDates": [
+        "2020"
+      ],
+      "institutions": [
+        "EPAGRI"
+      ],
+      "formats": [
+        "article"
+      ],
+      "summary": [],
+      "subjects": [],
+      "urls": [
+        {
+          "url": "https://publicacoes.epagri.sc.gov.br/rac/article/view/778",
+          "desc": "https://publicacoes.epagri.sc.gov.br/rac/article/view/778"
+        }
+      ],
+      "id": "EPAGRI_469419c15431da63b02def40fd1df2d7",
+      "languages": [
+        "por"
+      ]
+    }
+  ]
+}

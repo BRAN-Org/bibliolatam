@@ -1,0 +1,492 @@
+{
+  "meta": {
+    "count": 2,
+    "next_cursor": null
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W1520188916",
+      "doi": null,
+      "title": "\"Educaci\u00f3n inclusiva: Un modelo de educaci\u00f3n para todos\"",
+      "publication_year": 2010,
+      "language": "es",
+      "type": "article",
+      "cited_by_count": 347,
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5063108169",
+            "display_name": "Carlos Parra Duss\u00e1n",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-3943-5821",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-3943-5821"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I50357001",
+              "display_name": "Universidad Carlos III de Madrid",
+              "ror": "https://ror.org/03ths8210",
+              "country_code": "ES",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I50357001"
+              ]
+            }
+          ],
+          "countries": [
+            "ES"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Carlos Parra Duss\u00e1n",
+          "raw_affiliation_strings": [
+            "Universidad Carlos III de Madrid, Madrid, Espa\u00f1a"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Universidad Carlos III de Madrid, Madrid, Espa\u00f1a",
+              "institution_ids": [
+                "https://openalex.org/I50357001"
+              ]
+            }
+          ]
+        }
+      ],
+      "primary_location": {
+        "id": "pmh:oai:dialnet.unirioja.es:ART0000449743",
+        "doi": null,
+        "is_oa": false,
+        "landing_page_url": "https://dialnet.unirioja.es/servlet/oaiart?codigo=3777544",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306401293",
+          "display_name": "Dialnet (Universidad de la Rioja)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I168974976",
+          "host_organization_name": "Universidad de La Rioja",
+          "host_organization_lineage": [
+            "https://openalex.org/I168974976"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "ISEES: Inclusi\u00f3n Social y Equidad en la Educaci\u00f3n Superior, ISSN 0718-5707, N\u00ba. 8, 2010 (Ejemplar dedicado a: Reconocimiento de la diversidad, pr\u00e1cticas y retos educativos en la Educaci\u00f3n Superior), pags. 73-84",
+        "raw_type": "text (article)"
+      },
+      "open_access": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "concepts": [
+        {
+          "id": "https://openalex.org/C15708023",
+          "wikidata": "https://www.wikidata.org/wiki/Q80083",
+          "display_name": "Humanities",
+          "level": 1,
+          "score": 0.5779825448989868
+        },
+        {
+          "id": "https://openalex.org/C17744445",
+          "wikidata": "https://www.wikidata.org/wiki/Q36442",
+          "display_name": "Political science",
+          "level": 0,
+          "score": 0.5613667368888855
+        },
+        {
+          "id": "https://openalex.org/C138885662",
+          "wikidata": "https://www.wikidata.org/wiki/Q5891",
+          "display_name": "Philosophy",
+          "level": 0,
+          "score": 0.33059000968933105
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/inclusive-education",
+          "display_name": "inclusive education",
+          "score": 1.0
+        },
+        {
+          "id": "https://openalex.org/keywords/un-convention-on-the-rights-of-persons-with-disabilities",
+          "display_name": "Convention on the Rights of Persons with Disabilities",
+          "score": 0.8510000109672546
+        },
+        {
+          "id": "https://openalex.org/keywords/right-to-education",
+          "display_name": "right to education",
+          "score": 0.9649999737739563
+        }
+      ],
+      "abstract_inverted_index": {
+        "Este": [
+          0
+        ],
+        "articulo": [
+          1,
+          80
+        ],
+        "es": [
+          2
+        ],
+        "resultado": [
+          3
+        ],
+        "del": [
+          4,
+          26,
+          79,
+          91
+        ],
+        "proyecto": [
+          5
+        ],
+        "de": [
+          6,
+          9,
+          15,
+          29,
+          41,
+          44,
+          53,
+          65,
+          73,
+          82,
+          93
+        ],
+        "investigacion": [
+          7
+        ],
+        "(Impacto": [
+          8
+        ],
+        "la": [
+          10,
+          22,
+          45,
+          60,
+          66,
+          69,
+          83
+        ],
+        "Convencion": [
+          11,
+          84
+        ],
+        "sobre": [
+          12
+        ],
+        "los": [
+          13,
+          34,
+          63,
+          89
+        ],
+        "Derechos": [
+          14,
+          35
+        ],
+        "las": [
+          16,
+          30
+        ],
+        "Personas": [
+          17
+        ],
+        "con": [
+          18
+        ],
+        "Discapacidad)": [
+          19
+        ],
+        "desarrollado": [
+          20
+        ],
+        "por": [
+          21
+        ],
+        "oficina": [
+          23
+        ],
+        "en": [
+          24,
+          56
+        ],
+        "Colombia": [
+          25
+        ],
+        "Alto": [
+          27
+        ],
+        "Comisionado": [
+          28
+        ],
+        "Naciones": [
+          31
+        ],
+        "Unidas": [
+          32
+        ],
+        "para": [
+          33,
+          68,
+          75
+        ],
+        "Humanos": [
+          36
+        ],
+        "(ACNUDH)": [
+          37
+        ],
+        "y": [
+          38,
+          85,
+          88
+        ],
+        "el": [
+          39,
+          51,
+          57,
+          71,
+          77,
+          86
+        ],
+        "grupo": [
+          40
+        ],
+        "derechos": [
+          42
+        ],
+        "humanos": [
+          43
+        ],
+        "Universidad": [
+          46
+        ],
+        "Sergio": [
+          47
+        ],
+        "Arboleda.": [
+          48
+        ],
+        "Aqui": [
+          49
+        ],
+        "planteamos": [
+          50
+        ],
+        "impacto": [
+          52
+        ],
+        "este": [
+          54
+        ],
+        "instrumento": [
+          55
+        ],
+        "derecho": [
+          58
+        ],
+        "a": [
+          59
+        ],
+        "educacion,": [
+          61
+        ],
+        "desarrollando": [
+          62
+        ],
+        "modelos": [
+          64
+        ],
+        "educacion": [
+          67,
+          94
+        ],
+        "discapacidad,": [
+          70
+        ],
+        "movimiento": [
+          72
+        ],
+        "Educacion": [
+          74
+        ],
+        "Todos,": [
+          76
+        ],
+        "analisis": [
+          78
+        ],
+        "24": [
+          81
+        ],
+        "concepto": [
+          87
+        ],
+        "alcances": [
+          90
+        ],
+        "modelo": [
+          92
+        ],
+        "inclusiva": [
+          95
+        ]
+      },
+      "referenced_works": []
+    },
+    {
+      "id": "https://openalex.org/W2152035642",
+      "doi": null,
+      "title": "De la educaci\u00f3n a distancia a la educaci\u00f3n virtual",
+      "publication_year": 2007,
+      "language": "es",
+      "type": "book",
+      "cited_by_count": 281,
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5047149663",
+            "display_name": "Lorenzo Garc\u00eda Aretio",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-1407-3860",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-1407-3860"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [],
+          "countries": [],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lorenzo Garc\u00eda Aretio",
+          "raw_affiliation_strings": [],
+          "raw_orcid": null,
+          "affiliations": []
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5015027853",
+            "display_name": "Marta Ru\u00edz Corbella",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-5498-4920",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-5498-4920"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [],
+          "countries": [],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Marta Ru\u00edz Corbella",
+          "raw_affiliation_strings": [],
+          "raw_orcid": null,
+          "affiliations": []
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5012340713",
+            "display_name": "Daniel Dom\u00ednguez Figaredo",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-7772-1856",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-7772-1856"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [],
+          "countries": [],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Daniel Dom\u00ednguez Figaredo",
+          "raw_affiliation_strings": [],
+          "raw_orcid": null,
+          "affiliations": []
+        }
+      ],
+      "primary_location": {
+        "id": "mag:2152035642",
+        "doi": null,
+        "is_oa": false,
+        "landing_page_url": "https://dialnet.unirioja.es/servlet/libro?codigo=497299",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306401293",
+          "display_name": "Dialnet (Universidad de la Rioja)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I168974976",
+          "host_organization_name": "Universidad de La Rioja",
+          "host_organization_lineage": [
+            "https://openalex.org/I168974976"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": null
+      },
+      "open_access": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "concepts": [
+        {
+          "id": "https://openalex.org/C144024400",
+          "wikidata": "https://www.wikidata.org/wiki/Q21201",
+          "display_name": "Sociology",
+          "level": 0,
+          "score": 0.2954564094543457
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/distance-education",
+          "display_name": "distance education",
+          "score": 0.9990000128746033
+        },
+        {
+          "id": "https://openalex.org/keywords/e-learning",
+          "display_name": "online learning",
+          "score": 0.9309999942779541
+        }
+      ],
+      "abstract_inverted_index": null,
+      "referenced_works": []
+    }
+  ]
+}
