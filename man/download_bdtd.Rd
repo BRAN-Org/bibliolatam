@@ -50,7 +50,7 @@ master's dissertations, and parses them into a standardized \code{bibliometrixDB
 \examples{
 \donttest{
 tryCatch({
-  df <- download_bdtd("inteligencia artificial", limit = 3L, progress = FALSE)
+  df <- download_bdtd("inteligencia artificial", limit = 3L, progress = FALSE, timeout = 4)
   head(df[, c("AU", "TI", "PY")])
 }, error = function(e) message("Service temporarily unavailable."))
 }

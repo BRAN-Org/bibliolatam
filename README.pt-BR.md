@@ -291,10 +291,10 @@ Campos não suportados pela fonte são preenchidos como `NA` (ou `0` para citaç
 
 ## Feedback e Testes de Usabilidade
 
-A interface principal em tela única e os filtros iniciais de busca ainda estão em validação prática. Se algum ajuste ficou confuso, apareceram resultados em idioma errado ou alguma coleta falhou, abra uma issue em [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues/new) (ou mande e-mail para `gabrielngama@gmail.com`) anexando a saída de:
+A interface principal em tela única e os filtros iniciais de busca ainda estão em validação prática. Se algum ajuste ficou confuso, apareceram resultados em idioma errado ou alguma coleta falhou, abra uma issue em [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues) (ou mande e-mail para `gabrielngama@gmail.com`) anexando a saída de:
 
 ```r
-bibliolatam::bibliolatam_last_run()
+bibliolatam::bibliolatam_last_run(copy = TRUE)
 ```
 
 ---
