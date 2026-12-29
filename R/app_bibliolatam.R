@@ -20,6 +20,9 @@ bran_design_css <- function() {
       "css/tokens.css",
       "css/base.css",
       "css/layout.css",
+      "css/sidebar.css",
+      "css/inspector.css",
+      "css/modals.css",
       "css/components.css",
       "css/grid.css"
     ),
