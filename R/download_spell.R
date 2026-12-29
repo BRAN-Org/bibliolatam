@@ -94,6 +94,8 @@ resolve_spell_issns <- function(areas = c("admin", "contab", "turismo"),
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names via [normalize_authors()].
 #' @param timeout Numeric. Maximum seconds per HTTP request. Default is 30.
 #' @param mailto Character. Contact email sent in the Crossref Polite Pool `User-Agent` header.
+#' @param field Character scalar. Search scope pushed down to Crossref: `"all"` (default),
+#'   `"title"`, `"abstract"`, `"title_abstract"`, `"author"`, `"source"`, or `"subject"`.
 #' @return A data frame with class `c("bibliometrixDB", "data.frame")` (when `convert = TRUE`)
 #'   or a standard `data.frame` (when `convert = FALSE`) containing SPELL-indexed journal records.
 #' @export
@@ -112,7 +114,8 @@ download_spell <- function(query,
                            progress = TRUE,
                            normalize_authors = TRUE,
                            timeout = 30,
-                           mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com")) {
+                           mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com"),
+                           field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -125,6 +128,11 @@ download_spell <- function(query,
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("O pacote 'jsonlite' e necessario para consultas a API do Crossref/SPELL.", call. = FALSE)
   }
+
+  field <- match.arg(field)
+  cfg <- bl_get_source_config("spell")
+  q_param <- unname(cfg$crossref_field_params[[field]])
+  if (is.null(q_param) || is.na(q_param) || !nzchar(q_param)) q_param <- "query"
 
   target_issns <- if (!is.null(issns) && length(issns) > 0L) {
     unique(trimws(as.character(issns)))
@@ -145,22 +153,18 @@ download_spell <- function(query,
     }
   }
 
-  # Split ISSNs into safe URL-length chunks (20 ISSNs per request)
-  chunk_size <- 20L
+  # Split ISSNs into safe URL-length chunks from source registry
+  chunk_size <- as.integer(cfg$max_batch_size)
   chunks <- split(target_issns, ceiling(seq_along(target_issns) / chunk_size))
-  per_chunk_rows <- min(max(ceiling(limit / length(chunks)) + 10L, 15L), 50L)
+  per_chunk_rows <- min(max(ceiling(limit / length(chunks)) + 10L, 15L), as.integer(cfg$page_size))
 
-  ua <- if (!is.null(mailto) && nzchar(trimws(mailto))) {
-    sprintf("bibliolatam/1.1.0 (mailto:%s)", trimws(mailto))
-  } else {
-    "bibliolatam/1.1.0"
-  }
-  headers <- c("User-Agent" = ua)
+  ua_contact <- if (!is.null(mailto) && nzchar(trimws(mailto))) trimws(mailto) else NULL
+  headers <- c("User-Agent" = bl_user_agent(contact = ua_contact))
 
   urls <- vapply(chunks, function(ch) {
     issn_flt <- paste0("issn:", ch, collapse = ",")
     paste0(
-      "https://api.crossref.org/works?query=", utils::URLencode(query, reserved = TRUE),
+      cfg$base_url, "?", q_param, "=", utils::URLencode(query, reserved = TRUE),
       "&filter=", issn_flt, yr_filter,
       "&rows=", as.integer(per_chunk_rows)
     )
@@ -171,7 +175,7 @@ download_spell <- function(query,
                     length(target_issns), length(urls)))
   }
 
-  responses <- bl_http_get_batch(urls, headers = headers, timeout = timeout, retries = 1L)
+  responses <- bl_http_get_batch(urls, headers = headers, timeout = timeout, retries = as.integer(cfg$retries))
 
   accumulated_items <- list()
   for (raw_txt in responses) {
@@ -194,7 +198,7 @@ download_spell <- function(query,
   }, numeric(1L))
   accumulated_items <- accumulated_items[order(scores, decreasing = TRUE)]
 
-  df <- parse_crossref_scielo_items(accumulated_items, normalize_authors_flag = normalize_authors)
+  df <- parse_crossref_items(accumulated_items, normalize_authors_flag = normalize_authors)
   if ("DI" %in% names(df) && nrow(df) > 1L) {
     has_di <- !is.na(df$DI) & nzchar(df$DI)
     keep <- !has_di | !duplicated(toupper(df$DI))

@@ -1,23 +1,24 @@
 # CRAN Submission Comments
 
-## Package: bibliolatam 1.1.0
+## Package: bibliolatam 1.1.1
 
 ## Release Summary
 
-This is a minor feature and compatibility update to `bibliolatam` (`1.0.0 -> 1.1.0`):
+This is a patch release (`1.1.0 -> 1.1.1`) addressing cross-OS encoding determinism, language-filtering accuracy (Issue #50), HTTP resilience, OpenAlex cursor pagination, and in-app release notes / usability feedback:
 
-1. **New data sources & SPELL v2 API**:
-   - Added Dialnet (`download_dialnet()`, `read_dialnet()`) and TESEO (`download_teseo()`, `read_teseo()`) via OpenAlex and local RIS/BibTeX/CSV/HTML parsers.
-   - Added `download_spell()` querying Crossref with a curated ISSN catalog (`inst/extdata/spell_issns.csv`), plus academic degree filtering in `download_bdtd()`.
-2. **Structured query engine & exporters**:
-   - Added `build_bibliolatam_query()`, `expand_query_multilingual()`, `read_bibliolatam()`, `export_ris()`, `export_bibtex()`, `export_prisma_report()`, and `bibliolatam_last_run()`.
-   - Escaped LaTeX special characters (`&`, `%`, `_`) in `export_bibtex()` text fields and ensured POSIX trailing newline in `export_prisma_report()` JSON output.
-3. **Redesigned standalone Shiny workbench (`run_app()`)**:
-   - Externalized modular CSS/JS assets under `inst/app/www/` via `htmltools::htmlDependency()`, split sidebar/inspector modules, added Simple vs. Advanced search modes, PRISMA 3-state screening, local sessions (redirected to `tempdir()` during `TESTTHAT` and `R CMD check`), and portable `.rds` snapshots.
-4. **CRAN policy & `bibliometrix` compatibility fixes**:
-   - Fixed mixed-case Latin American affiliation extraction in `as_bibliometrix()` (`AU_UN`, `AU1_UN`, `AU_CO`, `AU1_CO`) so `bibliometrix::biblioAnalysis()` runs cleanly without `Affiliation_frac$Frequency` errors.
-   - Restored explicit `\value{}` documentation in `man/as_bibliometrix.Rd` (all exported function `.Rd` files include `\value{}`).
-   - Replaced hardcoded package user-agent strings with dynamic `utils::packageVersion("bibliolatam")`.
+1. **Deterministic cross-OS encoding & multilingual support**:
+   - Promoted `bl_strip_accents_ascii()` (with `preserve_case` option) to `R/utils_sources.R` and replaced all remaining `iconv(..., to = "ASCII//TRANSLIT")` and `from = ""` calls across `read_bdtd()`, `read_scielo()`, `read_spell()`, `read_dialnet()`, `read_redalyc()`, `read_teseo()`, `query_engine.R`, `mod_omnisearch_inspector.R`, and `shiny_omnisearch.R`.
+   - Added strict UTF-8 validation (`bl_is_valid_utf8_file()`, `bl_read_lines_utf8()`, `bl_read_csv_utf8()`) prior to any Latin-1 fallback to prevent silent corruption of Catalan, Galician, Quechua, and other multibyte UTF-8 files.
+   - Preserved Unicode word tokens for non-Latin scripts in `normalize_title_str()` and guarded `detect_pt_es_lang()` against Catalan/Galician false positives.
+2. **Language inference & filtering fix (Issue #50)**:
+   - Removed hardcoded `"PORTUGUESE"` / `"SPANISH"` language fallbacks in `parse_crossref_scielo_items()`, `parse_vufind_records()`, and `parse_openalex_works()`. Added `bl_infer_language_label()` with primary-title resolution for bilingual records and `NA_character_` on ambiguous text.
+   - Added optional `languages` parameter to `download_dialnet()` and `download_teseo()` for native OpenAlex `language:` pushdown, and boosted per-source headroom in `omnisearch_bibliolatam()` when language filters are active.
+3. **HTTP resilience & OpenAlex cursor pagination**:
+   - Unified `query_vufind_api()` and `download_scielo_search()` on `bl_http_get_text()`, gaining exponential backoff retries and `HTTP 429` / `Retry-After` handling via `curl`.
+   - Upgraded `query_openalex_works()` from `page=` to cursor-based pagination (`cursor=*` -> `meta$next_cursor`).
+4. **Release notes modal, usability feedback & documentation**:
+   - Added trilingual Release Notes & Usability Feedback modal (`R/release_notes.R`) accessible via the clickable version badge on the topbar (auto-shown once per package version) and embedded in the updated `About` tab (`R/shiny_info.R`) with source transparency notes.
+   - Synchronized `README.md`, `README.pt-BR.md`, `README.es.md`, `NEWS.md`, `CHANGELOG.md`, `CITATION.cff`, and `.zenodo.json` for `1.1.1`.
 
 ### Rationale for `\donttest{}`
 

@@ -11,7 +11,8 @@ download_lareferencia(
   convert = TRUE,
   progress = TRUE,
   normalize_authors = TRUE,
-  timeout = 30
+  timeout = 30,
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ download_lareferencia(
 \item{normalize_authors}{Logical. If \code{TRUE} (default), normalizes author names.}
 
 \item{timeout}{Numeric. Maximum seconds before connection timeout. Default is 30.}
+
+\item{field}{Character scalar. Search scope pushed down to VuFind: \code{"all"} (default),
+\code{"title"}, \code{"abstract"}, \code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
@@ -36,7 +40,7 @@ or a standard \code{data.frame} (when \code{convert = FALSE}) containing LA Refe
 }
 \description{
 Queries the official REST API of LA Referencia (Red Federada de Repositorios
-Institucionales de Publicaciones Cientficas), retrieving metadata records
+Institucionales de Publicaciones Cientificas), retrieving metadata records
 across 12 Latin American national repository networks, and parses them into
 a standardized \code{bibliometrixDB} data frame.
 }

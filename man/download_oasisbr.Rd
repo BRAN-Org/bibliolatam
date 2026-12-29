@@ -11,7 +11,8 @@ download_oasisbr(
   convert = TRUE,
   progress = TRUE,
   normalize_authors = TRUE,
-  timeout = 30
+  timeout = 30,
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ download_oasisbr(
 \item{normalize_authors}{Logical. If \code{TRUE} (default), normalizes author names.}
 
 \item{timeout}{Numeric. Maximum seconds before connection timeout. Default is 30.}
+
+\item{field}{Character scalar. Search scope pushed down to VuFind: \code{"all"} (default),
+\code{"title"}, \code{"abstract"}, \code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})

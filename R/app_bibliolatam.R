@@ -61,6 +61,7 @@ run_app <- function(port = getOption("shiny.port"),
   }
 
   default_lang <- match.arg(default_lang)
+  pkg_ver <- tryCatch(as.character(utils::packageVersion("bibliolatam")), error = function(e) "1.1.1")
 
   ui <- shiny::fluidPage(
     title = "bibliolatam \u2014 Scientometric Workbench",
@@ -76,7 +77,16 @@ run_app <- function(port = getOption("shiny.port"),
         shiny::div(
           class = "dw-brand",
           shiny::span(class = "dw-brand-name", "bibliolatam"),
-          shiny::span(class = "dw-brand-ver", "1.1.0")
+          shiny::tags$button(
+            type = "button",
+            id = "dwReleaseNotesBtn",
+            class = "dw-brand-ver-btn",
+            `data-pkg-ver` = pkg_ver,
+            title = bl_i18n("header_patch_notes_tip", default_lang),
+            `data-i18n-title` = "header_patch_notes_tip",
+            shiny::span(paste0("v", pkg_ver)),
+            shiny::span(class = "dw-ver-dot", `aria-hidden` = "true")
+          )
         ),
 
         shiny::tags$nav(
@@ -161,6 +171,11 @@ run_app <- function(port = getOption("shiny.port"),
     settings <- settingsServer(input, output, session, values = values)
     omnisearchServer(input, output, session, values = values, settings = settings)
     importHubServer(input, output, session, values = values, settings = settings)
+
+    shiny::observeEvent(input$blOpenReleaseNotes, {
+      lang <- if (!is.null(input$current_lang) && nzchar(input$current_lang)) tolower(input$current_lang) else default_lang
+      bl_show_release_notes_modal(lang = lang, pkg_ver = pkg_ver)
+    })
 
     output$appCorpusStatusPill <- shiny::renderUI({
       lang <- if (!is.null(input$current_lang) && nzchar(input$current_lang)) tolower(input$current_lang) else default_lang

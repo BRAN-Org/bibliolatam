@@ -61,11 +61,11 @@ test_that("parse_vufind_records handles edge cases", {
 test_that("query_vufind_api constructs year filter properly in URL", {
   mock_called_url <- NULL
   testthat::with_mocked_bindings(
-    url = function(description, ...) {
-      mock_called_url <<- description
-      textConnection("{\"status\":\"OK\",\"resultCount\":0,\"records\":[]}")
+    bl_http_get_text = function(url, ...) {
+      mock_called_url <<- url
+      "{\"status\":\"OK\",\"resultCount\":0,\"records\":[]}"
     },
-    .package = "base",
+    .package = "bibliolatam",
     {
       # Range
       bibliolatam:::query_vufind_api("https://bdtd.ibict.br/vufind/api/v1/search", "ia", years = c(2021, 2023))

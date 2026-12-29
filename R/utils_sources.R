@@ -30,115 +30,294 @@ detect_tabular_sep <- function(line) {
   ","
 }
 
-#' Build Dynamic Package User-Agent String
+#' Transliterate Common Latin Accents to Pure ASCII Deterministically Across OSes
 #'
-#' @param contact Character scalar contact string (email or repository URL).
-#' @return Character scalar formatted as `"bibliolatam/<version> (<contact>)"`.
+#' Avoids platform-specific `iconv(..., to = "ASCII//TRANSLIT")` discrepancies on
+#' macOS `libiconv` (which returns `NA` on typographic punctuation or inserts
+#' apostrophes like `"secci'on"`).
+#'
+#' @param x Character vector.
+#' @param preserve_case Logical. If `FALSE` (default), lowercases output.
+#' @return ASCII-safe character vector (`NA` only where input is `NA`).
 #' @noRd
-bl_user_agent <- function(contact = "mailto:gabrielngama@gmail.com") {
-  ver <- tryCatch(as.character(utils::packageVersion("bibliolatam")), error = function(e) "1.1.0")
-  if (is.null(contact) || !nzchar(trimws(as.character(contact[1L])))) {
-    contact <- "https://github.com/BRAN-Org/bibliolatam"
+bl_strip_accents_ascii <- function(x, preserve_case = FALSE) {
+  if (is.null(x) || length(x) == 0L) return(character(0L))
+  out <- as.character(x)
+  is_na <- is.na(out)
+  if (all(is_na)) return(out)
+  s <- enc2utf8(out[!is_na])
+  if (!isTRUE(preserve_case)) {
+    s <- tolower(s)
   }
-  sprintf("bibliolatam/%s (%s)", ver, trimws(as.character(contact[1L])))
+  from_chars <- paste0(
+    "\u00e1\u00e0\u00e2\u00e3\u00e4\u00e5",
+    "\u00c1\u00c0\u00c2\u00c3\u00c4\u00c5",
+    "\u00e9\u00e8\u00ea\u00eb",
+    "\u00c9\u00c8\u00ca\u00cb",
+    "\u00ed\u00ec\u00ee\u00ef",
+    "\u00cd\u00cc\u00ce\u00cf",
+    "\u00f3\u00f2\u00f4\u00f5\u00f6",
+    "\u00d3\u00d2\u00d4\u00d5\u00d6",
+    "\u00fa\u00f9\u00fb\u00fc",
+    "\u00da\u00d9\u00db\u00dc",
+    "\u00e7\u00c7\u00f1\u00d1\u00fd\u00dd\u00ff",
+    "\u0141\u0142\u010c\u010d\u0160\u0161\u017d\u017e\u0131"
+  )
+  to_chars <- paste0(
+    "aaaaaa",
+    "AAAAAA",
+    "eeee",
+    "EEEE",
+    "iiii",
+    "IIII",
+    "ooooo",
+    "OOOOO",
+    "uuuu",
+    "UUUU",
+    "cCnNyYy",
+    "LlCcSsZzi"
+  )
+  s <- chartr(from_chars, to_chars, s)
+  s <- gsub("l\u00b7l", "ll", s, fixed = TRUE)
+  s <- gsub("L\u00b7L", "LL", s, fixed = TRUE)
+  s <- gsub("\u00df", "ss", s, fixed = TRUE)
+  s <- gsub("\u00e6", "ae", s, fixed = TRUE)
+  s <- gsub("\u00c6", "AE", s, fixed = TRUE)
+  s <- gsub("\u0153", "oe", s, fixed = TRUE)
+  s <- gsub("\u0152", "OE", s, fixed = TRUE)
+  # Replace any remaining non-ASCII bytes/punctuation safely with spaces (never NA)
+  s <- suppressWarnings(iconv(s, from = "UTF-8", to = "ASCII", sub = " "))
+  s[is.na(s)] <- ""
+  out[!is_na] <- s
+  out
 }
 
-#' HTTP GET Text Helper with Retry and Backoff
+#' Check Whether a File Starts with Valid UTF-8 Bytes
 #'
-#' @param url Character scalar URL.
-#' @param headers Named character vector of HTTP headers.
-#' @param timeout Numeric timeout in seconds.
-#' @param retries Integer number of retry attempts on transient errors.
-#' @return Character scalar response body.
+#' Prevents silent Latin-1 fallback on valid multibyte UTF-8 text (e.g., Catalan,
+#' Galician, Quechua, Greek, Cyrillic).
+#'
+#' @param file Character scalar path.
+#' @param max_bytes Integer maximum bytes to inspect. Default 65536L.
+#' @return Logical scalar.
 #' @noRd
-bl_http_get_text <- function(url,
-                             headers = c("User-Agent" = bl_user_agent()),
-                             timeout = 30,
-                             retries = 2L) {
-  old_timeout <- getOption("timeout")
-  on.exit(options(timeout = old_timeout), add = TRUE)
-  options(timeout = max(as.numeric(timeout), 10))
-
-  retries <- max(0L, as.integer(retries))
-  last_err <- NULL
-
-  for (attempt in seq.int(0L, retries)) {
-    res <- tryCatch(
-      {
-        conn <- url(url, open = "rb", headers = headers)
-        on.exit(try(close(conn), silent = TRUE), add = TRUE)
-        lines <- readLines(conn, warn = FALSE, encoding = "UTF-8")
-        paste(lines, collapse = "\n")
-      },
-      error = function(e) e
-    )
-
-    if (!inherits(res, "error")) {
-      return(res)
-    }
-    last_err <- res
-    if (attempt < retries) {
-      Sys.sleep(min(0.4 * (2^attempt), 1.5))
-    }
+bl_is_valid_utf8_file <- function(file, max_bytes = 65536L) {
+  if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
+    return(FALSE)
   }
+  raw_bytes <- tryCatch(
+    readBin(file, what = "raw", n = as.integer(max_bytes)),
+    error = function(e) raw(0L)
+  )
+  if (length(raw_bytes) == 0L) return(TRUE)
+  # Strip UTF-8 BOM if present
+  if (length(raw_bytes) >= 3L && identical(raw_bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) {
+    raw_bytes <- raw_bytes[-(1:3)]
+  }
+  if (length(raw_bytes) == 0L) return(TRUE)
+  # Drop embedded NUL bytes only? If NUL exists it is not plain UTF-8 text
+  if (any(raw_bytes == as.raw(0x00))) return(FALSE)
 
-  stop(last_err$message, call. = FALSE)
+  # Trim up to 3 trailing bytes if chunk cut through a multibyte sequence
+  fsize <- tryCatch(file.info(file)$size, error = function(e) NA_real_)
+  truncated <- !is.na(fsize) && fsize > as.numeric(max_bytes)
+  for (trim_k in 0:3) {
+    len_cur <- length(raw_bytes) - trim_k
+    if (len_cur <= 0L) break
+    buf <- if (trim_k == 0L) raw_bytes else raw_bytes[seq_len(len_cur)]
+    txt <- tryCatch(rawToChar(buf), error = function(e) NULL)
+    if (!is.null(txt)) {
+      Encoding(txt) <- "UTF-8"
+      if (isTRUE(validUTF8(txt))) return(TRUE)
+    }
+    if (!truncated || as.integer(raw_bytes[len_cur]) < 0x80L) break
+  }
+  FALSE
 }
 
-#' Concurrent HTTP GET Batch Using curl Multi-Pool with Sequential Fallback
+#' Read File Lines as UTF-8 with Strict Validation Before Latin-1 Fallback
 #'
-#' @param urls Character vector of URLs.
-#' @param headers Named character vector of HTTP headers.
-#' @param timeout Numeric timeout in seconds.
-#' @param retries Integer retries for sequential fallback.
-#' @return List of character scalars (or NULL for failed URLs).
+#' @param file Character scalar path.
+#' @param n Integer maximum lines to read (-1L for all).
+#' @return UTF-8 character vector without leading BOM.
 #' @noRd
-bl_http_get_batch <- function(urls,
-                              headers = c("User-Agent" = bl_user_agent()),
-                              timeout = 30,
-                              retries = 1L) {
-  if (length(urls) == 0L) return(list())
+bl_read_lines_utf8 <- function(file, n = -1L) {
+  if (bl_is_valid_utf8_file(file)) {
+    lines <- suppressWarnings(readLines(file, n = n, encoding = "UTF-8", warn = FALSE))
+    lines <- enc2utf8(lines)
+  } else {
+    raw_lines <- suppressWarnings(readLines(file, n = n, encoding = "bytes", warn = FALSE))
+    lines <- suppressWarnings(iconv(raw_lines, from = "latin1", to = "UTF-8", sub = ""))
+    lines[is.na(lines)] <- ""
+    lines <- enc2utf8(lines)
+  }
+  strip_utf8_bom(lines)
+}
 
-  if (length(urls) > 1L && requireNamespace("curl", quietly = TRUE)) {
-    pool <- curl::new_pool(total_con = min(6L, length(urls)), host_con = 3L)
-    out <- vector("list", length(urls))
-    hdr_list <- as.list(headers)
+#' Read Tabular CSV/TSV Using Validated UTF-8 Lines
+#'
+#' @param file Character scalar path.
+#' @param sep Single-character delimiter.
+#' @return A data.frame with `stringsAsFactors = FALSE` and `check.names = FALSE`.
+#' @noRd
+bl_read_csv_utf8 <- function(file, sep = ",") {
+  lines <- bl_read_lines_utf8(file)
+  if (length(lines) == 0L) return(data.frame())
+  txt <- paste(lines, collapse = "\n")
+  utils::read.csv(
+    text = txt,
+    sep = sep,
+    stringsAsFactors = FALSE,
+    check.names = FALSE
+  )
+}
 
-    for (i in seq_along(urls)) {
-      local({
-        idx <- i
-        h <- curl::new_handle()
-        curl::handle_setopt(h, timeout = as.integer(max(timeout, 10)), followlocation = TRUE)
-        if (length(hdr_list) > 0L) {
-          curl::handle_setheaders(h, .list = hdr_list)
-        }
-        curl::curl_fetch_multi(
-          url = urls[idx],
-          done = function(res) {
-            if (res$status_code >= 200L && res$status_code < 300L) {
-              out[[idx]] <<- rawToChar(res$content)
-              Encoding(out[[idx]]) <<- "UTF-8"
-            }
-          },
-          fail = function(err) {
-            out[[idx]] <<- NULL
-          },
-          pool = pool,
-          handle = h
-        )
-      })
+#' Normalize Explicit Language Codes/Names to Canonical Uppercase Labels
+#'
+#' @param x Character scalar or vector.
+#' @return Character vector with canonical labels (`"PORTUGUESE"`, `"SPANISH"`, etc.) or `NA_character_`.
+#' @noRd
+bl_normalize_lang_token <- function(x) {
+  if (is.null(x) || length(x) == 0L) return(character(0L))
+  vals <- tolower(trimws(as.character(x)))
+  vals <- bl_strip_accents_ascii(vals)
+  vals <- gsub("[^a-z]", "", vals)
+  neutral <- c("", "na", "und", "mul", "zxx", "mis", "unknown", "none")
+  map <- c(
+    pt = "PORTUGUESE", por = "PORTUGUESE", ptbr = "PORTUGUESE", ptpt = "PORTUGUESE",
+    portuguese = "PORTUGUESE", portugues = "PORTUGUESE",
+    es = "SPANISH", spa = "SPANISH", eses = "SPANISH", esmx = "SPANISH", esar = "SPANISH",
+    spanish = "SPANISH", espanol = "SPANISH", espanhol = "SPANISH", castellano = "SPANISH",
+    en = "ENGLISH", eng = "ENGLISH", enus = "ENGLISH", engb = "ENGLISH",
+    english = "ENGLISH", ingles = "ENGLISH",
+    fr = "FRENCH", fre = "FRENCH", fra = "FRENCH", french = "FRENCH", frances = "FRENCH",
+    ca = "CATALAN", cat = "CATALAN", catalan = "CATALAN", catala = "CATALAN",
+    gl = "GALICIAN", glg = "GALICIAN", galician = "GALICIAN", galego = "GALICIAN", gallego = "GALICIAN",
+    eu = "BASQUE", baq = "BASQUE", eus = "BASQUE", basque = "BASQUE", euskara = "BASQUE",
+    it = "ITALIAN", ita = "ITALIAN", italian = "ITALIAN", italiano = "ITALIAN",
+    de = "GERMAN", deu = "GERMAN", ger = "GERMAN", german = "GERMAN", aleman = "GERMAN", alemao = "GERMAN"
+  )
+  out <- rep(NA_character_, length(vals))
+  for (i in seq_along(vals)) {
+    v <- vals[i]
+    if (is.na(v) || v %in% neutral) next
+    if (v %in% names(map)) {
+      out[i] <- unname(map[[v]])
+    } else {
+      out[i] <- toupper(v)
+    }
+  }
+  out
+}
+
+#' Map Canonical Language Labels to OpenAlex ISO-2 Codes
+#'
+#' @param languages Character vector of language names or codes.
+#' @return Character vector of unique ISO-2 codes (`"pt"`, `"es"`, `"en"`, etc.).
+#' @noRd
+bl_map_lang_to_iso2 <- function(languages) {
+  if (is.null(languages) || length(languages) == 0L) return(character(0L))
+  norm <- unique(bl_normalize_lang_token(languages))
+  norm <- norm[!is.na(norm) & nzchar(norm)]
+  iso_map <- c(
+    PORTUGUESE = "pt",
+    SPANISH = "es",
+    ENGLISH = "en",
+    FRENCH = "fr",
+    CATALAN = "ca",
+    GALICIAN = "gl",
+    BASQUE = "eu",
+    ITALIAN = "it",
+    GERMAN = "de"
+  )
+  out <- unname(iso_map[norm])
+  unique(out[!is.na(out) & nzchar(out)])
+}
+
+#' Detect Text Language (PT / ES / EN / CA) Using Deterministic Lexical Signals
+#'
+#' Returns `NA_character_` when text is too short or ambiguous (e.g., pure cognates).
+#'
+#' @param title Character scalar title.
+#' @param abstract Character scalar abstract (optional).
+#' @return Canonical uppercase language label or `NA_character_`.
+#' @noRd
+bl_detect_text_lang <- function(title = NA_character_, abstract = NA_character_) {
+  score_text <- function(txt, weight) {
+    if (is.null(txt) || length(txt) == 0L || is.na(txt[1L])) {
+      return(c(PORTUGUESE = 0L, SPANISH = 0L, ENGLISH = 0L, CATALAN = 0L))
+    }
+    raw_low <- tolower(enc2utf8(trimws(as.character(txt[1L]))))
+    if (!nzchar(raw_low)) {
+      return(c(PORTUGUESE = 0L, SPANISH = 0L, ENGLISH = 0L, CATALAN = 0L))
+    }
+    ascii_low <- bl_strip_accents_ascii(raw_low)
+
+    pt_s <- as.integer(grepl("[\u00e7\u00e3\u00f5\u00ea\u00f4]", raw_low)) * 2L +
+      as.integer(grepl("(nh|lh)[aeiou]", ascii_low)) +
+      as.integer(grepl("\\b[a-z]{3,}(cao|coes|mento)\\b", ascii_low)) * 2L +
+      as.integer(grepl("\\b(da|das|na|nas|pela|pelas|pelo|pelos|uma|umas|com|nao|sao|ao|aos|para|saude|atencao|educacao|avaliacao|gestao|producao|vacinacao|populacao|informacao|inovacao|analise|pesquisa|estudo|brasileira|brasileiro|brasil|sobre)\\b", ascii_low)) +
+      as.integer(grepl("\\b(dos|das|uma|nao|sao|com|pela|pelo|no|na)\\b", ascii_low))
+
+    es_s <- as.integer(grepl("[\u00f1\u00bf\u00a1]", raw_low)) * 2L +
+      as.integer(grepl("\\b[a-z]{3,}(cion|ciones|miento)\\b", ascii_low)) * 2L +
+      as.integer(grepl("\\b(del|los|las|una|unas|con|por|el|al|su|sus|salud|atencion|educacion|evaluacion|gestion|produccion|vacunacion|poblacion|informacion|innovacion|analisis|investigacion|estudio|espanol|espanola|espana|mexico|chile|colombia|argentina|peru|uruguay|ninos|anos|aportes|hacia|desde)\\b", ascii_low)) +
+      as.integer(grepl("\\b(en el|de la|de los|de las|en la|en los|en las)\\b", ascii_low)) * 2L
+
+    # Shared PT/ES prepositions alone shouldn't tip EN; require clear EN tokens
+    en_s <- as.integer(grepl("\\b(the|and|for|with|from|that|this|into|between|toward|towards|study|analysis|review|systematic|approach|based|using|effects|impact|health|public|policy|learning|machine|intelligence|brazil|latin|american)\\b", ascii_low))
+    if (en_s > 0L) {
+      en_s <- en_s + as.integer(grepl("\\b(of|in|to)\\b", ascii_low))
     }
 
-    curl::multi_run(pool = pool)
-    return(out)
+    ca_s <- as.integer(grepl("l\u00b7l", raw_low, fixed = TRUE)) * 3L +
+      as.integer(grepl("\\b(dels|pel|pels|amb|seva|seves|aquest|aquesta|recerca|catalunya|universitat|salut|educacio)\\b", ascii_low)) * 2L +
+      as.integer(grepl("\\b[a-z]{3,}(acio|acions)\\b", ascii_low)) * 2L
+
+    c(PORTUGUESE = pt_s, SPANISH = es_s, ENGLISH = en_s, CATALAN = ca_s) * as.integer(weight)
   }
 
-  lapply(urls, function(u) {
-    tryCatch(
-      bl_http_get_text(u, headers = headers, timeout = timeout, retries = retries),
-      error = function(e) NULL
-    )
-  })
+  scores <- score_text(title, 2L) + score_text(abstract, 1L)
+  ord <- sort(scores, decreasing = TRUE)
+  if (ord[1L] < 2L) return(NA_character_)
+  # Guard against Catalan/Galician ambiguity vs PT/ES
+  if (scores[["CATALAN"]] >= 2L && scores[["CATALAN"]] >= ord[2L]) {
+    return("CATALAN")
+  }
+  if (ord[1L] == ord[2L]) return(NA_character_)
+  names(ord)[1L]
+}
+
+#' Infer Record Language Without Hardcoded Portuguese/Spanish Assumptions
+#'
+#' Resolves explicit single language codes directly. For multilingual records
+#' (e.g. VuFind `c("por", "spa")`), prefers the language detected in the primary
+#' title when it matches one of the declared languages. When language metadata is
+#' missing or neutral (`"und"`, `"mul"`), runs lexical detection on title/abstract
+#' and returns `NA_character_` if ambiguous.
+#'
+#' @param raw_lang Optional character vector of declared language codes/names.
+#' @param title Character scalar title.
+#' @param abstract Character scalar abstract.
+#' @return Canonical uppercase language label or `NA_character_`.
+#' @noRd
+bl_infer_language_label <- function(raw_lang = NULL, title = NA_character_, abstract = NA_character_) {
+  norm <- unique(bl_normalize_lang_token(raw_lang))
+  norm <- norm[!is.na(norm) & nzchar(norm)]
+
+  if (length(norm) == 1L) {
+    return(norm[1L])
+  }
+
+  if (length(norm) > 1L) {
+    ti_det <- bl_detect_text_lang(title = title, abstract = NA_character_)
+    if (!is.na(ti_det) && ti_det %in% norm) {
+      return(ti_det)
+    }
+    return(norm[1L])
+  }
+
+  bl_detect_text_lang(title = title, abstract = abstract)
 }
 
 #' Parse RIS Lines into Standardized Bibliographic Data Frame
@@ -433,329 +612,6 @@ parse_bibtex_lines <- function(lines, default_source = "UNKNOWN") {
     LA = out_la,
     RP = out_rp,
     UT = out_ut,
-    stringsAsFactors = FALSE
-  )
-}
-
-#' Reconstruct Plain Text Abstract from OpenAlex Inverted Index
-#'
-#' @param inv_idx Named list mapping tokens to 0-based integer positions.
-#' @return Character scalar abstract or `NA_character_`.
-#' @noRd
-reconstruct_openalex_abstract <- function(inv_idx) {
-  if (is.null(inv_idx) || !is.list(inv_idx) || length(inv_idx) == 0L) {
-    return(NA_character_)
-  }
-  positions <- unlist(inv_idx, use.names = FALSE)
-  if (length(positions) == 0L) return(NA_character_)
-  positions <- suppressWarnings(as.integer(positions))
-  positions <- positions[!is.na(positions) & positions >= 0L]
-  if (length(positions) == 0L) return(NA_character_)
-
-  words <- character(max(positions) + 1L)
-  for (tok in names(inv_idx)) {
-    pos_vec <- suppressWarnings(as.integer(unlist(inv_idx[[tok]], use.names = FALSE)))
-    pos_vec <- pos_vec[!is.na(pos_vec) & pos_vec >= 0L]
-    if (length(pos_vec) > 0L) {
-      words[pos_vec + 1L] <- tok
-    }
-  }
-  words <- words[nzchar(words)]
-  if (length(words) == 0L) return(NA_character_)
-  paste(words, collapse = " ")
-}
-
-#' Query OpenAlex Works REST API with Pagination
-#'
-#' @param query Character scalar search query.
-#' @param filter_expr Character scalar OpenAlex filter expression.
-#' @param limit Integer maximum number of works to fetch.
-#' @param years Optional integer vector for publication year filter.
-#' @param api_key Optional OpenAlex API key.
-#' @param timeout Numeric timeout in seconds.
-#' @param progress Logical.
-#' @param label Character label for progress messages.
-#' @param retries Integer retries.
-#' @return List of OpenAlex work objects.
-#' @noRd
-query_openalex_works <- function(query,
-                                 filter_expr = NULL,
-                                 limit = 50L,
-                                 years = NULL,
-                                 api_key = getOption("bibliolatam.openalex_api_key", NULL),
-                                 timeout = 30,
-                                 progress = TRUE,
-                                 label = "OpenAlex",
-                                 retries = 2L) {
-  if (!requireNamespace("jsonlite", quietly = TRUE)) {
-    stop("O pacote 'jsonlite' e necessario para consultas a API OpenAlex.", call. = FALSE)
-  }
-
-  filters <- character(0L)
-  if (!is.null(filter_expr) && nzchar(trimws(filter_expr))) {
-    filters <- c(filters, trimws(filter_expr))
-  }
-  if (!is.null(years) && length(years) > 0L) {
-    y_vals <- suppressWarnings(as.integer(years))
-    y_vals <- y_vals[!is.na(y_vals) & y_vals > 1500L & y_vals < 2500L]
-    if (length(y_vals) > 0L) {
-      filters <- c(filters, sprintf("publication_year:%d-%d", min(y_vals), max(y_vals)))
-    }
-  }
-
-  base_url <- "https://api.openalex.org/works"
-  page_size <- min(limit, 50L)
-  accumulated <- list()
-  page <- 1L
-  headers <- c("User-Agent" = bl_user_agent())
-
-  while (length(accumulated) < limit) {
-    per_page <- min(page_size, limit - length(accumulated))
-    if (isTRUE(progress)) {
-      message(sprintf("[%s API] Consultando pagina %d (buscando ate %d registros)...",
-                      label, page, limit))
-    }
-
-    params <- c(
-      paste0("search=", utils::URLencode(query, reserved = TRUE)),
-      paste0("per-page=", as.integer(per_page)),
-      paste0("page=", as.integer(page))
-    )
-    if (length(filters) > 0L) {
-      params <- c(params, paste0("filter=", utils::URLencode(paste(filters, collapse = ","), reserved = FALSE)))
-    }
-    if (!is.null(api_key) && is.character(api_key) && nzchar(trimws(api_key[1L]))) {
-      params <- c(params, paste0("api_key=", utils::URLencode(trimws(api_key[1L]), reserved = TRUE)))
-    }
-
-    req_url <- paste0(base_url, "?", paste(params, collapse = "&"))
-    raw_txt <- tryCatch(
-      bl_http_get_text(req_url, headers = headers, timeout = timeout, retries = retries),
-      error = function(e) {
-        stop(sprintf("Falha de conexao com %s/OpenAlex: %s", label, e$message), call. = FALSE)
-      }
-    )
-
-    if (!nzchar(raw_txt) || !grepl("^\\{", trimws(raw_txt))) {
-      stop(sprintf("Resposta invalida recebida de %s/OpenAlex (formato nao-JSON).", label), call. = FALSE)
-    }
-
-    parsed <- tryCatch(
-      jsonlite::fromJSON(raw_txt, simplifyVector = FALSE),
-      error = function(e) {
-        stop(sprintf("Falha ao interpretar JSON de %s/OpenAlex: %s", label, e$message), call. = FALSE)
-      }
-    )
-
-    batch <- parsed$results
-    if (is.null(batch) || length(batch) == 0L) {
-      break
-    }
-
-    accumulated <- c(accumulated, batch)
-
-    total_count <- suppressWarnings(as.integer(parsed$meta$count))
-    if (!is.na(total_count) && length(accumulated) >= total_count) {
-      break
-    }
-    if (length(batch) < per_page) {
-      break
-    }
-    page <- page + 1L
-  }
-
-  accumulated
-}
-
-#' Parse OpenAlex Work Items into Canonical Bibliometric Data Frame
-#'
-#' @param items List of OpenAlex work objects.
-#' @param dbsource Character scalar database tag.
-#' @param normalize_authors_flag Logical.
-#' @return A data.frame ready for `as_bibliometrix()`.
-#' @noRd
-parse_openalex_works <- function(items, dbsource = "dialnet", normalize_authors_flag = TRUE) {
-  if (length(items) == 0L) return(data.frame())
-
-  n <- length(items)
-  titles <- character(n)
-  authors <- character(n)
-  sources <- character(n)
-  years <- character(n)
-  abstracts <- character(n)
-  keywords <- character(n)
-  doctypes <- character(n)
-  languages <- character(n)
-  dois <- character(n)
-  cites <- numeric(n)
-  issns <- character(n)
-  volumes <- character(n)
-  issues <- character(n)
-  bp <- character(n)
-  ep <- character(n)
-  affils <- character(n)
-  uts <- character(n)
-
-  lang_map <- c(
-    pt = "PORTUGUESE", por = "PORTUGUESE",
-    es = "SPANISH", spa = "SPANISH",
-    en = "ENGLISH", eng = "ENGLISH",
-    fr = "FRENCH", fre = "FRENCH",
-    ca = "CATALAN", gl = "GALICIAN", eu = "BASQUE"
-  )
-
-  safe_chr_val <- function(x) {
-    if (is.null(x) || length(x) == 0L || (is.list(x) && length(x) == 0L)) return(NA_character_)
-    v <- suppressWarnings(as.character(unlist(x, use.names = FALSE))[1L])
-    if (is.na(v) || !nzchar(trimws(v))) return(NA_character_)
-    trimws(v)
-  }
-
-  for (i in seq_len(n)) {
-    it <- items[[i]]
-
-    ti <- if (!is.null(it$title) && nzchar(trimws(as.character(it$title)))) {
-      trimws(gsub("<[^>]+>", " ", as.character(it$title)))
-    } else if (!is.null(it$display_name) && nzchar(trimws(as.character(it$display_name)))) {
-      trimws(as.character(it$display_name))
-    } else {
-      NA_character_
-    }
-    titles[i] <- ti
-
-    au_vec <- character(0L)
-    aff_vec <- character(0L)
-    if (!is.null(it$authorships) && length(it$authorships) > 0L) {
-      for (aship in it$authorships) {
-        nm <- if (!is.null(aship$author$display_name)) trimws(as.character(aship$author$display_name)) else ""
-        if (nzchar(nm)) au_vec <- c(au_vec, nm)
-        if (!is.null(aship$institutions) && length(aship$institutions) > 0L) {
-          for (inst in aship$institutions) {
-            inm <- if (!is.null(inst$display_name)) trimws(as.character(inst$display_name)) else ""
-            if (nzchar(inm)) aff_vec <- c(aff_vec, inm)
-          }
-        }
-      }
-    }
-    if (length(au_vec) > 0L) {
-      au_str <- paste(au_vec, collapse = "; ")
-      if (isTRUE(normalize_authors_flag)) au_str <- normalize_authors(au_str)
-      authors[i] <- au_str
-    } else {
-      authors[i] <- "ANONYMOUS"
-    }
-    affils[i] <- if (length(aff_vec) > 0L) paste(unique(aff_vec), collapse = "; ") else NA_character_
-
-    # Source venue / institution
-    so_val <- NA_character_
-    sn_val <- NA_character_
-    src_obj <- it$primary_location$source
-    if (!is.null(src_obj) && !is.null(src_obj$display_name) && nzchar(trimws(src_obj$display_name))) {
-      so_val <- toupper(trimws(as.character(src_obj$display_name)))
-      if (!is.null(src_obj$issn_l) && nzchar(trimws(src_obj$issn_l))) {
-        sn_val <- trimws(as.character(src_obj$issn_l))
-      }
-    }
-    if ((is.na(so_val) || identical(so_val, "DIALNET (UNIVERSIDAD DE LA RIOJA)")) &&
-        !is.null(it$locations) && length(it$locations) > 0L) {
-      for (loc in it$locations) {
-        sname <- if (!is.null(loc$source$display_name)) trimws(as.character(loc$source$display_name)) else ""
-        if (nzchar(sname) && !grepl("^dialnet", sname, ignore.case = TRUE)) {
-          so_val <- toupper(sname)
-          if (is.na(sn_val) && !is.null(loc$source$issn_l)) {
-            sn_val <- trimws(as.character(loc$source$issn_l))
-          }
-          break
-        }
-      }
-    }
-    if ((is.na(so_val) || !nzchar(so_val)) && length(aff_vec) > 0L) {
-      so_val <- toupper(aff_vec[1L])
-    }
-    if (is.na(so_val) || !nzchar(so_val)) {
-      so_val <- toupper(dbsource)
-    }
-    sources[i] <- so_val
-    issns[i] <- sn_val
-
-    years[i] <- if (!is.null(it$publication_year)) as.character(it$publication_year) else NA_character_
-    abstracts[i] <- reconstruct_openalex_abstract(it$abstract_inverted_index)
-
-    kw_vec <- character(0L)
-    if (!is.null(it$keywords) && length(it$keywords) > 0L) {
-      for (kw in it$keywords) {
-        kn <- if (is.list(kw) && !is.null(kw$display_name)) kw$display_name else if (is.character(kw)) kw else ""
-        if (nzchar(trimws(kn))) kw_vec <- c(kw_vec, toupper(trimws(kn)))
-      }
-    } else if (!is.null(it$concepts) && length(it$concepts) > 0L) {
-      for (cp in utils::head(it$concepts, 6L)) {
-        cn <- if (is.list(cp) && !is.null(cp$display_name)) cp$display_name else ""
-        if (nzchar(trimws(cn))) kw_vec <- c(kw_vec, toupper(trimws(cn)))
-      }
-    }
-    keywords[i] <- if (length(kw_vec) > 0L) paste(unique(kw_vec), collapse = "; ") else NA_character_
-
-    raw_type <- if (!is.null(it$type)) tolower(trimws(as.character(it$type))) else "article"
-    doctypes[i] <- if (raw_type == "dissertation" || dbsource == "teseo") {
-      "THESIS"
-    } else if (grepl("book-chapter", raw_type)) {
-      "BOOK_CHAPTER"
-    } else if (grepl("book", raw_type)) {
-      "BOOK"
-    } else if (grepl("proceedings", raw_type)) {
-      "CONFERENCE"
-    } else {
-      "ARTICLE"
-    }
-
-    raw_lang <- safe_chr_val(it$language)
-    raw_lang <- if (!is.na(raw_lang)) tolower(raw_lang) else ""
-    languages[i] <- if (raw_lang %in% names(lang_map)) {
-      unname(lang_map[[raw_lang]])
-    } else if (nzchar(raw_lang)) {
-      toupper(raw_lang)
-    } else {
-      "SPANISH"
-    }
-
-    doi_raw <- safe_chr_val(it$doi)
-    dois[i] <- if (!is.na(doi_raw)) clean_doi(doi_raw) else NA_character_
-
-    cites[i] <- if (!is.null(it$cited_by_count) && is.numeric(it$cited_by_count) && !is.na(it$cited_by_count[1L])) {
-      as.numeric(it$cited_by_count[1L])
-    } else {
-      0
-    }
-
-    bib <- it$biblio
-    volumes[i] <- safe_chr_val(bib$volume)
-    issues[i] <- safe_chr_val(bib$issue)
-    bp[i] <- safe_chr_val(bib$first_page)
-    ep[i] <- safe_chr_val(bib$last_page)
-
-    ut_cand <- safe_chr_val(it$primary_location$landing_page_url)
-    if (is.na(ut_cand)) ut_cand <- safe_chr_val(it$id)
-    uts[i] <- ut_cand
-  }
-
-  data.frame(
-    TI = titles,
-    AU = authors,
-    SO = sources,
-    PY = years,
-    AB = abstracts,
-    DE = keywords,
-    DT = doctypes,
-    LA = languages,
-    DI = dois,
-    TC = cites,
-    SN = issns,
-    VL = volumes,
-    IS = issues,
-    BP = bp,
-    EP = ep,
-    C1 = affils,
-    UT = uts,
     stringsAsFactors = FALSE
   )
 }

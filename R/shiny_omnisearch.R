@@ -661,7 +661,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
     # 5. Optional ASCII keyword normalization for VOSviewer
     if (isTRUE(input$omniAsciiKeywords) && nrow(df) > 0L) {
       for (kc in intersect(c("DE", "ID"), names(df))) {
-        df[[kc]] <- iconv(as.character(df[[kc]]), from = "", to = "ASCII//TRANSLIT")
+        df[[kc]] <- trimws(gsub("\\s+", " ", bl_strip_accents_ascii(as.character(df[[kc]]), preserve_case = TRUE)))
       }
     }
 
@@ -914,6 +914,20 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       shiny::showNotification(bl_i18n("omni_warn_empty_query", lang), type = "warning")
       return()
     }
+    and_blocks_arg <- character(0L)
+    if (!isTRUE(input$omniRawModeActive)) {
+      raw_q_only <- if (!is.null(input$omniQuery)) trimws(as.character(input$omniQuery)) else ""
+      if (nzchar(raw_q_only)) {
+        q <- raw_q_only
+        b2_val <- if (!is.null(input$omniBlock2And)) trimws(as.character(input$omniBlock2And)) else ""
+        if (nzchar(b2_val)) and_blocks_arg <- c(and_blocks_arg, b2_val)
+        eb_val <- input$omniExtraAndBlocks
+        if (!is.null(eb_val) && length(eb_val) > 0L) {
+          eb_val <- trimws(as.character(eb_val))
+          and_blocks_arg <- c(and_blocks_arg, eb_val[nzchar(eb_val)])
+        }
+      }
+    }
 
     srcs <- input$omniSources
     if (length(srcs) == 0L) {
@@ -1028,6 +1042,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
         }
       )
       if (!is.null(syn_arg)) call_args$synonyms <- syn_arg
+      if (length(and_blocks_arg) > 0L) call_args$and_blocks <- and_blocks_arg
       if (!is.null(exc_arg)) call_args$exclude_terms <- exc_arg
       if (!identical(fld_arg, "all")) call_args$field <- fld_arg
       if (isTRUE(exp_arg)) {

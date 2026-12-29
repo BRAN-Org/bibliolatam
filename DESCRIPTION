@@ -1,6 +1,6 @@
 Package: bibliolatam
 Title: Latin American Bibliographic Data Parsers for 'bibliometrix'
-Version: 1.1.0
+Version: 1.1.1
 Authors@R: c(
     person(
       given = "Gabriel",

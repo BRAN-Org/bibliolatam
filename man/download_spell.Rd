@@ -13,7 +13,8 @@ download_spell(
   progress = TRUE,
   normalize_authors = TRUE,
   timeout = 30,
-  mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com")
+  mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com"),
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")
 )
 }
 \arguments{
@@ -34,6 +35,9 @@ download_spell(
 \item{timeout}{Numeric. Maximum seconds per HTTP request. Default is 30.}
 
 \item{mailto}{Character. Contact email sent in the Crossref Polite Pool \code{User-Agent} header.}
+
+\item{field}{Character scalar. Search scope pushed down to Crossref: \code{"all"} (default),
+\code{"title"}, \code{"abstract"}, \code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})

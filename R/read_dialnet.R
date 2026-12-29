@@ -31,8 +31,7 @@ read_dialnet <- function(file, convert = TRUE, normalize_authors = TRUE) {
   }
 
   parse_one <- function(f) {
-    raw_lines <- readLines(f, encoding = "UTF-8", warn = FALSE)
-    raw_lines <- strip_utf8_bom(raw_lines)
+    raw_lines <- bl_read_lines_utf8(f)
     non_empty <- raw_lines[nzchar(trimws(raw_lines))]
     if (length(non_empty) == 0L) {
       stop("Arquivo vazio.", call. = FALSE)
@@ -46,19 +45,13 @@ read_dialnet <- function(file, convert = TRUE, normalize_authors = TRUE) {
       df <- parse_ris_lines(raw_lines, default_source = "DIALNET")
     } else {
       sep <- detect_tabular_sep(non_empty[1L])
-      raw_df <- tryCatch(
-        utils::read.csv(f, sep = sep, stringsAsFactors = FALSE, fileEncoding = "UTF-8-BOM", check.names = FALSE),
-        error = function(e) {
-          utils::read.csv(f, sep = sep, stringsAsFactors = FALSE, fileEncoding = "Latin1", check.names = FALSE)
-        }
-      )
+      raw_df <- bl_read_csv_utf8(f, sep = sep)
       if (nrow(raw_df) == 0L) {
         stop("Nenhum registro encontrado no arquivo Dialnet.", call. = FALSE)
       }
 
       cnames_raw <- strip_utf8_bom(names(raw_df))
-      cnames_clean <- tolower(iconv(cnames_raw, to = "ASCII//TRANSLIT"))
-      cnames_clean[is.na(cnames_clean)] <- tolower(cnames_raw[is.na(cnames_clean)])
+      cnames_clean <- bl_strip_accents_ascii(cnames_raw)
       cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
       mapping <- list(

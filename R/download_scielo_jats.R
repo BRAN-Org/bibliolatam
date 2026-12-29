@@ -129,10 +129,9 @@ get_headers_with_retry <- function(url, redirect = TRUE, retries = 3L) {
 
 resolve_via_crossref <- function(doi) {
   tryCatch({
-    api_url <- paste0("https://api.crossref.org/works/", doi)
-    con <- url(api_url, headers = c("User-Agent" = bl_user_agent()))
-    on.exit(close(con), add = TRUE)
-    txt <- paste(readLines(con, warn = FALSE), collapse = " ")
+    cfg <- bl_get_source_config("scielo_jats")
+    api_url <- paste0(cfg$crossref_works_url, doi)
+    txt <- bl_http_get_text(api_url, headers = c("User-Agent" = bl_user_agent()), timeout = 15, retries = 1L)
     if (!grepl("\"resource\"", txt)) return(NULL)
     res_url <- sub(".*\"resource\":\\{\"primary\":\\{\"URL\":\"([^\"]+)\".*", "\\1", txt)
     res_url <- gsub("\\\\/", "/", res_url)
