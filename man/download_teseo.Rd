@@ -53,7 +53,7 @@ into canonical \code{bibliometrixDB} format with \code{DT = "THESIS"} and \code{
 \examples{
 \donttest{
 tryCatch({
-  df <- download_teseo("educacion", limit = 3L, progress = FALSE, timeout = 10)
+  df <- download_teseo("educacion", limit = 3L, progress = FALSE, timeout = 4)
   head(df[, c("AU", "TI", "PY", "SO")])
 }, error = function(e) message("Service temporarily unavailable."))
 }

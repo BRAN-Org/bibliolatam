@@ -125,7 +125,13 @@ cross-database deduplication and metadata fusion via \code{\link[=merge_bibliola
 \examples{
 \donttest{
 tryCatch({
-  df <- omnisearch_bibliolatam("energia solar", limit_per_source = 2L, progress = FALSE)
+  df <- omnisearch_bibliolatam(
+    "energia solar",
+    sources = c("scielo", "bdtd"),
+    limit_per_source = 2L,
+    progress = FALSE,
+    timeout = 4
+  )
   head(df[, c("AU", "TI", "PY", "DB")])
 }, error = function(e) message("Service temporarily unavailable."))
 }

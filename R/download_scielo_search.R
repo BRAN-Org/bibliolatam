@@ -81,7 +81,7 @@ resolve_scielo_prefixes <- function(collections = c("br", "cl", "es", "cr", "pe"
 #' @examples
 #' \donttest{
 #' tryCatch({
-#'   df <- download_scielo_search("dengue", limit = 3L, progress = FALSE, timeout = 10)
+#'   df <- download_scielo_search("dengue", limit = 3L, progress = FALSE, timeout = 4)
 #'   head(df[, c("AU", "TI", "PY")])
 #' }, error = function(e) message("Service temporarily unavailable."))
 #' }

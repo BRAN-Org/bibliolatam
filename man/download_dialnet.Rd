@@ -57,7 +57,7 @@ into canonical \code{bibliometrixDB} format.
 \examples{
 \donttest{
 tryCatch({
-  df <- download_dialnet("bibliometria", limit = 3L, progress = FALSE, timeout = 10)
+  df <- download_dialnet("bibliometria", limit = 3L, progress = FALSE, timeout = 4)
   head(df[, c("AU", "TI", "PY", "SO")])
 }, error = function(e) message("Service temporarily unavailable."))
 }
