@@ -34,7 +34,7 @@ and merged bibliographic records with fused metadata tags.
 Merges two bibliographic datasets (e.g. SciELO, Oasisbr, SPELL, BDTD, or Redalyc) or performs
 intra-source deduplication on a single dataset when \code{df2} is \code{NULL}. Identifies duplicates
 through canonical DOI resolution and normalized title fuzzy matching, fusing complementary
-metadata fields into a unified corpus.
+metadata fields with source-priority and completeness ranking into a unified corpus.
 }
 \examples{
 df1 <- data.frame(
