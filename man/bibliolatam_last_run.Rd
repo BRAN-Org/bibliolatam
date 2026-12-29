@@ -2,16 +2,16 @@
 % Please edit documentation in R/diagnostics.R
 \name{bibliolatam_last_run}
 \alias{bibliolatam_last_run}
-\title{Inspect Last Omnisearch Execution and Copy GitHub Issue Diagnostic Report}
+\title{Inspect Last Omnisearch Execution and Format GitHub Issue Diagnostic Report}
 \usage{
-bibliolatam_last_run(copy = TRUE, print = TRUE)
+bibliolatam_last_run(copy = FALSE, print = TRUE)
 }
 \arguments{
-\item{copy}{Logical. If \code{TRUE} (default), attempts to copy the Markdown diagnostic
-report automatically to the system clipboard.}
+\item{copy}{Logical. If \code{TRUE} (in an interactive session), copies the Markdown
+diagnostic report to the system clipboard. Defaults to \code{FALSE}.}
 
 \item{print}{Logical. If \code{TRUE} (default), prints a concise terminal report and
-the GitHub Issue URL (\verb{https://github.com/BRAN-Org/bibliolatam/issues/new}).}
+the GitHub Issue URL (\verb{https://github.com/BRAN-Org/bibliolatam/issues}).}
 }
 \value{
 Invisibly returns a list with elements \code{run}, \code{issue_markdown}, \code{copied},
@@ -20,10 +20,10 @@ Invisibly returns a list with elements \code{run}, \code{issue_markdown}, \code{
 \description{
 Displays the chronological execution trace of the most recent \code{\link[=omnisearch_bibliolatam]{omnisearch_bibliolatam()}}
 run (including from a previous interrupted or hung session), showing the exact stage
-and source where execution completed, failed, or stalled. By default, formats a
-sanitized GitHub Issue report (with API keys redacted) and copies it automatically
-to the system clipboard.
+and source where execution completed, failed, or stalled. Formats a sanitized
+GitHub Issue report (with API keys redacted); copying to the system clipboard is
+opt-in (\code{copy = TRUE}) and only attempted in interactive sessions.
 }
 \examples{
-bibliolatam_last_run(copy = FALSE)
+bibliolatam_last_run()
 }

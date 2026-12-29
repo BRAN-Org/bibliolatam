@@ -291,10 +291,10 @@ Missing tags are populated with `NA` (or `0` for numeric citations) without data
 
 ## Feedback & Usability Testing
 
-The single-screen Omnisearch workbench and initial search filters are under active refinement. If a control feels confusing, results come back in the wrong language, or a query fails, open an issue at [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues/new) (you can also email `gabrielngama@gmail.com`) and attach the output of:
+The single-screen Omnisearch workbench and initial search filters are under active refinement. If a control feels confusing, results come back in the wrong language, or a query fails, open an issue at [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues) (you can also email `gabrielngama@gmail.com`) and attach the output of:
 
 ```r
-bibliolatam::bibliolatam_last_run()
+bibliolatam::bibliolatam_last_run(copy = TRUE)
 ```
 
 ---

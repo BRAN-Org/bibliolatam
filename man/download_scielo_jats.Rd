@@ -46,7 +46,7 @@ and optionally parses the downloaded files directly into a \code{bibliometrixDB}
 \examples{
 \donttest{
 tryCatch({
-  df <- download_scielo_jats("10.1590/S0103-50532006000200006", timeout = 10)
+  df <- download_scielo_jats("10.1590/S0103-50532006000200006", timeout = 4)
   head(df[, c("AU", "TI", "PY", "CR")])
 }, error = function(e) message("Service temporarily unavailable."))
 }

@@ -291,10 +291,10 @@ Las etiquetas no proporcionadas por la fuente se completan con `NA` (o `0` para 
 
 ## Feedback y Pruebas de Usabilidad
 
-La interfaz principal en pantalla única y los filtros iniciales están en validación práctica. Si algo resulta confuso, aparecen registros en otro idioma o falla una consulta, abra una issue en [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues/new) (o escriba a `gabrielngama@gmail.com`) adjuntando la salida de:
+La interfaz principal en pantalla única y los filtros iniciales están en validación práctica. Si algo resulta confuso, aparecen registros en otro idioma o falla una consulta, abra una issue en [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues) (o escriba a `gabrielngama@gmail.com`) adjuntando la salida de:
 
 ```r
-bibliolatam::bibliolatam_last_run()
+bibliolatam::bibliolatam_last_run(copy = TRUE)
 ```
 
 ---

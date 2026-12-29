@@ -1814,7 +1814,7 @@ omnisearchServer <- function(input, output, session, values = NULL, settings = N
       shiny::div(
         style = "margin-bottom:10px;padding:8px 10px;border:1px solid var(--border);background:var(--surface-soft);border-radius:8px;font-size:0.84rem;color:var(--text-body);",
         "No terminal R (mesmo se travar ou interromper), execute ",
-        shiny::tags$code("bibliolatam::bibliolatam_last_run()", style = "font-family:var(--font-mono);color:var(--dw-accent);background:transparent;"),
+        shiny::tags$code("bibliolatam::bibliolatam_last_run(copy = TRUE)", style = "font-family:var(--font-mono);color:var(--dw-accent);background:transparent;"),
         " para ver exatamente onde parou e copiar o relat\u00f3rio automaticamente."
       ),
       shiny::tags$pre(
