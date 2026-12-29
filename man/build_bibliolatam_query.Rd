@@ -8,46 +8,52 @@ build_bibliolatam_query(
   query,
   synonyms = NULL,
   exclude = NULL,
-  field = c("all", "title", "author", "source"),
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject"),
   expand_languages = FALSE,
   target_languages = c("pt", "es", "en"),
   custom_expansions = NULL,
   use_api = TRUE,
-  timeout = 8
+  timeout = 8,
+  and_blocks = NULL
 )
 }
 \arguments{
 \item{query}{Character scalar. Main search expression or topic.}
 
-\item{synonyms}{Optional character vector (or semicolon/comma-separated string) of OR synonyms.}
+\item{synonyms}{Optional character vector (or semicolon/comma-separated string) of OR synonyms for block 1.}
 
 \item{exclude}{Optional character vector (or semicolon/comma-separated string) of terms to exclude (NOT).}
 
-\item{field}{Character scalar. Field scope: \code{"all"} (default), \code{"title"}, \code{"author"}, or \code{"source"}.}
+\item{field}{Character scalar. Field scope: \code{"all"} (default), \code{"title"}, \code{"abstract"},
+\code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 
-\item{expand_languages}{Logical. If \code{TRUE}, expands core terms across \code{target_languages}. Default is \code{FALSE}.}
+\item{expand_languages}{Logical. If \code{TRUE}, expands each \code{AND} block independently across \code{target_languages}. Default is \code{FALSE}.}
 
 \item{target_languages}{Character vector of languages for expansion (\code{"pt"}, \code{"es"}, \code{"en"}).}
 
-\item{custom_expansions}{Optional character vector of pre-edited expanded terms (overrides automatic expansion lookup).}
+\item{custom_expansions}{Optional character vector of pre-edited expanded terms for block 1.}
 
 \item{use_api}{Logical. Passed to \code{\link[=expand_query_multilingual]{expand_query_multilingual()}} when \code{expand_languages = TRUE}.}
 
 \item{timeout}{Numeric. Timeout in seconds for optional API expansion lookup.}
+
+\item{and_blocks}{Optional character vector of additional \code{AND} blocks (terms within a block separated by \verb{;}, \verb{,}, or \code{OR}).}
 }
 \value{
-An S3 object of class \code{"bibliolatam_query"} containing parsed terms, exclusions,
-field scope, expanded terms, and the canonical \code{boolean_string}.
+An S3 object of class \code{"bibliolatam_query"} containing \code{blocks}, \code{positive_terms},
+\code{exclude_terms}, \code{field}, \code{expanded_terms}, and the canonical \code{boolean_string}.
 }
 \description{
-Combines core search terms, OR synonyms, optional cross-lingual expansion (PT/ES/EN),
-NOT exclusion topics, and target field scope into a standardized \code{bibliolatam_query}
-object with a PRISMA-ready canonical boolean string.
+Combines core search terms, optional additional \code{AND} blocks, \code{OR} synonyms,
+optional per-block cross-lingual expansion (PT/ES/EN), \code{NOT} exclusion topics,
+and target field scope into a standardized \code{bibliolatam_query} object with a
+PRISMA-ready canonical boolean string.
 }
 \examples{
 q <- build_bibliolatam_query(
   query = "saude publica",
   synonyms = c("saude coletiva"),
+  and_blocks = c("inteligencia artificial"),
   exclude = c("covid", "veterinaria"),
   expand_languages = TRUE,
   use_api = FALSE

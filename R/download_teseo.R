@@ -1,9 +1,10 @@
 #' Search and Download Spanish Doctoral Theses (TESEO / OpenAlex ES Dissertations)
 #'
 #' Queries Spanish doctoral dissertation records via the OpenAlex REST API filtered by
-#' `type:dissertation` and Spanish institutional affiliation (`country_code:ES`),
-#' harmonizing titles, authors, universities (`SO`), abstracts, descriptors, and years
-#' into canonical `bibliometrixDB` format with `DT = "THESIS"` and `dbsource = "teseo"`.
+#' `type:dissertation` and Spanish institutional affiliation (`country_code:ES`, configured
+#' in [bibliolatam_sources()]), harmonizing titles, authors, universities (`SO`), abstracts,
+#' descriptors, and years into canonical `bibliometrixDB` format with `DT = "THESIS"`
+#' and `dbsource = "teseo"`.
 #'
 #' @param query Character. Search terms or boolean expression (e.g. `"inteligencia artificial"`).
 #' @param limit Integer. Maximum number of records to retrieve. Default is 50.
@@ -17,6 +18,8 @@
 #' @param open_access_only Logical. If `TRUE`, restricts results to Open Access dissertations (`is_oa:true`). Default is `FALSE`.
 #' @param languages Optional character vector of language labels/codes (e.g. `c("PORTUGUESE", "SPANISH")`)
 #'   pushed down to OpenAlex's native `language:` filter. Default is `NULL`.
+#' @param field Character scalar. Search scope pushed down to OpenAlex when supported:
+#'   `"all"` (default), `"title"`, `"abstract"`, `"title_abstract"`, `"author"`, `"source"`, or `"subject"`.
 #' @return A data frame with class `c("bibliometrixDB", "data.frame")` (when `convert = TRUE`)
 #'   or a standard `data.frame` (when `convert = FALSE`) containing Spanish doctoral thesis records.
 #' @export
@@ -36,7 +39,8 @@ download_teseo <- function(query,
                            normalize_authors = TRUE,
                            timeout = 30,
                            open_access_only = FALSE,
-                           languages = NULL) {
+                           languages = NULL,
+                           field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -46,7 +50,9 @@ download_teseo <- function(query,
     stop("O argumento 'limit' deve ser um inteiro positivo.", call. = FALSE)
   }
 
-  flt_parts <- "type:dissertation,authorships.institutions.country_code:ES"
+  field <- match.arg(field)
+  cfg <- bl_get_source_config("teseo")
+  flt_parts <- as.character(cfg$openalex_base_filter)
   if (isTRUE(open_access_only)) {
     flt_parts <- paste0(flt_parts, ",is_oa:true")
   }
@@ -60,7 +66,10 @@ download_teseo <- function(query,
     timeout = timeout,
     progress = progress,
     label = "TESEO",
-    languages = languages
+    retries = as.integer(cfg$retries),
+    languages = languages,
+    field = field,
+    base_url = cfg$base_url
   )
 
   if (length(items) == 0L) {

@@ -199,25 +199,7 @@ settingsServer <- function(input, output, session, values = NULL, settings = NUL
   })
 
   shiny::observeEvent(input$settingsCheckApisBtn, {
-    endpoints <- list(
-      "Crossref (SciELO/SPELL)" = "https://api.crossref.org/works?rows=1",
-      "OpenAlex (Dialnet/TESEO)" = "https://api.openalex.org/works?per-page=1",
-      "BDTD (IBICT)" = "https://bdtd.ibict.br/vufind/api/v1/search?lookfor=teste&limit=1",
-      "Oasisbr (IBICT)" = "https://oasisbr.ibict.br/vufind/api/v1/search?lookfor=teste&limit=1",
-      "LA Referencia" = "https://www.lareferencia.info/vufind/api/v1/search?lookfor=salud&limit=1",
-      "Wikidata (PT/ES/EN)" = "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=dengue&language=pt&format=json&limit=1"
-    )
-
-    res_rows <- lapply(names(endpoints), function(nm) {
-      t0 <- proc.time()[["elapsed"]]
-      ok <- tryCatch({
-        txt <- bl_http_get_text(endpoints[[nm]], timeout = 6, retries = 0L)
-        nzchar(txt) && grepl("^\\{", trimws(txt))
-      }, error = function(e) FALSE)
-      ms <- round((proc.time()[["elapsed"]] - t0) * 1000)
-      list(name = nm, ok = ok, ms = ms)
-    })
-    api_status(res_rows)
+    api_status(bl_check_api_health(timeout = 6))
   })
 
   output$settingsApiStatusUI <- shiny::renderUI({

@@ -13,7 +13,9 @@ download_scielo_search(
   progress = TRUE,
   normalize_authors = TRUE,
   timeout = 30,
-  collections = c("br", "cl", "es", "cr", "pe", "uy")
+  collections = names(bl_get_source_config("scielo")$doi_prefixes),
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject"),
+  mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com")
 )
 }
 \arguments{
@@ -38,7 +40,12 @@ via \code{\link[=download_scielo_jats]{download_scielo_jats()}} and enriches the
 \item{collections}{Character vector. SciELO national collections to query. Supported codes:
 \code{"br"} (10.1590), \code{"cl"} (10.4067), \code{"es"} (10.4321), \code{"cr"} (10.15517),
 \code{"pe"} (10.17843), \code{"uy"} (10.26461), \code{"all"}, or raw Crossref DOI prefixes.
-Defaults to all six collections.}
+Defaults to all configured collections.}
+
+\item{field}{Character scalar. Search scope pushed down to Crossref: \code{"all"} (default),
+\code{"title"}, \code{"abstract"}, \code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
+
+\item{mailto}{Optional contact email for the Crossref Polite Pool \code{User-Agent}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
@@ -46,10 +53,9 @@ or a standard \code{data.frame} (when \code{convert = FALSE}) containing retriev
 }
 \description{
 Queries the Crossref REST API filtered by official SciELO national DOI prefixes
-(Brazil \code{10.1590}, Chile \code{10.4067}, Spain \code{10.4321}, Costa Rica \code{10.15517},
-Peru \code{10.17843}, and Uruguay \code{10.26461}), retrieving metadata records for
-peer-reviewed journal articles across SciELO collections and parsing them into a
-standardized \code{bibliometrixDB} data frame.
+(read from \code{\link[=bibliolatam_sources]{bibliolatam_sources()}}), retrieving metadata records for peer-reviewed
+journal articles across SciELO collections and parsing them into a standardized
+\code{bibliometrixDB} data frame (including \code{TC}, \code{C1}, \code{SN}, \code{IS}, \code{BP}/\code{EP}, and \code{PU}).
 }
 \examples{
 \donttest{

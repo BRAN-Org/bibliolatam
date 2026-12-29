@@ -174,6 +174,8 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
               choices = c(
                 "Todos os campos" = "all",
                 "T\u00edtulo" = "title",
+                "T\u00edtulo e resumo" = "title_abstract",
+                "Assunto / Palavras-chave" = "subject",
                 "Autor" = "author",
                 "Publica\u00e7\u00e3o" = "source"
               ),

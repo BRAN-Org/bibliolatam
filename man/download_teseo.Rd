@@ -14,7 +14,8 @@ download_teseo(
   normalize_authors = TRUE,
   timeout = 30,
   open_access_only = FALSE,
-  languages = NULL
+  languages = NULL,
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")
 )
 }
 \arguments{
@@ -39,6 +40,9 @@ Defaults to \code{getOption("bibliolatam.openalex_api_key", NULL)}.}
 
 \item{languages}{Optional character vector of language labels/codes (e.g. \code{c("PORTUGUESE", "SPANISH")})
 pushed down to OpenAlex's native \verb{language:} filter. Default is \code{NULL}.}
+
+\item{field}{Character scalar. Search scope pushed down to OpenAlex when supported:
+\code{"all"} (default), \code{"title"}, \code{"abstract"}, \code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
@@ -46,9 +50,10 @@ or a standard \code{data.frame} (when \code{convert = FALSE}) containing Spanish
 }
 \description{
 Queries Spanish doctoral dissertation records via the OpenAlex REST API filtered by
-\code{type:dissertation} and Spanish institutional affiliation (\code{country_code:ES}),
-harmonizing titles, authors, universities (\code{SO}), abstracts, descriptors, and years
-into canonical \code{bibliometrixDB} format with \code{DT = "THESIS"} and \code{dbsource = "teseo"}.
+\code{type:dissertation} and Spanish institutional affiliation (\code{country_code:ES}, configured
+in \code{\link[=bibliolatam_sources]{bibliolatam_sources()}}), harmonizing titles, authors, universities (\code{SO}), abstracts,
+descriptors, and years into canonical \code{bibliometrixDB} format with \code{DT = "THESIS"}
+and \code{dbsource = "teseo"}.
 }
 \examples{
 \donttest{

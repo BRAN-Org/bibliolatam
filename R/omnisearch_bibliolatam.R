@@ -35,10 +35,12 @@
 #' @param require_abstract Logical. If `TRUE`, retains only records carrying a non-empty `AB` field. Default is `FALSE`.
 #' @param synonyms Optional character vector (or semicolon/comma-separated string) of OR synonyms.
 #' @param exclude_terms Optional character vector (or semicolon/comma-separated string) of topics/terms to exclude (NOT).
-#' @param field Character scalar. Field scope: `"all"` (default), `"title"`, `"author"`, or `"source"`.
+#' @param field Character scalar. Field scope: `"all"` (default), `"title"`, `"abstract"`,
+#'   `"title_abstract"`, `"author"`, `"source"`, or `"subject"`.
 #' @param expand_languages Logical. If `TRUE`, expands search terms across Portuguese, Spanish, and English.
 #' @param expand_targets Character vector of languages for cross-lingual expansion (`"pt"`, `"es"`, `"en"`).
 #' @param custom_expansions Optional character vector of user-edited expanded terms.
+#' @param and_blocks Optional character vector of additional `AND` blocks (terms within a block separated by `;`, `,`, or `OR`).
 #' @param openalex_api_key Optional OpenAlex API key passed to `download_dialnet()` and `download_teseo()`.
 #' @param crossref_mailto Optional contact email for the Crossref Polite Pool.
 #' @param spell_issns Optional character vector of ISSNs passed to [download_spell()].
@@ -79,10 +81,11 @@ omnisearch_bibliolatam <- function(query,
                                    require_abstract = FALSE,
                                    synonyms = NULL,
                                    exclude_terms = NULL,
-                                   field = c("all", "title", "author", "source"),
+                                   field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject"),
                                    expand_languages = FALSE,
                                    expand_targets = c("pt", "es", "en"),
                                    custom_expansions = NULL,
+                                   and_blocks = NULL,
                                    openalex_api_key = getOption("bibliolatam.openalex_api_key", NULL),
                                    crossref_mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com"),
                                    spell_issns = NULL,
@@ -153,10 +156,13 @@ omnisearch_bibliolatam <- function(query,
     }
   }
 
+  has_and_blocks <- !is.null(and_blocks) && length(and_blocks) > 0L && any(nzchar(trimws(as.character(and_blocks))))
   has_structured <- length(bl_split_term_list(synonyms)) > 0L ||
     length(bl_split_term_list(exclude_terms)) > 0L ||
     isTRUE(expand_languages) ||
     length(bl_split_term_list(custom_expansions)) > 0L ||
+    has_and_blocks ||
+    grepl("\\b(AND|OR|NOT)\\b|^(TI|AU|SO|AB|DE):", query, ignore.case = FALSE) ||
     field != "all"
 
   emit_prog(
@@ -175,6 +181,7 @@ omnisearch_bibliolatam <- function(query,
       expand_languages = expand_languages,
       target_languages = expand_targets,
       custom_expansions = custom_expansions,
+      and_blocks = and_blocks,
       use_api = TRUE,
       timeout = min(as.numeric(timeout), 10)
     )
@@ -182,9 +189,10 @@ omnisearch_bibliolatam <- function(query,
     NULL
   }
 
-  # Fetch extra headroom when post-retrieval NOT exclusions or language filters are active
+  # Fetch extra headroom when post-retrieval NOT exclusions, multi-block AND, or language filters are active
   has_lang_filter <- !is.null(languages) && length(languages) > 0L && any(toupper(trimws(as.character(languages))) != "ALL")
-  fetch_limit <- if ((!is.null(q_obj) && length(q_obj$exclude_terms) > 0L) || has_lang_filter) {
+  has_multi_block <- !is.null(q_obj) && length(q_obj$blocks) > 1L
+  fetch_limit <- if ((!is.null(q_obj) && (length(q_obj$exclude_terms) > 0L || has_multi_block)) || has_lang_filter) {
     min(as.integer(ceiling(limit_per_source * 1.6)), limit_per_source + 80L)
   } else {
     limit_per_source
@@ -192,6 +200,7 @@ omnisearch_bibliolatam <- function(query,
 
   results_list <- list()
   source_status <- list()
+  queries_by_source <- list()
   n_srcs <- length(matched_sources)
   inner_prog <- isTRUE(progress) || is.function(progress_callback)
 
@@ -211,15 +220,15 @@ omnisearch_bibliolatam <- function(query,
       source = src
     )
 
-    q_for_src <- if (is.null(q_obj)) {
-      query
-    } else if (src %in% c("scielo", "spell")) {
-      compile_query_for_backend(q_obj, "crossref")
-    } else if (src %in% c("dialnet", "teseo")) {
-      compile_query_for_backend(q_obj, "openalex")
+    backend_id <- if (src %in% c("scielo", "spell")) "crossref" else if (src %in% c("dialnet", "teseo")) "openalex" else "vufind"
+    req_plan <- if (is.null(q_obj)) {
+      list(query = query, queries = query, field = field)
     } else {
-      compile_query_for_backend(q_obj, "vufind")
+      compile_request_plan_for_backend(q_obj, backend_id)
     }
+    q_for_src <- req_plan$query
+    fld_for_src <- if (!is.null(req_plan$field)) req_plan$field else field
+    queries_by_source[[src]] <- list(backend = backend_id, query = q_for_src, field = fld_for_src)
 
     t_start <- proc.time()[["elapsed"]]
     err_msg <- NULL
@@ -237,7 +246,9 @@ omnisearch_bibliolatam <- function(query,
             progress = inner_prog,
             normalize_authors = normalize_authors,
             timeout = timeout,
-            collections = scielo_collections
+            collections = scielo_collections,
+            field = fld_for_src,
+            mailto = crossref_mailto
           ),
           "bdtd" = download_bdtd(
             query = q_for_src,
@@ -247,7 +258,8 @@ omnisearch_bibliolatam <- function(query,
             progress = inner_prog,
             normalize_authors = normalize_authors,
             timeout = timeout,
-            degree = bdtd_degree
+            degree = bdtd_degree,
+            field = fld_for_src
           ),
           "oasisbr" = download_oasisbr(
             query = q_for_src,
@@ -256,7 +268,8 @@ omnisearch_bibliolatam <- function(query,
             convert = TRUE,
             progress = inner_prog,
             normalize_authors = normalize_authors,
-            timeout = timeout
+            timeout = timeout,
+            field = fld_for_src
           ),
           "lareferencia" = download_lareferencia(
             query = q_for_src,
@@ -265,7 +278,8 @@ omnisearch_bibliolatam <- function(query,
             convert = TRUE,
             progress = inner_prog,
             normalize_authors = normalize_authors,
-            timeout = timeout
+            timeout = timeout,
+            field = fld_for_src
           ),
           "dialnet" = download_dialnet(
             query = q_for_src,
@@ -278,7 +292,8 @@ omnisearch_bibliolatam <- function(query,
             timeout = timeout,
             work_type = dialnet_type,
             open_access_only = isTRUE(openalex_oa_only),
-            languages = languages
+            languages = languages,
+            field = fld_for_src
           ),
           "teseo" = download_teseo(
             query = q_for_src,
@@ -290,7 +305,8 @@ omnisearch_bibliolatam <- function(query,
             normalize_authors = normalize_authors,
             timeout = timeout,
             open_access_only = isTRUE(openalex_oa_only),
-            languages = languages
+            languages = languages,
+            field = fld_for_src
           ),
           "spell" = download_spell(
             query = q_for_src,
@@ -301,7 +317,8 @@ omnisearch_bibliolatam <- function(query,
             progress = inner_prog,
             normalize_authors = normalize_authors,
             timeout = timeout,
-            mailto = crossref_mailto
+            mailto = crossref_mailto,
+            field = fld_for_src
           )
         ),
         message = function(m) {
@@ -349,7 +366,8 @@ omnisearch_bibliolatam <- function(query,
           df = df_src,
           exclude_terms = q_obj$exclude_terms,
           field_scope = q_obj$field,
-          required_terms = q_obj$positive_terms
+          required_terms = q_obj$positive_terms,
+          and_blocks = q_obj$blocks
         )
       }
       if (isTRUE(has_lang_filter) && nrow(df_src) > 0L && "LA" %in% names(df_src)) {
@@ -433,6 +451,7 @@ omnisearch_bibliolatam <- function(query,
     expanded_terms = if (!is.null(q_obj)) q_obj$expanded_terms else character(0L),
     exclude_terms = if (!is.null(q_obj)) q_obj$exclude_terms else character(0L),
     sources_queried = matched_sources,
+    queries_by_source = queries_by_source,
     source_status = source_status,
     raw_total = sum(vapply(results_list, nrow, integer(1L))),
     duplicates_removed = 0L

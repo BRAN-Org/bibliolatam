@@ -15,7 +15,8 @@ download_dialnet(
   timeout = 30,
   work_type = c("all", "article", "article|review"),
   open_access_only = FALSE,
-  languages = NULL
+  languages = NULL,
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")
 )
 }
 \arguments{
@@ -43,6 +44,9 @@ Defaults to \code{getOption("bibliolatam.openalex_api_key", NULL)}.}
 
 \item{languages}{Optional character vector of language labels/codes (e.g. \code{c("PORTUGUESE", "SPANISH")})
 pushed down to OpenAlex's native \verb{language:} filter. Default is \code{NULL}.}
+
+\item{field}{Character scalar. Search scope pushed down to OpenAlex when supported:
+\code{"all"} (default), \code{"title"}, \code{"abstract"}, \code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 }
 \value{
 A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
@@ -50,9 +54,9 @@ or a standard \code{data.frame} (when \code{convert = FALSE}) containing Dialnet
 }
 \description{
 Queries the OpenAlex REST API filtered by the official Dialnet (Universidad de
-La Rioja) source identifier (\code{S4306401293}), retrieving open bibliographic metadata
-for Ibero-American journals and proceedings indexed in Dialnet and harmonizing them
-into canonical \code{bibliometrixDB} format.
+La Rioja) source identifier (\code{S4306401293}, configured in \code{\link[=bibliolatam_sources]{bibliolatam_sources()}}),
+retrieving open bibliographic metadata for Ibero-American journals and proceedings
+indexed in Dialnet and harmonizing them into canonical \code{bibliometrixDB} format.
 }
 \examples{
 \donttest{

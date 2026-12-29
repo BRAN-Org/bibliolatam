@@ -1,286 +1,14 @@
-#' Internal helper to query IBICT VuFind API
-#'
-#' @param base_url Character. API endpoint URL.
-#' @param query Character. Search terms.
-#' @param limit Integer. Number of records requested.
-#' @param page Integer. Page number.
-#' @param timeout Numeric. Seconds before timeout.
-#' @return A list with parsed response or stops on error.
-#' @noRd
-query_vufind_api <- function(base_url, query, limit = 20L, page = 1L, years = NULL, timeout = 30, extra_filters = NULL) {
-  if (!requireNamespace("jsonlite", quietly = TRUE)) {
-    stop("O pacote 'jsonlite' e necessario para consultas a API da BDTD/Oasisbr. Instale com install.packages('jsonlite').", call. = FALSE)
-  }
-
-  fields <- c(
-    "field[]=title",
-    "field[]=authors",
-    "field[]=publicationDates",
-    "field[]=institutions",
-    "field[]=formats",
-    "field[]=summary",
-    "field[]=subjects",
-    "field[]=urls",
-    "field[]=id",
-    "field[]=languages",
-    "field[]=cleanDoi"
-  )
-
-  yr_filter <- character(0L)
-  if (!is.null(years) && length(years) > 0L) {
-    y_vals <- suppressWarnings(as.integer(years))
-    y_vals <- y_vals[!is.na(y_vals) & y_vals > 1500 & y_vals < 2500]
-    if (length(y_vals) > 0L) {
-      y_min <- min(y_vals)
-      y_max <- max(y_vals)
-      yr_filter <- paste0("filter[]=publishDate:[", y_min, "%20TO%20", y_max, "]")
-    }
-  }
-
-  extra_flt <- if (!is.null(extra_filters) && length(extra_filters) > 0L) {
-    as.character(extra_filters[nzchar(trimws(as.character(extra_filters)))])
-  } else {
-    character(0L)
-  }
-
-  params <- paste(
-    c(
-      paste0("lookfor=", utils::URLencode(query)),
-      paste0("limit=", as.integer(limit)),
-      paste0("page=", as.integer(page)),
-      yr_filter,
-      extra_flt,
-      fields
-    ),
-    collapse = "&"
-  )
-
-  req_url <- paste0(base_url, "?", params)
-
-  raw_txt <- tryCatch(
-    bl_http_get_text(
-      url = req_url,
-      headers = c("User-Agent" = bl_user_agent()),
-      timeout = timeout,
-      retries = 2L
-    ),
-    error = function(e) {
-      stop(sprintf("Falha de conexao com o endpoint IBICT/VuFind (%s): %s", base_url, e$message), call. = FALSE)
-    }
-  )
-
-  # Limpa mensagens de log eventuais do PHP/VuFind antes do JSON
-  clean_txt <- sub("^[^{]*(\\{.*)$", "\\1", raw_txt)
-
-  if (!nzchar(clean_txt) || !grepl("^\\{", clean_txt)) {
-    stop("Resposta invalida recebida do portal IBICT (formato nao-JSON).", call. = FALSE)
-  }
-
-  parsed <- tryCatch(
-    jsonlite::fromJSON(clean_txt, simplifyVector = FALSE),
-    error = function(e) {
-      stop(sprintf("Falha ao interpretar resposta JSON do IBICT: %s", e$message), call. = FALSE)
-    }
-  )
-
-  if (!identical(parsed$status, "OK")) {
-    msg <- if (!is.null(parsed$status)) parsed$status else "Status desconhecido"
-    stop(sprintf("A API IBICT retornou status de erro: %s", msg), call. = FALSE)
-  }
-
-  parsed
-}
-
-#' Internal helper to convert VuFind records list to bibliometrix-compatible data frame
-#'
-#' @param records List of records from VuFind API.
-#' @param dbsource Character. Either "bdtd" or "oasisbr".
-#' @param normalize_authors_flag Logical.
-#' @return A data.frame formatted for bibliometrix.
-#' @noRd
-parse_vufind_records <- function(records, dbsource = c("bdtd", "oasisbr", "lareferencia"), normalize_authors_flag = TRUE) {
-  dbsource <- match.arg(dbsource)
-
-  if (length(records) == 0L) {
-    return(data.frame())
-  }
-
-  n <- length(records)
-  titles <- character(n)
-  authors <- character(n)
-  advisors <- character(n)
-  sources <- character(n)
-  years <- character(n)
-  abstracts <- character(n)
-  keywords <- character(n)
-  doctypes <- character(n)
-  languages <- character(n)
-  identifiers <- character(n)
-  dois <- character(n)
-
-  for (i in seq_len(n)) {
-    r <- records[[i]]
-
-    # Titulo (TI)
-    ti <- if (!is.null(r$title)) as.character(r$title) else NA_character_
-    titles[i] <- if (nzchar(ti)) ti else NA_character_
-
-    # Autores (AU)
-    au_vec <- character(0L)
-    if (!is.null(r$authors)) {
-      if (!is.null(r$authors$primary) && length(r$authors$primary) > 0L) {
-        au_vec <- c(au_vec, names(r$authors$primary))
-      }
-      if (!is.null(r$authors$secondary) && length(r$authors$secondary) > 0L) {
-        au_vec <- c(au_vec, names(r$authors$secondary))
-      }
-      if (!is.null(r$authors$corporate) && length(r$authors$corporate) > 0L) {
-        au_vec <- c(au_vec, names(r$authors$corporate))
-      }
-    }
-    if (length(au_vec) > 0L) {
-      au_str <- paste(au_vec, collapse = "; ")
-      if (isTRUE(normalize_authors_flag)) {
-        au_str <- normalize_authors(au_str)
-      }
-      authors[i] <- au_str
-    } else {
-      authors[i] <- "ANONYMOUS"
-    }
-
-    # Ano (PY)
-    py_val <- NA_character_
-    if (!is.null(r$publicationDates) && length(r$publicationDates) > 0L) {
-      py_cand <- paste(unlist(r$publicationDates), collapse = " ")
-      m <- regmatches(py_cand, regexpr("[12][0-9]{3}", py_cand))
-      if (length(m) > 0L && nzchar(m)) py_val <- m
-    }
-    years[i] <- py_val
-
-    # Fonte / Instituicao (SO)
-    inst_val <- NA_character_
-    if (!is.null(r$institutions) && length(r$institutions) > 0L) {
-      inst_val <- toupper(trimws(paste(unlist(r$institutions), collapse = "; ")))
-    }
-    if (is.na(inst_val) || !nzchar(inst_val)) {
-      if (dbsource == "bdtd") {
-        inst_val <- "BDTD/IBICT"
-      } else if (dbsource == "oasisbr") {
-        inst_val <- "OASISBR/IBICT"
-      } else {
-        country_val <- if (!is.null(r$country) && nzchar(trimws(r$country))) toupper(trimws(r$country)) else ""
-        inst_val <- if (nzchar(country_val)) paste0("LA REFERENCIA (", country_val, ")") else "LA REFERENCIA"
-      }
-    }
-    sources[i] <- inst_val
-
-    # Resumo (AB)
-    ab_val <- NA_character_
-    if (!is.null(r$summary) && length(r$summary) > 0L) {
-      ab_val <- paste(unlist(r$summary), collapse = "\n\n")
-    }
-    abstracts[i] <- ab_val
-
-    # Palavras-chave / Assuntos (DE)
-    de_val <- NA_character_
-    if (!is.null(r$subjects) && length(r$subjects) > 0L) {
-      de_items <- unlist(r$subjects)
-      de_items <- de_items[nzchar(trimws(de_items))]
-      if (length(de_items) > 0L) {
-        de_val <- toupper(paste(unique(trimws(de_items)), collapse = "; "))
-      }
-    }
-    keywords[i] <- de_val
-
-    # Tipo Documental (DT)
-    fmt_raw <- if (!is.null(r$formats) && length(r$formats) > 0L) {
-      toupper(paste(unlist(r$formats), collapse = " "))
-    } else {
-      ""
-    }
-
-    if (dbsource == "bdtd") {
-      doctypes[i] <- if (grepl("DISSERTA|MESTRADO|MASTER", fmt_raw)) {
-        "DISSERTATION"
-      } else {
-        "THESIS"
-      }
-    } else {
-      # Oasisbr / LA Referencia: multi-tipologia
-      if (grepl("DISSERTA|MESTRADO|MASTER", fmt_raw)) {
-        doctypes[i] <- "DISSERTATION"
-      } else if (grepl("TESE|DOUTORADO|DOCTOR|PHD", fmt_raw)) {
-        doctypes[i] <- "THESIS"
-      } else if (grepl("ARTICL|ARTIGO|PERIODIC", fmt_raw)) {
-        doctypes[i] <- "ARTICLE"
-      } else if (grepl("BOOK|LIVRO|LIBRO|CAPITULO|CHAPTER", fmt_raw)) {
-        doctypes[i] <- "BOOK"
-      } else if (grepl("CONFEREN|CONGRESS|ANAIS|EVENT", fmt_raw)) {
-        doctypes[i] <- "CONFERENCE"
-      } else {
-        doctypes[i] <- "MISCELLANEOUS"
-      }
-    }
-
-    # Idioma (LA) - sem fallback hardcoded para portugues; em registros bilingues usa idioma do titulo
-    raw_langs <- if (!is.null(r$languages) && length(r$languages) > 0L) {
-      unlist(r$languages, use.names = FALSE)
-    } else {
-      NULL
-    }
-    languages[i] <- bl_infer_language_label(
-      raw_lang = raw_langs,
-      title = titles[i],
-      abstract = abstracts[i]
-    )
-
-    # Identificador / URL (UT)
-    ut_val <- NA_character_
-    if (!is.null(r$urls) && length(r$urls) > 0L) {
-      u_first <- r$urls[[1]]
-      if (is.list(u_first) && !is.null(u_first$url)) {
-        ut_val <- as.character(u_first$url)
-      } else if (is.character(u_first)) {
-        ut_val <- u_first[1]
-      }
-    }
-    if (is.na(ut_val) || !nzchar(ut_val)) {
-      ut_val <- if (!is.null(r$id)) as.character(r$id) else NA_character_
-    }
-    identifiers[i] <- ut_val
-
-    # DOI (DI)
-    doi_val <- NA_character_
-    if (!is.null(r$cleanDoi) && length(r$cleanDoi) > 0L) {
-      doi_val <- as.character(r$cleanDoi[[1]])
-    }
-    dois[i] <- doi_val
-  }
-
-  df <- data.frame(
-    TI = titles,
-    AU = authors,
-    SO = sources,
-    PY = years,
-    AB = abstracts,
-    DE = keywords,
-    DT = doctypes,
-    LA = languages,
-    UT = identifiers,
-    stringsAsFactors = FALSE
-  )
-
-  if (any(!is.na(dois) & nzchar(dois))) {
-    df$DI <- dois
-  }
-
-  df
-}
+# ==============================================================================
+# Exported VuFind Search Connectors: BDTD, Oasisbr, and LA Referencia
+# ==============================================================================
+# Low-level HTTP transport and record parsing live in R/backend_vufind.R.
+# Endpoint URLs and field mappings live in R/search_registry.R.
+# ==============================================================================
 
 #' Search and download records from BDTD (IBICT)
 #'
 #' Queries the official REST API of the Biblioteca Digital Brasileira de Teses e
-#' Dissertaes (BDTD / IBICT), retrieves metadata records for doctoral theses and
+#' Dissertacoes (BDTD / IBICT), retrieves metadata records for doctoral theses and
 #' master's dissertations, and parses them into a standardized `bibliometrixDB` data frame.
 #'
 #' @param query Character. Search terms or query expression (e.g. `"inteligencia artificial"`).
@@ -293,6 +21,8 @@ parse_vufind_records <- function(records, dbsource = c("bdtd", "oasisbr", "laref
 #' @param timeout Numeric. Maximum seconds before connection timeout. Default is 30.
 #' @param degree Character scalar. Degree filter: `"all"` (default), `"doctoralThesis"`
 #'   (doctoral theses only), or `"masterThesis"` (master's dissertations only).
+#' @param field Character scalar. Search scope pushed down to VuFind: `"all"` (default),
+#'   `"title"`, `"abstract"`, `"title_abstract"`, `"author"`, `"source"`, or `"subject"`.
 #' @return A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 #'   or a standard \code{data.frame} (when \code{convert = FALSE}) containing BDTD thesis and dissertation records.
 #' @export
@@ -310,7 +40,8 @@ download_bdtd <- function(query,
                           progress = TRUE,
                           normalize_authors = TRUE,
                           timeout = 30,
-                          degree = c("all", "doctoralThesis", "masterThesis")) {
+                          degree = c("all", "doctoralThesis", "masterThesis"),
+                          field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -321,10 +52,12 @@ download_bdtd <- function(query,
   }
 
   degree <- match.arg(degree)
-  deg_flt <- if (degree == "all") NULL else paste0("filter[]=format:", degree)
+  field <- match.arg(field)
+  cfg <- bl_get_source_config("bdtd")
+  deg_flt <- if (degree == "all") NULL else paste0("filter[]=", cfg$vufind_degree_field, ":", degree)
+  s_type <- unname(cfg$vufind_field_types[[field]])
 
-  base_url <- "https://bdtd.ibict.br/vufind/api/v1/search"
-  page_size <- min(limit, 50L)
+  page_size <- min(limit, as.integer(cfg$page_size))
   accumulated_records <- list()
   page <- 1L
 
@@ -334,7 +67,17 @@ download_bdtd <- function(query,
       message(sprintf("[BDTD API] Consultando pagina %d (buscando ate %d registros)...", page, limit))
     }
 
-    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years, timeout = timeout, extra_filters = deg_flt)
+    resp <- query_vufind_api(
+      cfg$base_url,
+      query = query,
+      limit = current_limit,
+      page = page,
+      years = years,
+      timeout = timeout,
+      extra_filters = deg_flt,
+      search_type = s_type,
+      retries = as.integer(cfg$retries)
+    )
 
     batch <- resp$records
     if (length(batch) == 0L) {
@@ -343,7 +86,7 @@ download_bdtd <- function(query,
 
     accumulated_records <- c(accumulated_records, batch)
 
-    total_available <- as.integer(resp$resultCount)
+    total_available <- suppressWarnings(as.integer(resp$resultCount))
     if (!is.na(total_available) && length(accumulated_records) >= total_available) {
       break
     }
@@ -390,6 +133,8 @@ download_bdtd <- function(query,
 #' @param progress Logical. If `TRUE` (default), prints progress messages during pagination.
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names.
 #' @param timeout Numeric. Maximum seconds before connection timeout. Default is 30.
+#' @param field Character scalar. Search scope pushed down to VuFind: `"all"` (default),
+#'   `"title"`, `"abstract"`, `"title_abstract"`, `"author"`, `"source"`, or `"subject"`.
 #' @return A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 #'   or a standard \code{data.frame} (when \code{convert = FALSE}) containing Oasisbr multidisciplinary records.
 #' @export
@@ -406,7 +151,8 @@ download_oasisbr <- function(query,
                              convert = TRUE,
                              progress = TRUE,
                              normalize_authors = TRUE,
-                             timeout = 30) {
+                             timeout = 30,
+                             field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -416,8 +162,11 @@ download_oasisbr <- function(query,
     stop("O argumento 'limit' deve ser um inteiro positivo.", call. = FALSE)
   }
 
-  base_url <- "https://oasisbr.ibict.br/vufind/api/v1/search"
-  page_size <- min(limit, 50L)
+  field <- match.arg(field)
+  cfg <- bl_get_source_config("oasisbr")
+  s_type <- unname(cfg$vufind_field_types[[field]])
+
+  page_size <- min(limit, as.integer(cfg$page_size))
   accumulated_records <- list()
   page <- 1L
 
@@ -427,7 +176,16 @@ download_oasisbr <- function(query,
       message(sprintf("[Oasisbr API] Consultando pagina %d (buscando ate %d registros)...", page, limit))
     }
 
-    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years, timeout = timeout)
+    resp <- query_vufind_api(
+      cfg$base_url,
+      query = query,
+      limit = current_limit,
+      page = page,
+      years = years,
+      timeout = timeout,
+      search_type = s_type,
+      retries = as.integer(cfg$retries)
+    )
 
     batch <- resp$records
     if (length(batch) == 0L) {
@@ -436,7 +194,7 @@ download_oasisbr <- function(query,
 
     accumulated_records <- c(accumulated_records, batch)
 
-    total_available <- as.integer(resp$resultCount)
+    total_available <- suppressWarnings(as.integer(resp$resultCount))
     if (!is.na(total_available) && length(accumulated_records) >= total_available) {
       break
     }
@@ -461,7 +219,7 @@ download_oasisbr <- function(query,
 #' Search and download records from LA Referencia
 #'
 #' Queries the official REST API of LA Referencia (Red Federada de Repositorios
-#' Institucionales de Publicaciones Cientficas), retrieving metadata records
+#' Institucionales de Publicaciones Cientificas), retrieving metadata records
 #' across 12 Latin American national repository networks, and parses them into
 #' a standardized `bibliometrixDB` data frame.
 #'
@@ -473,6 +231,8 @@ download_oasisbr <- function(query,
 #' @param progress Logical. If `TRUE` (default), prints progress messages during pagination.
 #' @param normalize_authors Logical. If `TRUE` (default), normalizes author names.
 #' @param timeout Numeric. Maximum seconds before connection timeout. Default is 30.
+#' @param field Character scalar. Search scope pushed down to VuFind: `"all"` (default),
+#'   `"title"`, `"abstract"`, `"title_abstract"`, `"author"`, `"source"`, or `"subject"`.
 #' @return A data frame with class \code{c("bibliometrixDB", "data.frame")} (when \code{convert = TRUE})
 #'   or a standard \code{data.frame} (when \code{convert = FALSE}) containing LA Referencia records.
 #' @export
@@ -489,7 +249,8 @@ download_lareferencia <- function(query,
                                   convert = TRUE,
                                   progress = TRUE,
                                   normalize_authors = TRUE,
-                                  timeout = 30) {
+                                  timeout = 30,
+                                  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject")) {
   if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) {
     stop("O argumento 'query' deve ser uma string de busca nao vazia.", call. = FALSE)
   }
@@ -499,8 +260,11 @@ download_lareferencia <- function(query,
     stop("O argumento 'limit' deve ser um inteiro positivo.", call. = FALSE)
   }
 
-  base_url <- "https://www.lareferencia.info/vufind/api/v1/search"
-  page_size <- min(limit, 50L)
+  field <- match.arg(field)
+  cfg <- bl_get_source_config("lareferencia")
+  s_type <- unname(cfg$vufind_field_types[[field]])
+
+  page_size <- min(limit, as.integer(cfg$page_size))
   accumulated_records <- list()
   page <- 1L
 
@@ -510,7 +274,16 @@ download_lareferencia <- function(query,
       message(sprintf("[LA Referencia API] Consultando pagina %d (buscando ate %d registros)...", page, limit))
     }
 
-    resp <- query_vufind_api(base_url, query = query, limit = current_limit, page = page, years = years, timeout = timeout)
+    resp <- query_vufind_api(
+      cfg$base_url,
+      query = query,
+      limit = current_limit,
+      page = page,
+      years = years,
+      timeout = timeout,
+      search_type = s_type,
+      retries = as.integer(cfg$retries)
+    )
 
     batch <- resp$records
     if (length(batch) == 0L) {
@@ -519,7 +292,7 @@ download_lareferencia <- function(query,
 
     accumulated_records <- c(accumulated_records, batch)
 
-    total_available <- as.integer(resp$resultCount)
+    total_available <- suppressWarnings(as.integer(resp$resultCount))
     if (!is.na(total_available) && length(accumulated_records) >= total_available) {
       break
     }
@@ -540,4 +313,3 @@ download_lareferencia <- function(query,
 
   df
 }
-

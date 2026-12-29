@@ -23,10 +23,11 @@ omnisearch_bibliolatam(
   require_abstract = FALSE,
   synonyms = NULL,
   exclude_terms = NULL,
-  field = c("all", "title", "author", "source"),
+  field = c("all", "title", "abstract", "title_abstract", "author", "source", "subject"),
   expand_languages = FALSE,
   expand_targets = c("pt", "es", "en"),
   custom_expansions = NULL,
+  and_blocks = NULL,
   openalex_api_key = getOption("bibliolatam.openalex_api_key", NULL),
   crossref_mailto = getOption("bibliolatam.crossref_mailto", "gabrielngama@gmail.com"),
   spell_issns = NULL,
@@ -83,13 +84,16 @@ e.g. \code{c("PORTUGUESE", "SPANISH", "ENGLISH")}. Default is \code{NULL} (keep 
 
 \item{exclude_terms}{Optional character vector (or semicolon/comma-separated string) of topics/terms to exclude (NOT).}
 
-\item{field}{Character scalar. Field scope: \code{"all"} (default), \code{"title"}, \code{"author"}, or \code{"source"}.}
+\item{field}{Character scalar. Field scope: \code{"all"} (default), \code{"title"}, \code{"abstract"},
+\code{"title_abstract"}, \code{"author"}, \code{"source"}, or \code{"subject"}.}
 
 \item{expand_languages}{Logical. If \code{TRUE}, expands search terms across Portuguese, Spanish, and English.}
 
 \item{expand_targets}{Character vector of languages for cross-lingual expansion (\code{"pt"}, \code{"es"}, \code{"en"}).}
 
 \item{custom_expansions}{Optional character vector of user-edited expanded terms.}
+
+\item{and_blocks}{Optional character vector of additional \code{AND} blocks (terms within a block separated by \verb{;}, \verb{,}, or \code{OR}).}
 
 \item{openalex_api_key}{Optional OpenAlex API key passed to \code{download_dialnet()} and \code{download_teseo()}.}
 
