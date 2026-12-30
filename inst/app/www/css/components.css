@@ -625,3 +625,107 @@
     animation: none !important;
   }
 }
+
+/* Semantic Utility Classes for Omnisearch Workbench */
+.bl-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1.5rem 2.5rem;
+}
+.bl-empty-state-inner {
+  max-width: 34rem;
+  width: 100%;
+  text-align: center;
+}
+.bl-empty-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+  letter-spacing: -0.01em;
+}
+.bl-empty-lead {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin: 0 0 1.25rem;
+}
+.bl-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+.bl-empty-hint {
+  font-family: var(--font-sans);
+  font-size: 0.80rem;
+  color: var(--text-muted);
+}
+.bl-btn-accent {
+  border-color: var(--dw-accent);
+  color: var(--dw-accent);
+}
+.bl-callout-warn {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--warn-accent);
+  background: var(--surface-soft);
+  font-size: 0.786rem;
+  color: var(--text-body);
+  line-height: 1.4;
+}
+.bl-expand-preview {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+.bl-expand-lbl {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.bl-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bl-boolean-bar {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 0.786rem;
+}
+.bl-boolean-lbl {
+  color: var(--text-muted);
+}
+.bl-code-pre {
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.bl-code-pre-scroll {
+  max-height: 360px;
+}
+.bl-diag-tip {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  color: var(--text-body);
+}
+.bl-diag-code {
+  font-family: var(--font-mono);
+  color: var(--dw-accent);
+  background: transparent;
+}

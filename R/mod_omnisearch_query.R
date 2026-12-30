@@ -58,7 +58,7 @@ mod_omnisearch_query_server <- function(ctx) {
 
     if (is.null(msg)) return(NULL)
     shiny::div(
-      style = "margin-top:8px;padding:6px 8px;border-left:2px solid var(--warn-accent);background:var(--surface-soft);font-size:0.786rem;color:var(--text-body);line-height:1.4;",
+      class = "bl-callout-warn",
       msg
     )
   })
@@ -80,17 +80,17 @@ mod_omnisearch_query_server <- function(ctx) {
     }
 
     shiny::div(
-      style = "margin-top:6px;padding:6px 8px;border:1px solid var(--border);background:var(--surface-soft);",
+      class = "bl-expand-preview",
       shiny::checkboxGroupInput(
         "omniExpandTargets",
-        label = shiny::tags$span(bl_i18n("omni_expand_targets_label", lang), `data-i18n` = "omni_expand_targets_label", style = "font-size:0.75rem;color:var(--text-muted);"),
+        label = shiny::tags$span(bl_i18n("omni_expand_targets_label", lang), `data-i18n` = "omni_expand_targets_label", class = "bl-expand-lbl"),
         choices = c("PT" = "pt", "ES" = "es", "EN" = "en"),
         selected = if (!is.null(input$omniExpandTargets)) input$omniExpandTargets else c("pt", "es", "en"),
         inline = TRUE
       ),
       shiny::textInput(
         "omniExpandedTermsInput",
-        label = shiny::tags$span(bl_i18n("omni_expand_preview_label", lang), `data-i18n` = "omni_expand_preview_label", style = "font-size:0.75rem;color:var(--text-muted);"),
+        label = shiny::tags$span(bl_i18n("omni_expand_preview_label", lang), `data-i18n` = "omni_expand_preview_label", class = "bl-expand-lbl"),
         value = paste(auto_terms, collapse = ", "),
         width = "100%"
       )
@@ -134,7 +134,7 @@ mod_omnisearch_query_server <- function(ctx) {
         shiny::h4("Termos Co-ocorrentes (Corpus)", class = "dw-sec-title"),
         shiny::span(class = "dw-mono-tag", "litsearchr")
       ),
-      shiny::div(style = "display:flex;flex-wrap:wrap;gap:4px;", chips)
+      shiny::div(class = "bl-chip-wrap", chips)
     )
   })
 
@@ -165,10 +165,10 @@ mod_omnisearch_query_server <- function(ctx) {
     vf_q <- compile_query_for_backend(q_obj, "vufind")
 
     shiny::div(
-      style = "padding:6px 12px;border-bottom:1px solid var(--border);background:var(--card);font-family:var(--font-mono);font-size:0.786rem;",
-      shiny::div(shiny::strong("Crossref: ", style = "color:var(--text-muted);"), cr_q),
-      shiny::div(shiny::strong("OpenAlex: ", style = "color:var(--text-muted);"), oa_q),
-      shiny::div(shiny::strong("VuFind+R: ", style = "color:var(--text-muted);"), vf_q)
+      class = "bl-boolean-bar",
+      shiny::div(shiny::strong("Crossref: ", class = "bl-boolean-lbl"), cr_q),
+      shiny::div(shiny::strong("OpenAlex: ", class = "bl-boolean-lbl"), oa_q),
+      shiny::div(shiny::strong("VuFind+R: ", class = "bl-boolean-lbl"), vf_q)
     )
   })
 
@@ -493,8 +493,7 @@ mod_omnisearch_query_server <- function(ctx) {
       num_tag <- if (!is.null(last_m$number) && !is.na(last_m$number)) paste0("#", last_m$number) else "#"
       shiny::tags$button(
         type = "button",
-        class = "btn-subtle",
-        style = "border-color:var(--dw-accent);color:var(--dw-accent);",
+        class = "btn-subtle bl-btn-accent",
         onclick = sprintf("if(window.Shiny) Shiny.setInputValue('omniLoadSessionId','%s',{priority:'event'});", last_sid),
         sprintf("Retomar \u00faltima sess\u00e3o (%s)", num_tag)
       )
@@ -502,19 +501,19 @@ mod_omnisearch_query_server <- function(ctx) {
 
     shiny::div(
       id = "dwEmptyCanvasState",
-      style = "display:flex;align-items:center;justify-content:center;padding:4.5rem 1.5rem 2.5rem;",
+      class = "bl-empty-state",
       shiny::div(
-        style = "max-width:34rem;width:100%;text-align:center;",
+        class = "bl-empty-state-inner",
         shiny::div(
-          style = "font-size:1.15rem;font-weight:600;color:var(--text-primary);margin-bottom:0.45rem;letter-spacing:-0.01em;",
+          class = "bl-empty-title",
           "Pesquise artigos, teses e anais"
         ),
         shiny::p(
-          style = "font-size:0.9rem;color:var(--text-muted);line-height:1.55;margin:0 0 1.25rem;",
+          class = "bl-empty-lead",
           "Escolha os termos e as fontes \u00e0 esquerda ou importe arquivos locais (.ris, .bib, .csv, .xml)."
         ),
         shiny::div(
-          style = "display:flex;flex-wrap:wrap;justify-content:center;gap:0.45rem;margin-bottom:1rem;",
+          class = "bl-empty-actions",
           resume_btn,
           shiny::tags$button(
             type = "button",
@@ -536,14 +535,13 @@ mod_omnisearch_query_server <- function(ctx) {
           ),
           shiny::tags$button(
             type = "button",
-            class = "btn-subtle",
-            style = "border-color:var(--dw-accent);color:var(--dw-accent);",
+            class = "btn-subtle bl-btn-accent",
             onclick = "if(window.setBibliolatamStep) window.setBibliolatamStep('import');",
             "Importar arquivos locais \u2192"
           )
         ),
         shiny::div(
-          style = "font-family:var(--font-sans);font-size:0.80rem;color:var(--text-muted);",
+          class = "bl-empty-hint",
           "Clique em um artigo para ver detalhes e fazer a triagem ([I], [M], [E])."
         )
       )
@@ -571,14 +569,14 @@ mod_omnisearch_query_server <- function(ctx) {
       size = "l",
       easyClose = TRUE,
       shiny::div(
-        style = "margin-bottom:10px;padding:8px 10px;border:1px solid var(--border);background:var(--surface-soft);border-radius:8px;font-size:0.84rem;color:var(--text-body);",
+        class = "bl-diag-tip",
         "No terminal R (mesmo se travar ou interromper), execute ",
-        shiny::tags$code("bibliolatam::bibliolatam_last_run(copy = TRUE)", style = "font-family:var(--font-mono);color:var(--dw-accent);background:transparent;"),
+        shiny::tags$code("bibliolatam::bibliolatam_last_run(copy = TRUE)", class = "bl-diag-code"),
         " para ver exatamente onde parou e copiar o relat\u00f3rio automaticamente."
       ),
       shiny::tags$pre(
         id = "dwDiagIssuePre",
-        style = "background:var(--surface-soft);color:var(--text-primary);border:1px solid var(--border);padding:12px;border-radius:8px;font-family:var(--font-mono);font-size:0.8rem;max-height:360px;overflow:auto;white-space:pre-wrap;",
+        class = "bl-code-pre bl-code-pre-scroll",
         md
       ),
       footer = shiny::tagList(

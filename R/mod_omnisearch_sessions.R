@@ -61,7 +61,7 @@ mod_omnisearch_sessions_server <- function(ctx) {
     sessions <- bl_session_list()
     if (length(sessions) == 0L) {
       return(shiny::div(
-        style = "font-size:0.76rem;color:var(--text-muted);padding:4px 2px;",
+        class = "bl-hist-empty",
         "Nenhuma sess\u00e3o salva ainda. Cada busca e triagem PRISMA \u00e9 gravada automaticamente."
       ))
     }
@@ -173,7 +173,7 @@ mod_omnisearch_sessions_server <- function(ctx) {
       size = "m",
       easyClose = TRUE,
       shiny::p(
-        style = "font-size:0.9rem;color:var(--text-body);line-height:1.5;margin-top:0;",
+        class = "bl-modal-text",
         sprintf(
           "Voc\u00ea tem um corpus ativo com %d registros%s. Antes de %s, deseja baixar uma c\u00f3pia do projeto atual (.rds)?",
           n_rec,
@@ -182,7 +182,7 @@ mod_omnisearch_sessions_server <- function(ctx) {
         )
       ),
       shiny::p(
-        style = "font-size:0.8rem;color:var(--text-muted);margin-bottom:0;",
+        class = "bl-modal-sub",
         "Seu progresso j\u00e1 fica salvo automaticamente no Hist\u00f3rico local, mas baixar o arquivo .rds cria um backup port\u00e1til."
       ),
       footer = shiny::tagList(
@@ -205,8 +205,7 @@ mod_omnisearch_sessions_server <- function(ctx) {
         if (is_proj) {
           shiny::tags$label(
             `for` = "omniProjectUpload",
-            class = "btn-primary-clean",
-            style = "margin:0;cursor:pointer;",
+            class = "btn-primary-clean bl-cursor-ptr",
             onclick = "if(window.Shiny) Shiny.setInputValue('omniProceedProjectImportBtn', Date.now(), {priority:'event'});",
             "Continuar e abrir .rds"
           )

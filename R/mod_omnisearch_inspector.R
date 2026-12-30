@@ -177,7 +177,7 @@ bl_render_side_inspector <- function(row_df,
   ab_node <- if (nzchar(ab_v)) {
     shiny::HTML(bl_highlight_html(ab_v, pos_terms, neg_terms))
   } else {
-    shiny::tags$span("Resumo n\u00e3o dispon\u00edvel nesta base.", style = "color:var(--text-muted);font-style:italic;")
+    shiny::tags$span("Resumo n\u00e3o dispon\u00edvel nesta base.", class = "bl-insp-muted-it")
   }
 
   has_doi <- nzchar(di_v) && toupper(di_v) != "N/A"
