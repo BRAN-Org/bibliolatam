@@ -18,16 +18,14 @@ knitr::opts_chunk$set(
 
 ## 1. Architecture Overview
 
-`bibliolatam` follows a six-layer modular pipeline designed to harmonize
-Ibero-American open-access bibliographic sources into the canonical
-`bibliometrixDB` S3 contract:
+The package code is organized in six layers that read Ibero-American open-access sources and output `bibliometrixDB` data frames:
 
-1. **Source Registry & HTTP Transport** (`R/search_registry.R`, `R/http_client.R`, `R/utils_sources.R`): central editable endpoints, polite-pool User-Agent, `curl`-based retry/backoff with `HTTP 429` / `Retry-After` handling, and deterministic UTF-8 validation/transliteration.
-2. **Boolean Query Engine & Protocol Backends** (`R/query_engine.R`, `R/backend_crossref.R`, `R/backend_openalex.R`, `R/backend_vufind.R`): multi-block `AND`/`OR`/`NOT` parsing, optional PT/ES/EN lexicon expansion, native field pushdown, cursor pagination, and post-retrieval verification.
-3. **Offline Readers** (`R/read_auto.R`, `R/read_scielo*.R`, `R/read_bdtd.R`, `R/read_spell.R`, `R/read_dialnet.R`, `R/read_teseo.R`, `R/read_redalyc.R`): format-agnostic parsers for CSV/TSV/RIS/BibTeX/JATS XML/HTML exports.
-4. **Author Normalization, Deduplication & Fusion** (`R/normalize_authors.R`, `R/merge_normalize.R`, `R/merge_dedup.R`, `R/merge_fuse.R`, `R/merge_bibliolatam.R`): Luso-Hispanic onomastic normalization, hash-blocked candidate lookup, unified anti-false-positive guardrails, and source-priority field fusion.
-5. **Conversion & Export** (`R/as_bibliometrix.R`, `R/export_formats.R`, `R/export_biblioshiny.R`): canonical `bibliometrixDB` class enforcement and exporters for CSV, `.RData`, RIS, BibTeX, VOSviewer thesaurus, and PRISMA-S JSON reports.
-6. **Interactive Workbench** (`R/app_bibliolatam.R`, `R/shiny_omnisearch.R`, `R/mod_omnisearch_*.R`): modular Shiny application with PRISMA three-state screening, local session history (`tools::R_user_dir()`), and execution diagnostics (`bibliolatam_last_run()`).
+1. Source registry and HTTP client (`R/search_registry.R`, `R/http_client.R`, `R/utils_sources.R`): editable endpoints, polite-pool User-Agent, `curl`-based retry/backoff with `HTTP 429` / `Retry-After` handling, and UTF-8 validation/transliteration.
+2. Query engine and protocol backends (`R/query_engine.R`, `R/backend_crossref.R`, `R/backend_openalex.R`, `R/backend_vufind.R`): multi-block `AND`/`OR`/`NOT` parsing, optional PT/ES/EN lexicon expansion, native field pushdown, cursor pagination, and post-retrieval filtering.
+3. Local readers (`R/read_auto.R`, `R/read_scielo*.R`, `R/read_bdtd.R`, `R/read_spell.R`, `R/read_dialnet.R`, `R/read_teseo.R`, `R/read_redalyc.R`): parsers for CSV/TSV/RIS/BibTeX/JATS XML/HTML exports.
+4. Author normalization, deduplication, and fusion (`R/normalize_authors.R`, `R/merge_normalize.R`, `R/merge_dedup.R`, `R/merge_fuse.R`, `R/merge_bibliolatam.R`): Luso-Hispanic author formatting, hash-blocked candidate lookup, shared anti-false-positive guardrails, and source-priority field fusion.
+5. Conversion and export (`R/as_bibliometrix.R`, `R/export_formats.R`, `R/export_biblioshiny.R`): `bibliometrixDB` formatting and exporters for CSV, `.RData`, RIS, BibTeX, VOSviewer thesaurus, and PRISMA-S JSON reports.
+6. Shiny workbench (`R/app_bibliolatam.R`, `R/shiny_omnisearch.R`, `R/mod_omnisearch_*.R`): interactive app with three-state screening, local session history (`tools::R_user_dir()`), and execution diagnostics (`bibliolatam_last_run()`).
 
 ## 2. Canonical Field Mapping Matrix (`bibliometrixDB`)
 
@@ -106,7 +104,7 @@ df_scielo <- as_bibliometrix(data.frame(
   SO = "Cadernos de Cienciometria",
   PY = 2023,
   DI = "10.1590/audit.2023.001",
-  AB = "Comprehensive empirical study of diamond open-access infrastructure across Latin America.",
+  AB = "Empirical study of open-access journal and repository infrastructure in Latin America.",
   TC = 14L,
   CR = "REF B; REF C",
   DE = "ciencia aberta; acesso aberto",

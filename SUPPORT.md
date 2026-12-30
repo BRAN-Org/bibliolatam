@@ -1,15 +1,8 @@
-# Suporte e Duvidas - bibliolatam
+# Suporte
 
-Se voce tem duvidas sobre o uso do pacote, precisa de ajuda para converter um conjunto de dados ou quer relatar incompatibilidades com o bibliometrix, utilize os canais abaixo:
+Se encontrar erro de coleta, falha de leitura de arquivo ou incompatibilidade com o `bibliometrix`:
 
-## Como obter suporte
+- Abra uma issue em [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues). Em buscas online que falharam ou vieram estranhas, rode `bibliolatam::bibliolatam_last_run(copy = TRUE)` no R e cole o log na issue.
+- Para assuntos acadêmicos ou parcerias, escreva para [gabrielngama@gmail.com](mailto:gabrielngama@gmail.com).
 
-1. **Abrir uma Issue**:
-   - Para reportar bugs de conversao, falhas de parsing ou sugestoes de novos formatos de bases latino-americanas, abra uma [Issue no GitHub](https://github.com/BRAN-Org/bibliolatam/issues).
-
-2. **E-mail de Contato**:
-   - Para assuntos institucionais, academicos ou parcerias de pesquisa, envie um e-mail para: [gabrielngama@gmail.com](mailto:gabrielngama@gmail.com).
-
----
-
-Lembre-se: todas as interacoes com a comunidade devem seguir o nosso [Codigo de Conduta](CODE_OF_CONDUCT.md).
+As interações no repositório seguem o [Código de Conduta](CODE_OF_CONDUCT.md).

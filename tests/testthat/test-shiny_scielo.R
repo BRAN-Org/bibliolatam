@@ -24,7 +24,7 @@ test_that("bibliolatamInfoUI returns valid Shiny UI structure with documentation
   expect_true(grepl("SciELO", ui_char))
   expect_true(grepl("BDTD", ui_char))
   expect_true(grepl("Oasisbr", ui_char))
-  expect_true(grepl("FAIR Principles", ui_char))
+  expect_true(grepl("FAIR principles", ui_char))
   expect_true(grepl("data-i18n-html", ui_char))
 })
 
@@ -36,8 +36,8 @@ test_that("bibliolatamInfoUI supports Portuguese and Spanish localization", {
   expect_true(grepl("bibliolatam", ui_pt))
   expect_true(grepl("O que o app faz hoje", ui_pt))
   expect_true(grepl("Fontes atendidas", ui_pt))
-  expect_true(grepl("Principios FAIR", ui_pt))
-  expect_true(grepl("Adesao a BOAI", ui_pt))
+  expect_true(grepl("Princ\u00edpios FAIR", ui_pt))
+  expect_true(grepl("BOAI", ui_pt))
   expect_true(grepl("data-i18n-html", ui_pt))
 
   # Spanish
@@ -46,7 +46,7 @@ test_that("bibliolatamInfoUI supports Portuguese and Spanish localization", {
   expect_true(grepl("Qu\u00e9 hace la app hoy", ui_es))
   expect_true(grepl("Fuentes cubiertas", ui_es))
   expect_true(grepl("Principios FAIR", ui_es))
-  expect_true(grepl("Adhesion a BOAI", ui_es))
+  expect_true(grepl("BOAI", ui_es))
   expect_true(grepl("data-i18n-html", ui_es))
 })
 

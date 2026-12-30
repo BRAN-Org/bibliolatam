@@ -1,4 +1,4 @@
-# bibliolatam: Adaptadores de Datos Bibliográficos Latinoamericanos para 'bibliometrix'
+# bibliolatam
 
 <p align="left">
   <a href="https://github.com/BRAN-Org/bibliolatam/blob/main/README.md"><img src="https://raw.githubusercontent.com/BRAN-Org/bibliolatam/main/docs/assets/badge-english.svg" alt="English Version" height="28" /></a>
@@ -9,167 +9,76 @@
 [![CRAN status](https://www.r-pkg.org/badges/version/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23623700.svg)](https://doi.org/10.5281/zenodo.23623700)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](#gobernanza-y-principios)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](#licencia)
 
-`bibliolatam` es un paquete en R diseñado para conectar la literatura científica de acceso abierto de América Latina, el Caribe y la Península Ibérica tanto a flujos de trabajo autónomos (**Modo Standalone**) como al ecosistema cienciométrico de [`bibliometrix`](https://github.com/massimoaria/bibliometrix) y [`biblioshiny`](https://github.com/massimoaria/bibliometrix).
+`bibliolatam` lee exportaciones locales y consulta APIs públicas de repositorios de acceso abierto de América Latina y la Península Ibérica (SciELO, SPELL, BDTD, Oasisbr, LA Referencia, Dialnet, TESEO y Redalyc). Normaliza nombres de autores brasileños e hispanos, elimina duplicados entre fuentes y devuelve data frames `bibliometrixDB` con las etiquetas estándar de Web of Science.
 
----
-
-## ¿Por qué existe bibliolatam?
-
-La mayoría de las herramientas bibliométricas tradicionales asumen índices comerciales y propietarios del Norte Global (Web of Science, Scopus). Sin embargo, la producción científica en América Latina, el Caribe y la Península Ibérica se publica predominantemente bajo modelos no comerciales de **Acceso Abierto Diamante** (como SciELO, Redalyc y SPELL) y se preserva en repositorios nacionales de tesis y disertaciones (como BDTD y Oasisbr en Brasil, y la federación LA Referencia en 12 países).
-
-Debido a que el núcleo de `bibliometrix` restringe deliberadamente sus convertidores nativos a las grandes bases internacionales para mantener la sostenibilidad del código (como se documenta en el [issue #689 de bibliometrix](https://github.com/massimoaria/bibliometrix/issues/689)), `bibliolatam` actúa como un puente modular y desacoplado. Permite cosechar, desduplicar, normalizar y exportar estos datos de manera **100% autónoma** o armonizarlos en el contrato canónico S3 `bibliometrixDB` para análisis cienciométricos y modelado de redes avanzadas.
-
----
-
-## Dos Modos de Operación: Standalone o Integrado
-
-`bibliolatam` fue diseñado para estar completamente desacoplado. Puede utilizarse de dos formas:
-
-### 1. Modo Standalone (Independiente)
-* **Sin dependencia de `bibliometrix`**: Funciona únicamente con R base y paquetes ligeros (`shiny`, `jsonlite`, `utils`, `tools`).
-* **Aplicación Web Propia (`run_app()`)**: Incluye un panel interactivo completo con **soporte trilingüe en tiempo real** (🇬🇧 Inglés, 🇧🇷 Portugués y 🇪🇸 Español).
-* **Cosecha e Ingesta Flexible**: Descarga datos directamente de APIs públicas (SciELO, BDTD, Oasisbr, LA Referencia) o procesa archivos locales (JATS XML, CSV, TSV, RIS, BibTeX).
-* **Normalización y Desduplicación Regional**: Normaliza sufijos generacionales brasileños y apellidos compuestos hispanos, y fusiona bases resolviendo duplicados por DOI y similitud de título.
-* **Exportación Universal**: Exporta colecciones armonizadas directamente a `.csv` o `.RData` para uso en R, Python, Excel, VOSviewer o Gephi.
-
-### 2. Modo Integrado (con `bibliometrix` & `biblioshiny`)
-* **Contrato Canónico S3 `bibliometrixDB`**: Valida y estandariza todas las etiquetas (`TI`, `AU`, `SO`, `PY`, `CR`, `DE`, `DI`, etc.) para compatibilidad inmediata con las rutinas de `bibliometrix`.
-* **Análisis Cienciométrico Avanzado**: Ejecución directa de `biblioAnalysis()`, leyes bibliométricas (Bradford, Lotka), mapas temáticos y redes de coautoría.
-* **Redes de Co-citación y Acoplamiento**: Habilitado mediante la extracción completa de referencias citadas (`CR`) de artículos SciELO en XML JATS.
-* **Extensión Nativa de Biblioshiny**: Inyección en 1 clic en la sesión activa (`values$M`) dentro de `biblioshiny` o importación manual de archivos `.RData`.
-
----
-
-## Comparativa de Funcionalidades por Modo de Uso
-
-| Característica / Capacidad | Modo Standalone (`bibliolatam`) | Modo Integrado (`bibliolatam` + `bibliometrix`) |
-|:---|:---:|:---:|
-| **¿Requiere `bibliometrix` instalado?** | ❌ No (Solo R + Shiny/jsonlite) | ✅ Sí (`bibliometrix` >= 4.0.0) |
-| **Aplicación Web Interactiva** | ✅ `bibliolatam::run_app()` (Trilingüe EN/PT/ES) | ✅ Interfaz de `biblioshiny` |
-| **Búsqueda Federada en Línea (Omnisearch)** | ✅ Sí (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia) | ✅ Sí |
-| **Carga de Archivos Locales (XML/CSV/RIS/BibTeX)** | ✅ Sí | ✅ Sí |
-| **Extracción de Referencias Citadas (`CR`)** | ✅ Sí (XML JATS SciELO) | ✅ Sí |
-| **Normalización de Autores Regionales** | ✅ Sí (`normalize_authors`) | ✅ Sí |
-| **Desduplicación y Fusión entre Bases** | ✅ Sí (`merge_bibliolatam`) | ✅ Sí |
-| **Exportación Directa a CSV y .RData** | ✅ Sí | ✅ Sí |
-| **Análisis Bibliométrico (`biblioAnalysis`, Bradford)** | ❌ Requiere bibliometrix | ✅ Sí |
-| **Redes de Co-citación y Acoplamiento (`biblioNetwork`)** | ❌ Requiere bibliometrix | ✅ Sí |
-| **Mapas Temáticos y Estructura Conceptual** | ❌ Requiere bibliometrix | ✅ Sí |
-
----
-
-## Arquitectura y Flujo de Datos
-
-```text
-[ Fuentes Latinoamericanas e Ibéricas ]
-├── SciELO          (Archivos: CSV, JATS XML      | APIs: Crossref works, XMLs NLM)
-├── SPELL / ANPAD   (Archivos: CSV, RIS, BibTeX   | APIs: Crossref ISSNs curados)
-├── Dialnet         (Archivos: RIS, BibTeX, CSV   | APIs: OpenAlex S4306401293)
-├── BDTD / Oasisbr  (Archivos: CSV, TSV           | APIs: IBICT VuFind Solr)
-├── TESEO           (Archivos: CSV, HTML, RIS/Bib | APIs: OpenAlex tesis ES)
-├── LA Referencia   (APIs: VuFind REST v1 para 12 redes nacionales)
-└── Redalyc         (Archivos: BibTeX, RIS, CSV)
-         │
-         ▼
-[ Motor bibliolatam (Independiente) ]
-├── Clientes REST y Parsers Locales (Paginación, manejo defensivo de red)
-├── Normalizador de Autores (Sufijos de parentesco y apellidos compuestos hispanos)
-├── Desduplicación y Fusión entre Bases (DOI canónico + similitud de título fuzzy)
-└── Armonizador Canónico (`as_bibliometrix`)
-         │
-         ├───▶ [ MODO STANDALONE (Sin bibliometrix) ]
-         │     ├── App Web Propio: `bibliolatam::run_app()` (Trilingüe: EN, PT, ES)
-         │     ├── Exportación Directa: Archivos `.csv` y `.RData`
-         │     └── Manipulación: Base R / Tidyverse / Python / VOSviewer / Gephi
-         │
-         └───▶ [ MODO INTEGRADO (Con bibliometrix) ]
-               ├── Análisis Cienciométrico: `biblioAnalysis()`, Bradford, Lotka
-               ├── Redes de Conocimiento: Co-citación (CR), Coautoría, Acoplamiento
-               └── Interfaz Biblioshiny: Inyección reactiva directa en `values$M`
-```
-
----
+Funciona por sí solo en R o mediante su propia interfaz Shiny (`run_app()`, sin depender de `bibliometrix`). Si [`bibliometrix`](https://github.com/massimoaria/bibliometrix) está instalado, la salida entra directamente en `biblioAnalysis()`, `biblioNetwork()` y `biblioshiny`, complementando sus analizadores enfocados en índices globales (ver [issue #689 de bibliometrix](https://github.com/massimoaria/bibliometrix/issues/689)).
 
 ## Instalación
 
-Instale la versión oficial directamente desde CRAN:
+Desde CRAN:
 
 ```r
 install.packages("bibliolatam")
 ```
 
-O instale la versión de desarrollo desde GitHub:
+Versión de desarrollo en GitHub:
 
 ```r
-# Usando remotes
+# remotes
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("BRAN-Org/bibliolatam")
 
-# O usando pak
+# o pak
 if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
 pak::pkg_install("BRAN-Org/bibliolatam")
 ```
 
-### Requisitos y Dependencias
+Requisitos: `R (>= 4.0.0)` con `jsonlite`, `utils` y `tools`. Instale `shiny` para usar `run_app()`. `bibliometrix (>= 4.0.0)` es opcional y solo hace falta para indicadores bibliométricos y gráficos de redes.
 
-- **Obligatorio para el núcleo**: R (>= 3.6.0), `jsonlite`, `utils`, `tools`.
-- **Para la aplicación web interactiva propia (`run_app()`)**: `shiny`.
-- **Para análisis cienciométricos y redes (opcional)**: `bibliometrix` (>= 4.0.0).
+## Fuentes soportadas
 
----
-
-## Fuentes Soportadas y Métodos de Acceso
-
-| Fuente | Ámbito Geográfico | Tipología | Modo de Ingesta | Capacidades Clave |
+| Fuente | Ámbito | Archivos locales | Búsqueda en línea | Backend y notas |
 |:---|:---|:---|:---|:---|
-| **SciELO** | América Latina, Caribe, Península Ibérica | Artículos de Revistas | Archivo (`read_scielo`, `read_scielo_jats`) y API (`download_scielo_search`, `download_scielo_jats`) | Referencias citadas (`CR`) extraídas de XML NLM/JATS; búsqueda vía Crossref en 6 prefijos DOI nacionales (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`). |
-| **SPELL (ANPAD)** | Brasil | Administración, Contabilidad y Turismo | Archivo (`read_spell`) y API (`download_spell`) | Catálogo curado de ISSNs vía Crossref con filtro por área/ISSN, detección de delimitadores y separación de páginas (`BP`/`EP`). |
-| **Dialnet** | Iberoamérica | Revistas y Revisiones | Archivo (`read_dialnet`) y API (`download_dialnet`) | Búsqueda en línea vía OpenAlex (`S4306401293`) con filtro de acceso abierto/tipología y parser nativo RIS/BibTeX/CSV. |
-| **BDTD** | Brasil | Tesis y Disertaciones | Archivo (`read_bdtd`) y API REST (`download_bdtd`) | Asesores académicos (`RP`), filtro de grado (`masterThesis`/`doctoralThesis`), paginación VuFind Solr. |
-| **TESEO** | España | Tesis Doctorales | Archivo (`read_teseo`) y API (`download_teseo`) | Tesis doctorales españolas vía OpenAlex y parser CSV/HTML/RIS/BibTeX mapeando directores en `RP`. |
-| **Oasisbr** | Brasil | Artículos, Tesis, Informes | Archivo (`read_oasisbr`) y API REST (`download_oasisbr`) | Portal brasileño de publicaciones en acceso abierto, normalización tipológica. |
-| **LA Referencia** | 12 Países (AR, BR, CL, CO, CR, EC, ES, MX, PA, PE, SV, UY) | Redes Nacionales de Repositorios | API REST (`download_lareferencia`) | Consulta federada cosechando de las redes nacionales de repositorios latinoamericanos. |
-| **Redalyc / AmeliCA** | Iberoamérica | Revistas Diamante | Archivo (`read_redalyc`) | Formatos BibTeX (`.bib`), RIS (`.ris`) y CSV con normalización de apellidos compuestos. |
-| **Omnisearch** | Regional (Multi-Base) | Todas las Tipologías | Función R y Workbench Shiny | Búsqueda federada simultánea (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr y LA Referencia) con constructor booleano/trilingüe, cribado PRISMA y exportación CSV/RData/RIS/BibTeX/PRISMA-S. |
+| SciELO | América Latina, Caribe, Iberia | `read_scielo()`, `read_scielo_jats()` | `download_scielo_search()`, `download_scielo_jats()` | Crossref en 6 prefijos DOI (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`); referencias citadas (`CR`) desde XML JATS |
+| SPELL (ANPAD) | Brasil (Administración, Contabilidad, Turismo) | `read_spell()` | `download_spell()` | Crossref filtrado por los ISSNs del catálogo SPELL (`inst/extdata/spell_issns.csv`), además de CSV/RIS/BibTeX locales |
+| Dialnet | Iberoamérica | `read_dialnet()` | `download_dialnet()` | Fuente `S4306401293` en OpenAlex (paginación por cursor) + RIS/BibTeX/CSV locales |
+| BDTD | Brasil (tesis y disertaciones) | `read_bdtd()` | `download_bdtd()` | API VuFind de IBICT + CSV/TSV; mapea directores a `RP` y filtra por grado |
+| TESEO | España (tesis doctorales) | `read_teseo()` | `download_teseo()` | Tesis españolas vía OpenAlex + CSV/HTML/RIS/BibTeX locales (`RP` director) |
+| Oasisbr | Brasil (acceso abierto multidisciplinario) | `read_oasisbr()` | `download_oasisbr()` | API VuFind de IBICT + CSV/TSV |
+| LA Referencia | 12 países (AR, BR, CL, CO, CR, EC, ES, MX, PA, PE, SV, UY) | — | `download_lareferencia()` | API REST VuFind v1 sobre redes nacionales de repositorios |
+| Redalyc / AmeliCA | Iberoamérica | `read_redalyc()` | — | Exportaciones locales en BibTeX, RIS y CSV |
 
----
+`omnisearch_bibliolatam()` consulta las 7 fuentes en línea de forma conjunta, admite filtros booleanos con expansión opcional PT/ES/EN y deduplica registros con `merge_bibliolatam()`.
 
-## Flujos de Trabajo y Ejemplos
+## Uso
 
-### Flujo 1: Aplicación Web Standalone (Trilingüe)
+### Aplicación interactiva
 
-`bibliolatam` incluye su propia aplicación web interactiva en Shiny. No requiere `bibliometrix` para ejecutarse:
+`run_app()` abre la interfaz Shiny en el navegador (disponible en español, portugués e inglés):
 
 ```r
 library(bibliolatam)
 
-# Inicia la aplicación interactiva en su navegador predeterminado
 run_app()
-
-# O configurando el puerto e idioma inicial (en, pt o es)
+# O configurando puerto e idioma inicial ("en", "pt", "es")
 run_app(port = 7860, default_lang = "es")
 ```
 
-**Funcionalidades del Workbench Standalone:**
-* **Pantalla Única de Búsqueda (Omnisearch)**: Modos Simple y Avanzado para SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr y LA Referencia con constructor booleano (`AND`, `OR`, `NOT`), expansión opcional PT/ES/EN y ajustes por fuente.
-* **Idioma, Tema y Escala**: Alterne entre Español, Portugués e Inglés sin perder el texto escrito, cambie entre tema claro y oscuro y ajuste la escala de texto (`A-` / `A` / `A+`) para portátiles.
-* **Cribado Previo y Sesiones Locales**: Marcado rápido (`Incluir`, `Duda`, `Excluir`), panel lateral con resumen resaltado y casillas de completitud, guardado automático local y proyectos portátiles `.rds`.
-* **Importación por Lote, Diagnóstico y Exportación**: Importador autodetección (`read_bibliolatam()`), estado de APIs (`APIs y Red`), progreso real con `bibliolatam::bibliolatam_last_run()` y exportación a CSV, `.RData` (`bibliometrix`), RIS, BibTeX, tesauro VOSviewer e informe PRISMA-S.
-* **Notas de la Versión y Feedback**: Haga clic en la versión de la barra superior (o en la pestaña *Acerca de*) para leer los cambios por versión y enviar comentarios por GitHub, correo o adjuntando el log de la última búsqueda.
+Incluye:
+- Pantalla única de Omnisearch con modos simple y avanzado, bloques booleanos (`AND`, `OR`, `NOT`), expansión opcional PT/ES/EN y ajustes por fuente.
+- Cribado de 3 estados (`Incluir`, `Duda`, `Excluir`), panel lateral, guardado automático de sesión (`tools::R_user_dir()`) y proyectos portátiles `.rds`.
+- Importación local por lotes mediante `read_bibliolatam()` y pestaña para comprobar el estado de las APIs.
+- Exportación a CSV, `.RData` (`bibliometrix`), RIS, BibTeX, tesauro VOSviewer e informe PRISMA-S en JSON.
+- Tema claro/oscuro, escala de texto (`A-` / `A` / `A+`) e insignia de versión con notas de cambios y enlaces de feedback.
 
----
-
-### Flujo 2: Modo Standalone mediante Scripts en R (Sin bibliometrix)
-
-Puede realizar consultas por lotes, descargas y desduplicaciones utilizando únicamente funciones de `bibliolatam`:
+### Scripts R (sin `bibliometrix`)
 
 ```r
 library(bibliolatam)
 
-# 1. Búsqueda federada en 4 bases simultáneamente
-datos_unificados <- omnisearch_bibliolatam(
+df <- omnisearch_bibliolatam(
   query = "inteligencia artificial salud",
   sources = c("scielo", "bdtd", "oasisbr", "lareferencia"),
   limit_per_source = 50,
@@ -178,24 +87,21 @@ datos_unificados <- omnisearch_bibliolatam(
   progress = TRUE
 )
 
-# 2. Resumen de registros por base de datos
-table(datos_unificados$DB)
+table(df$DB)
+write.csv(df, "investigacion_salud_latam.csv", row.names = FALSE)
 
-# 3. Exportar directamente a CSV para análisis en Python, Excel o VOSviewer
-write.csv(datos_unificados, "investigacion_salud_latam.csv", row.names = FALSE)
+# Leer archivos locales de distintas fuentes en una sola tabla
+local_df <- read_bibliolatam(c("scielo_export.csv", "redalyc_export.bib"))
 ```
 
----
+### Con `bibliometrix` y `biblioshiny`
 
-### Flujo 3: Modo Integrado con bibliometrix (Modelado Cienciométrico)
-
-Cuando `bibliometrix` está instalado, cualquier conjunto producido por `bibliolatam` se reconoce nativamente como un objeto `bibliometrixDB`:
+Toda tabla devuelta por `bibliolatam` lleva la clase `bibliometrixDB`:
 
 ```r
 library(bibliolatam)
 library(bibliometrix)
 
-# Cosechar artículos de SciELO enriquecidos con referencias citadas (CR)
 scielo_corpus <- download_scielo_search(
   query = "vacuna dengue",
   limit = 40,
@@ -203,11 +109,9 @@ scielo_corpus <- download_scielo_search(
   enrich_references = TRUE
 )
 
-# 1. Análisis bibliométrico global
 analisis <- biblioAnalysis(scielo_corpus)
 summary(analisis, k = 10)
 
-# 2. Red de co-citación de referencias (basada en extracción de CR de JATS XML)
 red_cocitacion <- biblioNetwork(
   scielo_corpus,
   analysis = "co-citation",
@@ -215,93 +119,37 @@ red_cocitacion <- biblioNetwork(
   sep = ";"
 )
 networkPlot(red_cocitacion, n = 30, type = "fruchterman", size = TRUE)
-
-# 3. Red de colaboración entre autores
-red_coautoria <- biblioNetwork(
-  scielo_corpus,
-  analysis = "collaboration",
-  network = "authors",
-  sep = ";"
-)
-networkPlot(red_coautoria, n = 30, type = "sphere", Title = "Coautoría")
 ```
 
----
+Para abrir la colección en `biblioshiny`, expórtela con `export_biblioshiny(df, "mi_coleccion.RData")` y cárguela desde *Data -> Load bibliometrix RData*. Cuando el paquete está instalado, sus módulos Shiny (`scieloUI`, `bdtdUI`, `omnisearchUI`) también pueden cargar datos directo en `values$M`.
 
-### Flujo 4: Modo Integrado con biblioshiny
+## Convenciones de metadatos y limitaciones
 
-Puede vincular `bibliolatam` con la interfaz gráfica de `biblioshiny` de dos maneras:
+Los data frames emplean etiquetas estándar de Web of Science (`TI`, `AU`, `SO`, `PY`, `DI`, `AB`, `DE`, `ID`, `C1`, `RP`, `CR`, `TC`, `LA`, `DT`, `DB`, `SR`, `SR_FULL`, `JI`, `J9`). Los campos ausentes en la fuente quedan como `NA`, salvo en estos casos:
 
-1. **Exportación de `.RData` para Carga Manual**:
-   ```r
-   export_biblioshiny(datos_unificados, "mi_coleccion.RData")
-   ```
-   Abra `biblioshiny::biblioshiny()`, acceda a *Data -> Load bibliometrix RData* y seleccione el archivo generado.
+- `CR` (referencias citadas): extraído de `<ref-list>` en el XML JATS de SciELO (`read_scielo_jats()` o `download_scielo_search(enrich_references = TRUE)`) y de los IDs de obra de OpenAlex en Dialnet/TESEO. VuFind (BDTD, Oasisbr, LA Referencia), SPELL y los CSV de Redalyc no publican listas estructuradas de referencias.
+- `TC` (citas recibidas): se completa cuando la API devuelve conteo (`cited_by_count` de OpenAlex en Dialnet/TESEO; `is-referenced-by-count` de Crossref en SciELO/SPELL). En fuentes sin índice de citas (BDTD, Oasisbr, LA Referencia y exportaciones locales), `TC` vale `0` para que `bibliometrix` no falle con `NA`. Ese `0` significa no indexado en la fuente, no cero citas reales.
+- `ID` (Keywords Plus): copia las palabras clave del autor (`DE`) cuando la fuente no incluye Keywords Plus, para que las funciones conceptuales de `bibliometrix` funcionen sin ajustes manuales.
 
-2. **Módulos Nativos de Bibliolatam en Biblioshiny**:
-   Al iniciar Biblioshiny en un entorno con `bibliolatam` instalado, sus módulos (`scieloUI`, `bdtdUI`, `omnisearchUI`) están disponibles en el menú lateral para inyectar datos directamente en la sesión activa (`values$M`) sin generar archivos intermedios.
+La matriz completa por fuente, las reglas de deduplicación y la prioridad en la fusión están en:
 
----
+```r
+vignette("field-mapping-and-audit", package = "bibliolatam")
+```
 
-## Matriz de Compatibilidad Analítica y Limitaciones Conocidas
+## Problemas y feedback
 
-Debido a que los repositorios latinoamericanos son gestionados por diferentes entidades públicas con prácticas de indexación heterogéneas, no todos los campos de bases propietarias (WoS/Scopus) están presentes en todas las fuentes abiertas.
-
-A continuación se detalla la matriz de compatibilidad con las rutinas de `bibliometrix`:
-
-| Módulo Analítico | Etiquetas Requeridas | Fuentes Regionales Soportadas | Comportamiento y Estado Práctico |
-|:---|:---|:---|:---|
-| **Producción Anual y Crecimiento** | `PY`, `SO`, `DT` | **Todas** (SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr, LA Referencia, Redalyc) | **Funcional**. Producción anual, ley de Bradford y relevancia de fuentes funcionan nativamente. |
-| **Estructura Conceptual y Tópicos** | `TI`, `AB`, `DE`, `ID` | **Todas** | **Funcional**. Redes de coocurrencia, mapas temáticos (`thematicMap`) y MCA funcionan directamente. |
-| **Redes de Colaboración (Coautoría)** | `AU`, `C1`, `RP` | **Todas** | **Funcional**. Normalizado mediante `normalize_authors()` (sufijos brasileños y apellidos compuestos hispanos). BDTD y TESEO mapean asesores en `RP`. |
-| **Estructura Intelectual (Co-citación y Acoplamiento)** | `CR` (Referencias Citadas) | **SciELO (vía JATS XML)** | **Soportado en SciELO**: `read_scielo_jats()` y `download_scielo_search(enrich_references = TRUE)` reconstruyen `<ref-list>` en `CR`.<br>**No disponible en BDTD / Oasisbr / LA Referencia / SPELL / Redalyc CSV**: esos servicios no exponen listas estructuradas de referencias. |
-| **Impacto y Citaciones Recibidas** | `TC` (Times Cited) | **Dialnet / TESEO (OpenAlex)** | **Según fuente**: los registros de OpenAlex (Dialnet/TESEO) incluyen `cited_by_count`. En las demás fuentes sin índice de citas, `TC` recibe `0` solo por requisito estructural de `bibliometrix` (no indexado en la fuente, no cero citas reales). |
-
-### De dónde provienen los datos de cada fuente
-- **SciELO**: consulta en Crossref por 6 prefijos DOI nacionales (`BR`, `CL`, `ES`, `CR`, `PE`, `UY`), con descarga opcional de XML JATS de SciELO para `CR`.
-- **SPELL**: consulta en Crossref filtrada por la lista curada de ISSNs (`inst/extdata/spell_issns.csv`), además de lectura local CSV/RIS/BibTeX.
-- **Dialnet y TESEO**: índice abierto de OpenAlex (fuente `S4306401293` y tesis españolas) con paginación por cursor, además de archivos locales RIS/BibTeX/CSV/HTML.
-- **BDTD, Oasisbr y LA Referencia**: APIs oficiales VuFind/Solr con reintentos automáticos ante fallos transitorios.
-- **Redalyc**: lectura de archivos locales exportados del portal (BibTeX, RIS y CSV).
-
----
-
-## Contrato de Metadatos: `bibliometrixDB`
-
-Cada conjunto de datos producido por `bibliolatam` hereda la clase S3 `bibliometrixDB` y normaliza sus campos con las convenciones de Web of Science:
-
-- `TI` (Título), `AU` (Autores: `APELLIDOS INICIALES; ...`), `SO` (Revista / Institución de Posgrado).
-- `PY` (Año, numérico), `DE` (Palabras clave de autor), `AB` (Resumen), `C1` (Afiliaciones), `RP` (Asesor/Autor de correspondencia).
-- `CR` (Referencias citadas), `TC` (Conteo de citas), `DI` (DOI canónico), `DT` (Tipo de documento), `LA` (Idioma).
-- `DB` (Base de origen), `SR` & `SR_FULL` (Identificadores para matrices), `JI` & `J9` (Identificadores de revista).
-
-Las etiquetas no proporcionadas por la fuente se completan con `NA` (o `0` para conteos numéricos) de forma transparente, sin inventar datos.
-
----
-
-## Principios y Licenciamiento Dual
-
-- **[Principios FAIR](https://www.gofair.foundation/fair-principles)**: Localizabilidad, Accesibilidad, Interoperabilidad y Reutilizabilidad para la ciencia del Sur Global.
-- **[BOAI](https://www.budapestopenaccessinitiative.org/)**: Compromiso con la Iniciativa de Acceso Abierto de Budapest y la comunicación científica no comercial.
-- **Licenciamiento Dual**:
-  - **Código Fuente**: GNU General Public License v3.0 (GPL-3.0) - Software libre copyleft que garantiza la apertura permanente.
-  - **Fixtures de Muestra (`inst/extdata/`)**: [Creative Commons Atribución-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/) - Exclusivamente para validación académica y pruebas, con cláusula de protección contra minería para IA comercial.
-
----
-
-## Feedback y Pruebas de Usabilidad
-
-La interfaz principal en pantalla única y los filtros iniciales están en validación práctica. Si algo resulta confuso, aparecen registros en otro idioma o falla una consulta, abra una issue en [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues) (o escriba a `gabrielngama@gmail.com`) adjuntando la salida de:
+La pantalla de Omnisearch, los filtros iniciales y los conectores siguen en revisión. Si algo falla, devuelve un idioma incorrecto o resulta confuso en la interfaz, abra una issue en [BRAN-Org/bibliolatam/issues](https://github.com/BRAN-Org/bibliolatam/issues) o escriba a `gabrielngama@gmail.com`. Si falló una búsqueda, adjunte la salida de:
 
 ```r
 bibliolatam::bibliolatam_last_run(copy = TRUE)
 ```
 
----
+## Licencia
 
-## Cómo Citar
+El código fuente se distribuye bajo GNU GPL-3.0. Los archivos de muestra en `inst/extdata/` están bajo [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) para pruebas y validación.
 
-Si utiliza `bibliolatam` en su investigación o flujos de trabajo cienciométricos, por favor cite:
+## Cómo citar
 
 ```bibtex
 @manual{bibliolatam2026,

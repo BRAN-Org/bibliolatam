@@ -1,15 +1,6 @@
-## O que mudou?
-- Breve explicacao tecnica das alteracoes propostas.
+## Resumo
+Descreva o que mudou e por quê. PRs devem apontar para `development`.
 
-## Tipo de Mudanca
-- [ ] Nova funcionalidade (novo parser de base de dados ou conversor)
-- [ ] Correcao de bug (ajuste em schema, parsing ou compatibilidade)
-- [ ] Documentacao
-- [ ] Testes / Fixtures
-
-## Checklist de Qualidade BRAN Org
-- [ ] PR destinado obrigatoriamente a branch `development`.
-- [ ] Nao ha metadados inferidos ou deduzidos (inviolabilidade do dado de origem).
-- [ ] Suite de testes (`devtools::test()`) passa com sucesso.
-- [ ] Verificacao limpa com `devtools::check()` (sem erros ou advertencias graves).
-- [ ] CHANGELOG/NEWS atualizado.
+## Verificação
+- [ ] `devtools::test()` passou
+- [ ] `R CMD check --as-cran --no-manual` sem erros/warnings (se mexeu em código ou documentação)
