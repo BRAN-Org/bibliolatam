@@ -286,7 +286,7 @@ mod_omnisearch_exports_server <- function(ctx) {
       ),
       shiny::div(
         class = "bl-menu-wrap",
-        # Hidden canonical Shiny download/action controls (preserves handlers & test contracts)
+        # Hidden Shiny download and action triggers bound to menu items
         shiny::div(
           class = "sr-only-shiny",
           shiny::downloadButton("omniDownloadCSV", label = bl_i18n("download_csv", lang)),

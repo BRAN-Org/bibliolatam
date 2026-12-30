@@ -1066,7 +1066,7 @@ $(document).ready(function() {
     });
   }
 
-  // Animated Popover Menu (Reference Image 2)
+  // Footer Data Actions Popover
   $(document).off('click.dwDataMenuBtn', '#dwDataMenuBtn').on('click.dwDataMenuBtn', '#dwDataMenuBtn', function(e) {
     e.stopPropagation();
     var willOpen = !$('#dwDataMenuPopover').hasClass('is-open');

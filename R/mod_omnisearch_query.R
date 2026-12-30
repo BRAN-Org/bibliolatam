@@ -97,7 +97,7 @@ mod_omnisearch_query_server <- function(ctx) {
     )
   })
 
-  # Co-occurrence Term Suggestions (litsearchr-inspired; hidden until a corpus is loaded)
+  # Co-occurring descriptor suggestions from active corpus
   output$omniSuggestedTermsUI <- shiny::renderUI({
     inc <- active_included_data()
     if (is.null(inc) || nrow(inc) == 0L) return(NULL)

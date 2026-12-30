@@ -24,10 +24,10 @@ read_scielo <- function(file, convert = TRUE) {
     stop("Arquivo vazio.", call. = FALSE)
   }
 
-  # detecta delimitador comum
+  # Detect common delimiter
   sep <- detect_tabular_sep(primeira_linha)
 
-  # le validando UTF-8 antes de qualquer fallback para latin1
+  # Validate UTF-8 before falling back to latin1
   raw_df <- bl_read_csv_utf8(file, sep = sep)
 
   if (nrow(raw_df) == 0L) {
@@ -75,7 +75,7 @@ read_scielo <- function(file, convert = TRUE) {
     )
   }
 
-  # normaliza autores no padrao wos/bibliometrix
+  # Normalize authors to WoS/bibliometrix format
   out$AU <- vapply(out$AU, normalize_authors, FUN.VALUE = character(1L), USE.NAMES = FALSE)
 
   # sanitiza prefixo doi

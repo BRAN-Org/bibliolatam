@@ -251,7 +251,7 @@
   font-weight: 600;
 }
 
-/* Borderless Soft Pastel Status Badges (Reference Image 4) */
+/* Status Badges */
 .bl-soft-badge {
   display: inline-flex;
   align-items: center;
@@ -316,7 +316,7 @@
   color: #ff9e98;
 }
 
-/* Skeleton Shimmer Overlay (Reference Image 3) */
+/* Skeleton Loading Overlay */
 .bl-skel-overlay {
   position: absolute;
   inset: 0;
@@ -371,7 +371,7 @@
   100% { background-position: -200% 0; }
 }
 
-/* Single Calm Floating Progress Card (Reference Image 3) */
+/* Floating Search Progress Card */
 .bl-prog-stack {
   position: absolute;
   left: 50%;

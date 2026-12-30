@@ -203,7 +203,7 @@ load_any_latam_file <- function(file_path) {
   } else if (ext %in% c("bib", "ris")) {
     return(read_redalyc(file_path, convert = TRUE))
   } else {
-    # Tenta read_scielo primeiro, senao read_bdtd
+    # Try read_scielo first, falling back to read_bdtd
     res <- tryCatch(
       read_scielo(file_path, convert = TRUE),
       error = function(e1) {

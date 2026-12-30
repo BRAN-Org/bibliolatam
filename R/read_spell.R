@@ -171,5 +171,5 @@ read_spell <- function(file, convert = TRUE, normalize_authors = TRUE) {
   out
 }
 
-# alias interno para compatibilidade
+# Internal compatibility alias
 normalize_spell_authors <- normalize_authors

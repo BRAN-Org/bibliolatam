@@ -488,7 +488,7 @@ omnisearch_bibliolatam <- function(query,
       sprintf("Processando %d registros brutos de %d fonte(s)...", audit_obj$raw_total, length(results_list)),
       stage = "dedup"
     )
-    # Deduplicacao intra-fonte em cada repositorio antes da fusao cruzada (Achado #3)
+    # Run intra-source deduplication before cross-source fusion
     results_list <- lapply(results_list, function(d) {
       if (nrow(d) > 1L) {
         merge_bibliolatam(

@@ -38,7 +38,7 @@ export_biblioshiny <- function(data, file) {
     data <- as_bibliometrix(data)
   }
 
-  # garante extensao .RData se o dev/usuario esqueceu de por
+  # Append .RData extension if omitted by caller
   if (!grepl("\\.rdata$", file, ignore.case = TRUE)) {
     file <- paste0(file, ".RData")
   }

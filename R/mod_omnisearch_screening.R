@@ -226,7 +226,7 @@ mod_omnisearch_screening_server <- function(ctx) {
     )
   })
 
-  # Modal fallback & expanded reading view (preserves omniInspectRow contract in test-shiny_omnisearch.R)
+  # Expanded record inspection modal
   shiny::observeEvent(input$omniInspectRow, {
     rec_id <- as.character(input$omniInspectRow)
     omni_selected_row_id(rec_id)

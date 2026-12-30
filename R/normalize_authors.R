@@ -32,9 +32,9 @@ normalize_single_author <- function(au_str) {
   raw_authors <- unlist(strsplit(au_str, ";", fixed = TRUE))
   norm_authors <- character(0L)
 
-  # particulas que nao viram iniciais em padrao cienciometrico
+  # Name particles excluded from initials
   particulas <- c("da", "de", "do", "das", "dos", "del", "della", "la", "las", "los", "van", "von", "der", "e", "y")
-  # sufixos geracionais brasileiros e hispanicos
+  # Brazilian and Hispanic generational suffixes
   sufixos <- c("junior", "jr", "filho", "neto", "sobrinho", "segundo", "terceiro")
 
   for (a in raw_authors) {
@@ -55,7 +55,7 @@ normalize_single_author <- function(au_str) {
         prenomes <- prenomes[-length(prenomes)]
       }
 
-      # extrai iniciais ignorando particulas (ex: 'da', 'de')
+      # Extract initials while skipping name particles
       iniciais_tokens <- prenomes[!tolower(prenomes) %in% particulas]
       iniciais <- paste0(substr(iniciais_tokens, 1, 1), collapse = "")
 
@@ -72,7 +72,7 @@ normalize_single_author <- function(au_str) {
         penult_tok <- if (length(tokens) >= 2L) tolower(tokens[length(tokens) - 1L]) else ""
         antepenult_tok <- if (length(tokens) >= 3L) tolower(tokens[length(tokens) - 2L]) else ""
 
-        # trata sufixo geracional (ex: Silva Junior)
+        # Handle generational suffixes (e.g., Silva Junior)
         if (last_tok %in% sufixos && length(tokens) >= 3L) {
           sobrenome <- toupper(paste(tokens[length(tokens) - 1L], tokens[length(tokens)]))
           prenomes <- tokens[1:(length(tokens) - 2L)]
