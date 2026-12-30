@@ -1,0 +1,119 @@
+---
+title: "Field Mapping Matrix, Deduplication Guardrails, and Audit Guide"
+author: "Gabriel Gama"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Field Mapping Matrix, Deduplication Guardrails, and Audit Guide}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## 1. Architecture Overview
+
+`bibliolatam` follows a six-layer modular pipeline designed to harmonize
+Ibero-American open-access bibliographic sources into the canonical
+`bibliometrixDB` S3 contract:
+
+1. **Source Registry & HTTP Transport** (`R/search_registry.R`, `R/http_client.R`, `R/utils_sources.R`): central editable endpoints, polite-pool User-Agent, `curl`-based retry/backoff with `HTTP 429` / `Retry-After` handling, and deterministic UTF-8 validation/transliteration.
+2. **Boolean Query Engine & Protocol Backends** (`R/query_engine.R`, `R/backend_crossref.R`, `R/backend_openalex.R`, `R/backend_vufind.R`): multi-block `AND`/`OR`/`NOT` parsing, optional PT/ES/EN lexicon expansion, native field pushdown, cursor pagination, and post-retrieval verification.
+3. **Offline Readers** (`R/read_auto.R`, `R/read_scielo*.R`, `R/read_bdtd.R`, `R/read_spell.R`, `R/read_dialnet.R`, `R/read_teseo.R`, `R/read_redalyc.R`): format-agnostic parsers for CSV/TSV/RIS/BibTeX/JATS XML/HTML exports.
+4. **Author Normalization, Deduplication & Fusion** (`R/normalize_authors.R`, `R/merge_normalize.R`, `R/merge_dedup.R`, `R/merge_fuse.R`, `R/merge_bibliolatam.R`): Luso-Hispanic onomastic normalization, hash-blocked candidate lookup, unified anti-false-positive guardrails, and source-priority field fusion.
+5. **Conversion & Export** (`R/as_bibliometrix.R`, `R/export_formats.R`, `R/export_biblioshiny.R`): canonical `bibliometrixDB` class enforcement and exporters for CSV, `.RData`, RIS, BibTeX, VOSviewer thesaurus, and PRISMA-S JSON reports.
+6. **Interactive Workbench** (`R/app_bibliolatam.R`, `R/shiny_omnisearch.R`, `R/mod_omnisearch_*.R`): modular Shiny application with PRISMA three-state screening, local session history (`tools::R_user_dir()`), and execution diagnostics (`bibliolatam_last_run()`).
+
+## 2. Canonical Field Mapping Matrix (`bibliometrixDB`)
+
+Legend: **N** = Native from upstream API/export; **J** = Enriched via SciELO JATS XML; **I** = Inferred/derived deterministically (never fabricated); **-** = Not indexed by the source.
+
+| Tag | Meaning | SciELO (API) | SPELL (API) | BDTD (VuFind) | Oasisbr (VuFind) | LA Ref. (VuFind) | Dialnet (OpenAlex) | TESEO (OpenAlex) | Redalyc (Local) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `AU` | Authors (`SURNAME I`) | N | N | N | N | N | N | N | N |
+| `TI` | Title | N | N | N | N | N | N | N | N |
+| `SO` | Journal / Institution | N | N | N | N | N | N | N | N |
+| `PY` | Publication Year | N | N | N | N | N | N | N | N |
+| `DI` | DOI | N | N | N (or URL) | N (or URL) | N (or URL) | N | N | N |
+| `AB` | Abstract | N (sparse) | N (sparse) | N | N | N | N (inv. idx) | N (inv. idx) | N |
+| `DE` | Author Keywords | - / J | - | N | N | N | N | N | N |
+| `ID` | Keywords Plus | I (`DE`) | I (`DE`) | I (`DE`) | I (`DE`) | I (`DE`) | I (`DE`) | I (`DE`) | I (`DE`) |
+| `C1` | Affiliations | N (sparse) | N (sparse) | - | - | - | N | N | N |
+| `RP` | Advisor / Corresponding | - | - | N (`secondary`) | N (`secondary`) | N (`secondary`) | N (`is_corr.`) | N (`is_corr.`) | - |
+| `CR` | Cited References | J | - | - | - | - | N (work IDs) | N (work IDs) | - |
+| `TC` | Times Cited | N (Crossref) | N (Crossref) | I (`0`)* | I (`0`)* | I (`0`)* | N | N | I (`0`)* |
+| `VL`/`IS` | Volume / Issue | N | N | - | - | - | N | N | N |
+| `BP`/`EP` | Start / End Page | N | N | - | - | - | N | N | N |
+| `SN` | ISSN | N | N | - | - | - | N | N | N |
+| `PU` | Publisher | N | N | N | N | N | N | N | N |
+| `LA` | Language | N / I | N / I | N / I | N / I | N / I | N / I | N / I | N |
+| `DT` | Document Type | N | N | N | N | N | N | N | N |
+| `UT` | Source Identifier | N | N | N | N | N | N | N | N |
+| `DB` | Provenance Tag | N | N | N | N | N | N | N | N |
+| `SR` | Unique Key | I | I | I | I | I | I | I | I |
+
+\* `TC` defaults to `0` in `as_bibliometrix()` for compatibility with downstream `bibliometrix` routines. In repositories without a citation index (BDTD, Oasisbr, LA Referencia, Redalyc local exports), `0` indicates *not indexed by the source*, not zero citations.
+
+When language metadata is missing or ambiguous, `bl_infer_language_label()` infers `"PORTUGUESE"`, `"SPANISH"`, or `"ENGLISH"` only from high-confidence lexical markers (preferring the primary title on bilingual records) and returns `NA_character_` otherwise.
+
+## 3. Deduplication Guardrails & Source-Priority Fusion
+
+All matching passes inside `resolve_duplicate_pairs()` (`R/merge_dedup.R`) enforce one centralized filter, `apply_merge_guardrails()`:
+
+1. **Explicit DOI conflict veto**: Distinct non-empty DOIs block title-based merging, except for safe separator variants (e.g., `_` vs `-` with identical registrant prefix and alphanumeric core not splitting adjacent digits).
+2. **Document type (`DT`) incompatibility**: `normalize_doc_type_token()` maps multilingual variants (`"Tese"`, `"doctoralThesis"`, `"Dissertacao"`, `"Artigo"`, `"journal-article"`) to canonical uppercase classes so homonymous theses and journal articles without a shared DOI are never merged.
+3. **Publication year window**: Candidates must satisfy `abs(PY1 - PY2) <= 1` (tolerating ahead-of-print vs issue year while separating recurring annual reports).
+4. **Series / part / sequel guard**: Titles carrying distinct part/volume/section markers (e.g., `Parte I` vs `Parte II`, Arabic or Roman numerals) or asymmetric sequel tags are vetoed.
+5. **Cross-lingual `PT <-> ES` cognate guard**: Records unambiguously tagged in different Iberian languages with non-identical normalized titles are blocked from merging without a shared DOI.
+6. **Author surname compatibility**: Disjoint surname sets block merging; missing author metadata raises the required title similarity threshold to `0.95`.
+
+When two records match, `fuse_bibliolatam_record_pair()` (`R/merge_fuse.R`) ranks sources by metadata authority:
+
+`SciELO (100) > SPELL (90) > Redalyc (85) > Dialnet (80) > TESEO (75) > BDTD (70) > LA Referencia (60) > Oasisbr (55)`
+
+- **Union fields** (`CR`, `DE`, `ID`): deduplicated case-insensitively while preserving first-seen casing.
+- **Citation count** (`TC`): keeps the maximum numeric value across matched copies.
+- **Text completeness** (`AB`, `C1`, `RP`): rejects placeholder stubs, rescues truncated repository abstracts, and prefers higher-authority metadata when comparably complete.
+- **Bibliographic locators** (`SO`, `PU`, `SN`, `VL`, `IS`, `BP`, `EP`): keeps the higher-authority journal value.
+- **Provenance** (`DB`): concatenates unique source names with `"+"` (e.g., `"oasisbr+scielo"`).
+
+## 4. Reproducible Offline Audit Example
+
+```{r}
+library(bibliolatam)
+
+df_oasis <- as_bibliometrix(data.frame(
+  AU = "SANTOS M; LIMA P",
+  TI = "Ciencia aberta e repositorios digitais",
+  SO = "Repositorio Institucional",
+  PY = 2023,
+  DI = "10.1590/audit.2023.001",
+  AB = "Short stub.",
+  TC = 0L,
+  CR = "REF A; REF B",
+  DE = "ciencia aberta",
+  stringsAsFactors = FALSE
+), dbsource = "oasisbr")
+
+df_scielo <- as_bibliometrix(data.frame(
+  AU = "SANTOS M; LIMA P",
+  TI = "Ciencia aberta e repositorios digitais",
+  SO = "Cadernos de Cienciometria",
+  PY = 2023,
+  DI = "10.1590/audit.2023.001",
+  AB = "Comprehensive empirical study of diamond open-access infrastructure across Latin America.",
+  TC = 14L,
+  CR = "REF B; REF C",
+  DE = "ciencia aberta; acesso aberto",
+  stringsAsFactors = FALSE
+), dbsource = "scielo")
+
+merged <- merge_bibliolatam(df_oasis, df_scielo, match_by = c("doi", "title"))
+attr(merged, "merge_stats")
+merged[, c("DB", "SO", "TC", "CR", "DE")]
+```

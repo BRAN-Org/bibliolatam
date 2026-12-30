@@ -157,3 +157,13 @@ Planejamento baseado na auditoria pós-`v1.1.0` (merge/arquitetura, suporte mult
 - [ ] OpenAlex Latin American harvester backend
 - [ ] Canopy clustering e string distance heuristics para desambiguação avançada de autores
 - [ ] Automated co-citation and bibliographic coupling graph export for Gephi / Pajek
+
+## Roadmap 2027 (Caminho ate v2.0.0) — Motores de Busca, SciELO Rede Completa & Usabilidade
+
+- [x] Executar benchmark empírico de baseline do conector SciELO atual (`development` @ `8edc506`, 6 prefixos DOI no Crossref + JATS opcional): `n = 45` obras (`"saude publica"`, `"educacion superior"`, `"open science"`), latência ~`3.6s`/consulta, completude `DI/TI/AU/SO/PY = 100%`, `VL = 80%`, `BP = 36%`, `TC > 0 = 69%`, `LA = 98%` (`82%` `ENGLISH`), `C1 = 27%`, `AB = 13%`, `DE = 0%`, `CR = 0%`. No probe JATS (`limit = 3`), 2/3 DOIs `10.1590` falharam na resolução de URL (`7.37s`, `CR = 0%`). Também detectada inconsistência de schema entre consultas (`26` vs `30` colunas quando `AU_UN`/`AU1_UN`/`AU_CO`/`AU1_CO` são criadas apenas se `C1` não estiver vazio).
+- [ ] Garantir emissão consistente das colunas `AU_UN`, `AU1_UN`, `AU_CO` e `AU1_CO` (mesmo quando `C1` vier vazio) em todos os conectores para evitar erro em `do.call(rbind, ...)`.
+- [ ] Extrair e embarcar o catálogo oficial de ISSNs das 17 coleções certificadas/ativas da Rede SciELO (`articlemeta.scielo.org`, ~2.286 periódicos) em `inst/extdata/scielo_journals.csv` cobrindo `ar`, `bo`, `br`, `cl`, `co`, `cr`, `cu`, `ec`, `es`, `mx`, `pe`, `pt`, `py`, `sp`, `za`, `uy`, `ve`.
+- [ ] Prototipar em branch isolada um conector SciELO híbrido (OpenAlex `primary_location.source.issn` + fallback Crossref + enriquecimento JATS atualizado) e reexecutar o mesmo benchmark de 3 consultas comparando com o baseline (`AB >= 70%`, `DE >= 50%`, `>= 12/17` coleções, JATS/CR `>= 80%`, latência `<= 6s`) antes de substituir o motor padrão.
+- [ ] Avaliar inclusão de novas bases regionais de consulta (Biblat/CLASE, LILACS/PePSIC, Latindex).
+- [ ] Rodar testes reais de usabilidade e refinar a identidade visual e o layout dos menus rumo à `v2.0.0`.
+- [ ] Revisão manual progressiva e redução do uso de geração de código por IA durante 2027, consolidando consistência e cobertura dos motores com base nas Issues abertas pelos pesquisadores.
