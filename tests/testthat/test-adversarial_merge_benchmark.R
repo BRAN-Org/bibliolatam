@@ -1,8 +1,5 @@
-# ==============================================================================
-# BENCHMARK ADVERSARIAL E DE OTIMIZACAO ASSINTOTICA COM DADOS REAIS DE PERIODICOS
-# Utiliza fixture real de 150 artigos revisados por pares (PT-BR, PT-PT, ES-MX, ES-OTHER)
-# extraidos de SciELO, DataGramaZero, Univ. Coimbra/Minho/Porto, UNAM, INSP, CSIC e Chile.
-# ==============================================================================
+# Adversarial merge benchmark and scaling tests using 150 real journal records
+# (PT-BR, PT-PT, ES-MX, ES-OTHER from SciELO, DataGramaZero, Coimbra/Minho/Porto, UNAM, INSP, CSIC, Chile).
 
 load_real_journals_fixture <- function() {
   fix_path <- testthat::test_path("fixtures", "real_journals_merge_fixture.csv")

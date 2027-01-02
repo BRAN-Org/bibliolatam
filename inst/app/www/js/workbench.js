@@ -1,9 +1,4 @@
-/* ==========================================================================
-   bibliolatam Omnisearch Workbench Controller
-   Handles Simple/Advanced mode, dynamic Boolean builder, animated panes &
-   accordions, source pills, keyboard PRISMA screening, skeleton shimmer,
-   single floating progress card, popover menu, and tooltips.
-   ========================================================================== */
+/* Omnisearch UI controller: modes, Boolean builder, panes, screening, progress, and tooltips */
 
 $(document).ready(function() {
   $('#omniYearStart').attr('placeholder', 'In\u00edcio');
@@ -445,7 +440,7 @@ $(document).ready(function() {
     document.body.style.cursor = '';
   });
 
-  // Source Pills <-> canonical omniSources checkboxGroupInput + Scope Presets + dynamic per-source sub-configs
+  // Sync source buttons with omniSources checkboxGroupInput and per-source panels
   var dwSubcfgExpanded = false;
 
   function expandSubcfgCard($card) {
@@ -645,9 +640,7 @@ $(document).ready(function() {
   updateActiveFiltersBadge();
   syncClausesToShiny(false);
 
-  // =========================================================================
-  // Single Floating Progress Card + Live Source Trail + Skeleton Shimmer
-  // =========================================================================
+  // Floating progress card and loading skeleton
   var blProgActive = false;
   var blProgSawShinyBar = false;
   var blProgHideTimer = null;

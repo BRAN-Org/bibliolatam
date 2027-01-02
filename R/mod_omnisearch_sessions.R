@@ -1,6 +1,4 @@
-# ==============================================================================
-# Omnisearch Server Submodule: Scope Presets, Session History & Project I/O
-# ==============================================================================
+# Omnisearch Server Submodule: Scope Presets, Session History and Project I/O
 
 #' Omnisearch Server Submodule: Scope Presets, Session History & Project I/O
 #'

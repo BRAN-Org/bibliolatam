@@ -325,7 +325,7 @@ redalycServer <- function(input, output, session, values = NULL) {
       }
 
       shiny::showNotification(
-        "Redalyc collection loaded into Biblioshiny! Analysis menus are now unlocked.",
+        "Redalyc collection loaded into Biblioshiny.",
         type = "message",
         duration = 6
       )

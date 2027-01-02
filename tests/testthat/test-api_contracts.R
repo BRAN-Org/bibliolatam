@@ -1,6 +1,4 @@
-# ==============================================================================
 # Offline Recorded API Contract Tests + Opt-In Live Upstream Schema Monitor
-# ==============================================================================
 
 read_contract_fixture <- function(name) {
   path <- testthat::test_path("fixtures", "contracts", name)

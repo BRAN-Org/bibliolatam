@@ -2,8 +2,7 @@
 #'
 #' Consolidates offline file ingestion across all supported Ibero-American sources
 #' (SPELL, SciELO CSV/JATS, BDTD, Oasisbr, Redalyc, Dialnet, TESEO, RData) into a
-#' single auto-detecting multi-file upload, deduplication, screening, and export panel
-#' styled with the BRAN editorial design system.
+#' single auto-detecting multi-file upload, deduplication, screening, and export panel.
 #'
 #' @param lang Character. Interface language: `"en"`, `"pt"`, or `"es"`. Default is `"en"`.
 #' @return A Shiny tag list (`shiny.tag.list`).

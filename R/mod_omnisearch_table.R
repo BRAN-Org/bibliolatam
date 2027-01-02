@@ -1,6 +1,4 @@
-# ==============================================================================
-# Omnisearch Server Submodule: Master Data Grid, Toolbar Filters & Pagination
-# ==============================================================================
+# Omnisearch Server Submodule: Master Data Grid, Toolbar Filters and Pagination
 
 #' Omnisearch Server Submodule: Master Data Grid, Toolbar Filters & Pagination
 #'
@@ -197,7 +195,7 @@ mod_omnisearch_table_server <- function(ctx) {
     )
   })
 
-  # Excel / Apple Numbers 1px Cell-Bordered Spreadsheet Grid with Lucide SVG Icons
+  # Paginated results table
   output$omniPreviewTable <- shiny::renderUI({
     raw_df <- omni_data()
     if (is.null(raw_df) || nrow(raw_df) == 0L) return(NULL)

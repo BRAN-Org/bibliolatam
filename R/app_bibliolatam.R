@@ -35,12 +35,9 @@ bran_design_css <- function() {
 
 #' Run the standalone bibliolatam Shiny application
 #'
-#' Launches the interactive bibliolatam scientometric workbench featuring a
-#' 4-step analytical pipeline (1. Strategy & Collection, 2. Cleaning & PRISMA
-#' Screening, 3. Duplicate Audit & VOSviewer Thesaurus, 4. Analytical Readiness
-#' & Export), a flush 3-pane master-detail data grid, Simple/Advanced search
-#' builder, unified API + local file ingestion, local session history, and
-#' trilingual support (`en`, `pt`, `es`).
+#' Opens the local bibliolatam Shiny interface for federated online search,
+#' local file import, duplicate resolution, record screening, and export across
+#' English (`en`), Portuguese (`pt`), and Spanish (`es`).
 #'
 #' @param port Integer. The TCP port that the application should listen on. Default is NULL.
 #' @param host Character. The IPv4 address that the application should listen on. Default is "127.0.0.1".

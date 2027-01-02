@@ -1,6 +1,4 @@
-# ==============================================================================
-# Source-Priority Metadata Fusion & Bibliometrix SR Regeneration
-# ==============================================================================
+# Source-Priority Metadata Fusion and Bibliometrix SR Regeneration
 
 #' Source Metadata Quality Priority Score
 #'

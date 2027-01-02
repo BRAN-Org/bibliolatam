@@ -15,8 +15,7 @@ A Shiny tag list (\code{shiny.tag.list}).
 \description{
 Consolidates offline file ingestion across all supported Ibero-American sources
 (SPELL, SciELO CSV/JATS, BDTD, Oasisbr, Redalyc, Dialnet, TESEO, RData) into a
-single auto-detecting multi-file upload, deduplication, screening, and export panel
-styled with the BRAN editorial design system.
+single auto-detecting multi-file upload, deduplication, screening, and export panel.
 }
 \examples{
 if (interactive()) {

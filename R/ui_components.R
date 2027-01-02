@@ -1,4 +1,4 @@
-#' Apple-Style Pill Switch Wrapping a Native Shiny Checkbox Input
+#' Toggle Switch Wrapping a Native Shiny Checkbox Input
 #'
 #' Preserves 100% native Shiny checkbox input binding (`input[[inputId]]` and
 #' `shiny::updateCheckboxInput(session, inputId, value = ...)`) without custom

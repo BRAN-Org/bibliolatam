@@ -1,6 +1,4 @@
-# ==============================================================================
-# Omnisearch Server Submodule: PRISMA 3-State Screening & Side Inspector
-# ==============================================================================
+# Omnisearch Server Submodule: PRISMA 3-State Screening and Side Inspector
 
 #' Omnisearch Server Submodule: PRISMA 3-State Screening & Side Inspector
 #'

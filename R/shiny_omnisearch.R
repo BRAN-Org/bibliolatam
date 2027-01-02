@@ -64,12 +64,9 @@ bl_highlight_html <- function(text, terms, warn_terms = character(0L)) {
 
 #' Omnisearch UI Component for Biblioshiny and Scientometric Workbench
 #'
-#' Renders the unified Ibero-American scientometric workbench styled after
-#' Datawrapper and Zotero: flush 3-pane master-detail architecture, 28px
-#' horizontal property controls, 1px cell-bordered `Check & Describe` data grid,
-#' keyboard-driven 3-state PRISMA screening (`Included` / `Maybe` / `Excluded`),
-#' ambiguous duplicate pair auditing, VOSviewer thesaurus editor, and PRISMA-S
-#' methodological reporting.
+#' Renders the three-pane Omnisearch interface (search sidebar, results table,
+#' and record inspector) with three-state screening, VOSviewer thesaurus
+#' generation, and CSV/RData/RIS/BibTeX/PRISMA-S exports.
 #'
 #' @param lang Character. Interface language: "en", "pt", or "es". Default is "en".
 #' @return A Shiny tag list (`shiny.tag.list`) containing UI elements and controls for the Omnisearch panel.
@@ -101,9 +98,7 @@ omnisearchUI <- function(lang = "en") {
       shiny::div(
         id = "omnisearchContent",
 
-        # =====================================================================
-        # STEPS 1 & 2: VIEWPORT-LOCKED RESIZABLE & MINIMIZABLE 3-PANE WORKBENCH
-        # =====================================================================
+        # Three-pane search and screening view
         shiny::div(
           id = "dwStepWorkbench",
           class = "dw-step-view active",
@@ -111,9 +106,7 @@ omnisearchUI <- function(lang = "en") {
             id = "dwWorkbenchGrid",
             class = "dw-workbench-grid right-collapsed",
 
-            # -----------------------------------------------------------------
-            # LEFT PANE: Simple vs. Advanced Search Builder & Local Sessions
-            # -----------------------------------------------------------------
+            # Search sidebar
             bl_omnisearch_sidebar_ui(lang = lang),
 
             # Draggable Resizer Left
@@ -123,9 +116,7 @@ omnisearchUI <- function(lang = "en") {
               title = "Arraste para redimensionar ou clique duas vezes para minimizar"
             ),
 
-            # -----------------------------------------------------------------
-            # CENTER PANE: Control Strip + Scrollable Datawrapper Spreadsheet Grid
-            # -----------------------------------------------------------------
+            # Center table and toolbar
             shiny::div(
               class = "dw-center-pane",
               shiny::div(
@@ -206,16 +197,12 @@ omnisearchUI <- function(lang = "en") {
               title = "Arraste para redimensionar ou clique duas vezes para minimizar"
             ),
 
-            # -----------------------------------------------------------------
-            # RIGHT PANE: Fixed Bibliographic Record Sheet & PRISMA Decision
-            # -----------------------------------------------------------------
+            # Record inspector
             bl_omnisearch_inspector_ui(lang = lang)
           )
         ),
 
-        # =====================================================================
-        # STEP 4: ANALYTICAL READINESS MATRIX, EXPORTS & PRISMA-S METHODS REPORT
-        # =====================================================================
+        # Readiness summary and PRISMA-S export view
         shiny::div(
           id = "dwStepExport",
           class = "dw-step-view",

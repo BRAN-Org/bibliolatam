@@ -38,7 +38,7 @@ rather than confirming zero real-world citations.
 \item \bold{Keywords Plus (ID <- DE):} When \code{ID} (Keywords Plus) is absent,
 \code{as_bibliometrix()} mirrors \code{DE} (Author Keywords) into \code{ID}.
 This ensures that conceptual structure and co-word mapping functions in
-\code{bibliometrix} that query \code{ID} by default can operate seamlessly.
+\code{bibliometrix} that query \code{ID} by default work without extra conversion.
 \item \bold{Cited References (CR):} In regional repositories that do not provide
 structured citation lists, \code{CR} remains \code{NA} unless enriched via
 SciELO NLM/JATS XML parsing (\code{read_scielo_jats()} or

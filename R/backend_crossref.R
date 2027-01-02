@@ -1,6 +1,4 @@
-# ==============================================================================
 # Crossref REST API Backend (Shared by SciELO and SPELL)
-# ==============================================================================
 
 #' Query Crossref Works REST API with Field Pushdown and Optional Sub-queries
 #'

@@ -20,7 +20,7 @@
 #' export_biblioshiny(bdf, tmp)
 #' unlink(tmp)
 export_biblioshiny <- function(data, file) {
-  # valida caminho do arquivo primeiro (fail-fast)
+  # Validate output path first
   if (!is.character(file) || length(file) != 1L || !nzchar(trimws(file))) {
     stop("Caminho de arquivo invalido para salvar o .RData.", call. = FALSE)
   }
@@ -43,7 +43,7 @@ export_biblioshiny <- function(data, file) {
     file <- paste0(file, ".RData")
   }
 
-  # biblioshiny espera o objeto com nome 'M' ao dar load()
+  # Biblioshiny expects the loaded object to be named 'M'
   M <- data
   save(M, file = file)
 

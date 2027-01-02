@@ -1,9 +1,5 @@
-# ==============================================================================
-# Exported VuFind Search Connectors: BDTD, Oasisbr, and LA Referencia
-# ==============================================================================
-# Low-level HTTP transport and record parsing live in R/backend_vufind.R.
-# Endpoint URLs and field mappings live in R/search_registry.R.
-# ==============================================================================
+# Exported VuFind search functions (BDTD, Oasisbr, LA Referencia).
+# HTTP requests and parsing live in R/backend_vufind.R; URLs and field maps live in R/search_registry.R.
 
 #' Search and download records from BDTD (IBICT)
 #'

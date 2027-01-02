@@ -1,6 +1,4 @@
-/* ==========================================================================
-   bibliolatam Shell Controller (Theme, Root Zoom Stepper, Topbar Routing)
-   ========================================================================== */
+/* Shell controller: theme, text scale, and tab routing */
 
 $(document).ready(function() {
   // Restore saved light/dark theme

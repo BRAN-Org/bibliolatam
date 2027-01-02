@@ -42,14 +42,14 @@ normalize_single_author <- function(au_str) {
     if (!nzchar(a)) next
 
     if (grepl(",", a, fixed = TRUE)) {
-      # formato: 'Sobrenome, Nome Meio' ou 'Sobrenome, Nome Meio Filho'
+      # Format: 'Surname, First Middle' or 'Surname, First Middle Filho'
       parts <- unlist(strsplit(a, ",", fixed = TRUE))
       sobrenome <- toupper(trimws(parts[1]))
       restante <- if (length(parts) > 1) trimws(parts[2]) else ""
       prenomes <- unlist(strsplit(restante, "\\s+"))
       prenomes <- prenomes[nzchar(prenomes)]
 
-      # se o ultimo token dos prenomes for sufixo (ex: 'Batista, Jose Rodrigues Filho')
+      # If the last given-name token is a generational suffix (e.g., 'Batista, Jose Rodrigues Filho')
       if (length(prenomes) > 1 && tolower(prenomes[length(prenomes)]) %in% sufixos) {
         sobrenome <- paste(sobrenome, toupper(prenomes[length(prenomes)]))
         prenomes <- prenomes[-length(prenomes)]
@@ -61,7 +61,7 @@ normalize_single_author <- function(au_str) {
 
       norm_a <- if (nzchar(iniciais)) paste(sobrenome, toupper(iniciais)) else sobrenome
     } else {
-      # formato: 'Nome Meio Sobrenome'
+      # Format: 'First Middle Surname'
       tokens <- unlist(strsplit(a, "\\s+"))
       tokens <- tokens[nzchar(tokens)]
 
@@ -77,11 +77,11 @@ normalize_single_author <- function(au_str) {
           sobrenome <- toupper(paste(tokens[length(tokens) - 1L], tokens[length(tokens)]))
           prenomes <- tokens[1:(length(tokens) - 2L)]
         } else if (penult_tok %in% c("y", "e", "del") && length(tokens) >= 3L) {
-          # trata sobrenome composto com conectivo hispanico (ex: Jose Ortega y Gasset)
+          # Handle Hispanic compound surname with connector (e.g., Jose Ortega y Gasset)
           sobrenome <- toupper(paste(tokens[length(tokens) - 2L], tokens[length(tokens) - 1L], tokens[length(tokens)]))
           prenomes <- tokens[1:(length(tokens) - 3L)]
         } else if (antepenult_tok == "de" && penult_tok %in% c("la", "los", "las") && length(tokens) >= 4L) {
-          # trata sobrenome composto com locucao hispanica (ex: Maria Perez de la Hoz)
+          # Handle Hispanic compound surname with locution (e.g., Maria Perez de la Hoz)
           sobrenome <- toupper(paste(tokens[length(tokens) - 3L], tokens[length(tokens) - 2L], tokens[length(tokens) - 1L], tokens[length(tokens)]))
           prenomes <- tokens[1:(length(tokens) - 4L)]
         } else {

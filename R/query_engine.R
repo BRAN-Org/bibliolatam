@@ -1,6 +1,4 @@
-# ==============================================================================
-# Structured Boolean Query Engine, Lexicon Expansion & Backend Compilation
-# ==============================================================================
+# Structured Boolean Query Engine, Lexicon Expansion and Backend Compilation
 
 #' Curated Trilingual Scientific Lexicon (PT / ES / EN) for Instant Fallback
 #'

@@ -1,6 +1,4 @@
-# ==============================================================================
-# Omnisearch Server Submodule: Source Telemetry, Metrics Strip & Insights Charts
-# ==============================================================================
+# Omnisearch Server Submodule: Source Telemetry, Metrics Strip and Insights Charts
 
 #' Omnisearch Server Submodule: Source Telemetry, Metrics Strip & Insights Charts
 #'

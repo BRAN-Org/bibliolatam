@@ -541,7 +541,7 @@ oasisbrServer <- function(input, output, session, values = NULL) {
       }
 
       shiny::showNotification(
-        "Oasisbr collection loaded into Biblioshiny! Analysis menus are now unlocked.",
+        "Oasisbr collection loaded into Biblioshiny.",
         type = "message",
         duration = 6
       )

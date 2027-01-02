@@ -1,6 +1,4 @@
-# ==============================================================================
 # OpenAlex Works REST API Backend (Shared by Dialnet and TESEO)
-# ==============================================================================
 
 #' Reconstruct Plain Text Abstract from OpenAlex Inverted Index
 #'

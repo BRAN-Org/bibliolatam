@@ -5,7 +5,7 @@
 #' @noRd
 parse_redalyc_bibtex <- function(lines) {
   text <- paste(lines, collapse = "\n")
-  # Quebra por entradas @article, @book, etc.
+  # Split by @article, @book, etc. entries
   entry_splits <- strsplit(text, "\n@")[[1]]
   if (length(entry_splits) == 0L) return(data.frame())
 
@@ -18,7 +18,7 @@ parse_redalyc_bibtex <- function(lines) {
     doc_type <- toupper(trimws(gsub("^@", "", header_rest[1])))
     body <- paste(header_rest[-1], collapse = "{")
 
-    # Extrai campos campo = {valor} ou campo = "valor"
+    # Extract key = {value} or key = "value" fields
     field_matches <- gregexpr("(?i)([a-z_-]+)\\s*=\\s*[{|\"](.*?)[}|\"]\\s*[,\\n]", body, perl = TRUE)
     matches <- regmatches(body, field_matches)[[1]]
 
@@ -234,7 +234,7 @@ read_redalyc <- function(file, convert = TRUE) {
 
   first_chunk <- paste(utils::head(non_empty, 10), collapse = "\n")
 
-  # Detecta formato
+  # Detect input format
   if (grepl("^\\s*@[a-zA-Z]+\\s*\\{", first_chunk) || grepl("\\.bib$", file, ignore.case = TRUE)) {
     raw_df <- parse_redalyc_bibtex(raw_lines)
   } else if (grepl("^[A-Z0-9]{2}\\s*-", first_chunk) || grepl("\\.ris$", file, ignore.case = TRUE)) {
@@ -243,7 +243,7 @@ read_redalyc <- function(file, convert = TRUE) {
     # Tabular CSV with delimiter detection and UTF-8 validation
     sep <- detect_tabular_sep(non_empty[1L])
     raw_df <- bl_read_csv_utf8(file, sep = sep)
-    # Mapeia colunas comuns de forma deterministica multi-OS
+    # Map common column names consistently across OS locales
     cnames_clean <- bl_strip_accents_ascii(strip_utf8_bom(names(raw_df)))
     cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
@@ -272,17 +272,17 @@ read_redalyc <- function(file, convert = TRUE) {
     stop("Nenhum registro bibliografico identificado no arquivo Redalyc.", call. = FALSE)
   }
 
-  # Normaliza autores
+  # Normalize authors
   if ("AU" %in% names(raw_df)) {
     raw_df$AU <- vapply(raw_df$AU, normalize_authors, FUN.VALUE = character(1L), USE.NAMES = FALSE)
   }
 
-  # Limpa DOI
+  # Clean DOI
   if ("DI" %in% names(raw_df)) {
     raw_df$DI <- clean_doi(raw_df$DI)
   }
 
-  # Ano
+  # Extract publication year
   if ("PY" %in% names(raw_df)) {
     py_cand <- regmatches(raw_df$PY, regexpr("[12][0-9]{3}", raw_df$PY))
     raw_df$PY <- ifelse(nzchar(py_cand), py_cand, raw_df$PY)

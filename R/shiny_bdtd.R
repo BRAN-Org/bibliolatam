@@ -543,7 +543,7 @@ bdtdServer <- function(input, output, session, values = NULL) {
       }
 
       shiny::showNotification(
-        "BDTD collection loaded into Biblioshiny! Analysis menus are now unlocked.",
+        "BDTD collection loaded into Biblioshiny.",
         type = "message",
         duration = 6
       )

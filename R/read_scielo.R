@@ -34,12 +34,12 @@ read_scielo <- function(file, convert = TRUE) {
     stop("Nenhum registro encontrado no arquivo do SciELO.", call. = FALSE)
   }
 
-  # higieniza nomes de colunas de forma deterministica multi-OS
+  # Normalize column names consistently across OS locales
   cnames_raw <- strip_utf8_bom(names(raw_df))
   cnames_clean <- bl_strip_accents_ascii(cnames_raw)
   cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
-  # dicionario de sinonimos pt / es / en do portal scielo
+  # PT / ES / EN column aliases for SciELO exports
   mapa_tags <- list(
     TI = c("title", "titulo"),
     AU = c("authors", "autores", "author", "autor"),
@@ -65,7 +65,7 @@ read_scielo <- function(file, convert = TRUE) {
 
   out <- as.data.frame(res_list, stringsAsFactors = FALSE)
 
-  # valida colunas essenciais
+  # Check required columns
   req_cols <- c("AU", "TI", "SO", "PY")
   missing_req <- setdiff(req_cols, names(out))
   if (length(missing_req) > 0) {
@@ -78,7 +78,7 @@ read_scielo <- function(file, convert = TRUE) {
   # Normalize authors to WoS/bibliometrix format
   out$AU <- vapply(out$AU, normalize_authors, FUN.VALUE = character(1L), USE.NAMES = FALSE)
 
-  # sanitiza prefixo doi
+  # Strip DOI URL prefixes
   if ("DI" %in% names(out)) {
     out$DI <- gsub("^https?://(dx\\.)?doi\\.org/", "", out$DI, ignore.case = TRUE)
   }

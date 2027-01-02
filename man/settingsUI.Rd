@@ -14,7 +14,7 @@ A Shiny tag list (\code{shiny.tag.list}).
 }
 \description{
 Provides global network, API quota (Crossref Polite Pool / OpenAlex key), export defaults,
-live endpoint health checks, and R environment diagnostics styled with the BRAN editorial system.
+live endpoint health checks, and R environment diagnostics.
 }
 \examples{
 if (interactive()) {

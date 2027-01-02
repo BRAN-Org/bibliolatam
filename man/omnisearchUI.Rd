@@ -13,12 +13,9 @@ omnisearchUI(lang = "en")
 A Shiny tag list (\code{shiny.tag.list}) containing UI elements and controls for the Omnisearch panel.
 }
 \description{
-Renders the unified Ibero-American scientometric workbench styled after
-Datawrapper and Zotero: flush 3-pane master-detail architecture, 28px
-horizontal property controls, 1px cell-bordered \code{Check & Describe} data grid,
-keyboard-driven 3-state PRISMA screening (\code{Included} / \code{Maybe} / \code{Excluded}),
-ambiguous duplicate pair auditing, VOSviewer thesaurus editor, and PRISMA-S
-methodological reporting.
+Renders the three-pane Omnisearch interface (search sidebar, results table,
+and record inspector) with three-state screening, VOSviewer thesaurus
+generation, and CSV/RData/RIS/BibTeX/PRISMA-S exports.
 }
 \examples{
 if (interactive()) {

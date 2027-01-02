@@ -246,7 +246,7 @@ bibliolatamMergeServer <- function(input, output, session, values = NULL) {
   shiny::outputOptions(output, "bibliolatamMergeDataAvailable", suspendWhenHidden = FALSE)
 
   shiny::observeEvent(input$mergeRunAction, {
-    # 1. Obter df1
+    # Load first dataset (df1)
     df1 <- NULL
     if (identical(input$mergeSource1, "active")) {
       if (is.null(values$M) || !is.data.frame(values$M) || nrow(values$M) == 0) {
@@ -278,7 +278,7 @@ bibliolatamMergeServer <- function(input, output, session, values = NULL) {
       })
     }
 
-    # 2. Obter df2
+    # Load second dataset (df2)
     file2 <- input$mergeFile2
     if (is.null(file2)) {
       shiny::showModal(shiny::modalDialog(
@@ -445,7 +445,7 @@ bibliolatamMergeServer <- function(input, output, session, values = NULL) {
       }
 
       shiny::showNotification(
-        "Merged collection loaded into Biblioshiny! Analysis menus are now unlocked.",
+        "Merged collection loaded into Biblioshiny.",
         type = "message",
         duration = 6
       )

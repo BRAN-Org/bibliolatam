@@ -54,7 +54,7 @@ read_scielo_jats <- function(path, convert = TRUE) {
     stop("Nao foi possivel extrair registros validos dos arquivos XML.", call. = FALSE)
   }
 
-  # combina lista de records em data frame
+  # Combine parsed record list into a data frame
   all_cols <- unique(unlist(lapply(records, names)))
   df_list <- lapply(all_cols, function(col) {
     vapply(records, function(r) {
@@ -65,7 +65,7 @@ read_scielo_jats <- function(path, convert = TRUE) {
   names(df_list) <- all_cols
   out <- as.data.frame(df_list, stringsAsFactors = FALSE)
 
-  # valida colunas essenciais
+  # Check required columns
   req_cols <- c("AU", "TI", "SO", "PY")
   missing_req <- setdiff(req_cols, names(out))
   if (length(missing_req) > 0) {
@@ -91,7 +91,7 @@ extract_first_tag <- function(text, tag_name) {
   reg <- regmatches(text, m)[[1]]
   if (length(reg) >= 2) {
     clean_txt <- gsub("<[^>]+>", "", reg[2])
-    # decodifica entidades xml comuns
+    # Decode common XML entities
     clean_txt <- gsub("&amp;", "&", clean_txt, fixed = TRUE)
     clean_txt <- gsub("&lt;", "<", clean_txt, fixed = TRUE)
     clean_txt <- gsub("&gt;", ">", clean_txt, fixed = TRUE)
@@ -116,20 +116,20 @@ parse_single_scielo_jats <- function(file) {
   reg_front <- regmatches(xml_text, m_front)[[1]]
   front_text <- if (length(reg_front) >= 2) reg_front[2] else xml_text
 
-  # 1. Titulo (TI)
+  # Title (TI)
   ti <- extract_first_tag(front_text, "article-title")
   if (is.na(ti) || !nzchar(ti)) {
     ti <- extract_first_tag(front_text, "trans-title")
   }
 
-  # 2. Periodico (SO)
+  # Journal (SO)
   so <- extract_first_tag(front_text, "journal-title")
   if (is.na(so) || !nzchar(so)) {
     so <- extract_first_tag(front_text, "abbrev-journal-title")
   }
 
-  # 3. Ano (PY)
-  # Busca dentro de pub-date
+  # Year (PY)
+  # Search inside pub-date
   m_pub <- regexec("<pub-date\\b[^>]*>(.*?)</pub-date>", front_text, perl = TRUE)
   reg_pub <- regmatches(front_text, m_pub)[[1]]
   py <- NA_character_
@@ -140,7 +140,7 @@ parse_single_scielo_jats <- function(file) {
     py <- extract_first_tag(front_text, "year")
   }
 
-  # 4. Autores (AU)
+  # Authors (AU)
   # Extract author <contrib> elements, falling back to any <contrib>
   m_contrib <- gregexpr("<contrib\\b[^>]*contrib-type=[\"']author[\"'][^>]*>(.*?)</contrib>", front_text, perl = TRUE)
   contrib_matches <- regmatches(front_text, m_contrib)[[1]]
@@ -199,10 +199,10 @@ parse_single_scielo_jats <- function(file) {
     NA_character_
   }
 
-  # 5. Resumo (AB)
+  # Abstract (AB)
   ab <- extract_first_tag(front_text, "abstract")
 
-  # 6. Palavras-chave (DE)
+  # Keywords (DE)
   m_kwd <- gregexpr("<kwd\\b[^>]*>(.*?)</kwd>", front_text, perl = TRUE)
   kwd_matches <- regmatches(front_text, m_kwd)[[1]]
   de <- if (length(kwd_matches) > 0) {
@@ -216,7 +216,7 @@ parse_single_scielo_jats <- function(file) {
     NA_character_
   }
 
-  # 7. DOI (DI)
+  # DOI (DI)
   m_doi <- regexec("<article-id\\b[^>]*pub-id-type=[\"']doi[\"'][^>]*>(.*?)</article-id>", front_text, perl = TRUE)
   reg_doi <- regmatches(front_text, m_doi)[[1]]
   di <- if (length(reg_doi) >= 2) trimws(gsub("<[^>]+>", "", reg_doi[2])) else NA_character_
@@ -224,16 +224,16 @@ parse_single_scielo_jats <- function(file) {
     di <- gsub("^https?://(dx\\.)?doi\\.org/", "", di, ignore.case = TRUE)
   }
 
-  # 8. ISSN (SN)
+  # ISSN (SN)
   sn <- extract_first_tag(front_text, "issn")
 
-  # 9. Volume, Fasciculo, Paginas (VL, IS, BP, EP)
+  # Volume, issue, and pages (VL, IS, BP, EP)
   vl <- extract_first_tag(front_text, "volume")
   is <- extract_first_tag(front_text, "issue")
   bp <- extract_first_tag(front_text, "fpage")
   ep <- extract_first_tag(front_text, "lpage")
 
-  # 10. Afiliaes (C1)
+  # Affiliations (C1)
   m_aff <- gregexpr("<aff\\b[^>]*>(.*?)</aff>", front_text, perl = TRUE)
   aff_matches <- regmatches(front_text, m_aff)[[1]]
   c1 <- if (length(aff_matches) > 0) {
@@ -251,7 +251,7 @@ parse_single_scielo_jats <- function(file) {
     NA_character_
   }
 
-  # 11. Cited References (CR)
+  # Cited references (CR)
   m_ref <- gregexpr("<ref\\b[^>]*>(.*?)</ref>", xml_text, perl = TRUE)
   ref_matches <- regmatches(xml_text, m_ref)[[1]]
   cr_list <- character(0L)
@@ -267,7 +267,7 @@ parse_single_scielo_jats <- function(file) {
 
   cr <- if (length(cr_list) > 0) paste(cr_list, collapse = "; ") else NA_character_
 
-  # 14. Idioma (LA)
+  # Language (LA)
   m_lang <- regexec("<article\\b[^>]*\\b(?:xml:)?lang=[\"']([A-Za-z_-]+)[\"']", xml_text, perl = TRUE)
   reg_lang <- regmatches(xml_text, m_lang)[[1]]
   la_code <- if (length(reg_lang) >= 2) reg_lang[2] else NA_character_
@@ -311,29 +311,29 @@ null_or_empty_scielo <- function() {
 }
 
 parse_scielo_reference <- function(ref_text) {
-  # Verifica se tem element-citation
+  # Prefer structured <element-citation> when present
   if (grepl("<element-citation\\b", ref_text, ignore.case = TRUE)) {
-    # 1. Autor primeiro
+    # First author
     ref_author <- extract_first_tag(ref_text, "surname")
     ref_author <- if (!is.na(ref_author) && nzchar(ref_author)) toupper(ref_author) else ""
 
-    # 2. Ano
+    # Year
     ref_year <- extract_first_tag(ref_text, "year")
     ref_year <- if (!is.na(ref_year) && nzchar(ref_year)) ref_year else ""
 
-    # 3. Periodico / Fonte
+    # Journal / source
     ref_source <- extract_first_tag(ref_text, "source")
     ref_source <- if (!is.na(ref_source) && nzchar(ref_source)) toupper(ref_source) else ""
 
-    # 4. Volume
+    # Volume
     ref_vol <- extract_first_tag(ref_text, "volume")
     ref_vol <- if (!is.na(ref_vol) && nzchar(ref_vol)) paste0("V", ref_vol) else ""
 
-    # 5. Pagina
+    # Page
     ref_page <- extract_first_tag(ref_text, "fpage")
     ref_page <- if (!is.na(ref_page) && nzchar(ref_page)) paste0("P", ref_page) else ""
 
-    # 6. DOI
+    # DOI
     m_rdoi <- regexec("<pub-id\\b[^>]*pub-id-type=[\"']doi[\"'][^>]*>(.*?)</pub-id>", ref_text, perl = TRUE)
     reg_rdoi <- regmatches(ref_text, m_rdoi)[[1]]
     ref_doi <- if (length(reg_rdoi) >= 2) paste0("DOI: ", trimws(gsub("<[^>]+>", "", reg_rdoi[2]))) else ""
