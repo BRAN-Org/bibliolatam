@@ -117,7 +117,7 @@
   color: var(--text-faint);
 }
 
-/* Step 4 Subtabs (retained for PRISMA-S / R Script switcher) */
+/* PRISMA-S and R Script Subtabs */
 .dw-subtab-btn {
   height: 100%;
   border: none;
@@ -588,3 +588,330 @@ mark.hl,
   font-size: var(--bl-fs-xs);
 }
 
+
+/* Insights Panel, Readiness Matrix & Record Sheet Helpers */
+.bl-insights-grid {
+  padding: 18px 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.bl-insights-card {
+  border: 1px solid var(--border);
+  border-radius: var(--bl-r-lg);
+  background: var(--card);
+  padding: 16px 18px;
+}
+.bl-insights-card-wide {
+  grid-column: 1 / -1;
+}
+.bl-insights-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.bl-insights-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.bl-insights-title-mb {
+  margin-bottom: 14px;
+}
+.bl-insights-chart-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  overflow-x: auto;
+  padding-top: 4px;
+  min-height: 142px;
+}
+.bl-bar-row-src {
+  display: grid;
+  grid-template-columns: 108px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  margin-bottom: 10px;
+}
+.bl-bar-row-comp {
+  display: grid;
+  grid-template-columns: 138px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  margin-bottom: 10px;
+}
+.bl-bar-label-trunc {
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bl-bar-label-body {
+  color: var(--text-body);
+}
+.bl-bar-track {
+  height: 8px;
+  background: var(--surface-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bl-bar-stat {
+  font-family: var(--font-sans);
+  font-size: 0.77rem;
+  font-weight: 500;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bl-year-bar-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 26px;
+}
+.bl-year-bar-lbl {
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bl-year-bar-top {
+  margin-bottom: 3px;
+}
+.bl-year-bar-bot {
+  margin-top: 4px;
+}
+.bl-metric-sub {
+  color: var(--warn-accent);
+  font-size: 0.75rem;
+}
+.bl-metric-src {
+  font-family: var(--font-sans);
+  font-size: 0.80rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bl-step4-card {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.bl-step4-card-flat {
+  margin-bottom: 0;
+}
+.bl-step4-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+  display: flex;
+  justify-content: space-between;
+}
+.bl-step4-head-title {
+  font-size: 0.857rem;
+}
+.bl-step4-head-count {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.786rem;
+  font-weight: 500;
+  color: var(--dw-accent);
+}
+.bl-step4-td-fields {
+  font-family: var(--font-sans);
+  font-size: 0.786rem;
+  color: var(--text-muted);
+}
+.bl-step4-td-pct {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.bl-step4-export-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bl-step4-doc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 30px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+.bl-step4-doc-pre {
+  margin: 0;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.786rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  background: var(--card);
+  color: var(--text-primary);
+  border: none;
+}
+.bl-insp-empty {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.bl-insp-muted-it {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.bl-modal-ti {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 0;
+  color: var(--text-primary);
+}
+.bl-modal-meta {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.bl-modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.bl-modal-links a {
+  color: var(--dw-accent);
+}
+.bl-modal-abstract {
+  font-size: 1.02rem;
+  line-height: 1.72;
+  padding: 1rem;
+  margin-bottom: 12px;
+}
+.bl-modal-text {
+  font-size: 0.9rem;
+  color: var(--text-body);
+  line-height: 1.5;
+  margin-top: 0;
+}
+.bl-modal-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+.bl-thesaurus-hint {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
+.bl-thesaurus-ta {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.80rem;
+}
+.bl-footer-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.bl-footer-status-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bl-preview-header {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bl-canvas-bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bl-preview-toolbar {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.bl-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bl-toolbar-pager {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bl-toolbar-select {
+  margin: 0;
+}
+.bl-toolbar-search {
+  width: 12.8rem;
+}
+.bl-page-info {
+  font-family: var(--font-sans);
+  font-size: 0.80rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  margin: 0 6px;
+}
+.bl-table-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.bl-th-right {
+  text-align: right;
+}
+.bl-th-center {
+  text-align: center;
+}
+.bl-tag-accent {
+  color: var(--dw-accent);
+}
+.bl-hist-empty {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding: 4px 2px;
+}
+.bl-full-btn {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.bl-mb-12 {
+  margin-bottom: 12px;
+}
+.bl-m-0 {
+  margin: 0;
+}
+.bl-cursor-ptr {
+  margin: 0;
+  cursor: pointer;
+}

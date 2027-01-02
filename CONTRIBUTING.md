@@ -1,45 +1,24 @@
-# Guia de Contribuicao - bibliolatam
+# Como contribuir
 
-Obrigado pelo interesse em contribuir com o bibliolatam. Este pacote e mantido pela BRAN Org e segue diretrizes tecnicas e operacionais para garantir confiabilidade academica e codigo sustentavel.
+## Dados e compatibilidade
 
----
+- Não invente metadados ausentes na fonte original. Se o campo não existir no arquivo ou na API, deixe como `NA`.
+- Todo parser ou conversor deve devolver `c("bibliometrixDB", "data.frame")` com o atributo `dbsource` preenchido e passar nos testes de integração com `bibliometrix`.
 
-## 1. Principios de Integridade do Dado
+## Fluxo de Git
 
-1. **Inviolabilidade do Dado de Origem**:
-   - Parsers e conversores nunca devem inferir ou inventar metadados ausentes na fonte primaria.
-   - Campos inexistentes ou nao informados no arquivo de exportacao devem permanecer como `NA_character_` (ou `NA`).
-2. **Compatibilidade Rigida com bibliometrix**:
-   - Todo conversor deve produzir um objeto com classe `c("bibliometrixDB", "data.frame")` e preencher os atributos obrigatorios (`attr(df, "dbsource")`).
-   - A saida deve ser testada contra as funcoes do ecossistema bibliometrix (`biblioAnalysis`, `summary`, etc.).
+- `main`: reservada para releases estáveis enviadas ao CRAN. Não faça commits diretos.
+- `development`: branch de integração ativa. Todo PR deve apontar para `development`.
+- Branches de trabalho: crie a partir de `development` usando nomes curtos em kebab-case (`feat/...`, `fix/...`, `refactor/...`, `docs/...`).
+- Commits: use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`).
+- Abra um PR por vez usando `.github/PULL_REQUEST_TEMPLATE.md` e inclua testes em `tests/testthat/` para código novo ou correções.
 
----
-
-## 2. Fluxo de Trabalho Git
-
-Seguimos a politica padrao da BRAN Org:
-
-1. **Branches**:
-   - `main`: Branch de release e codigo estavel. Commits diretos sao bloqueados.
-   - `development`: Branch base de integracao ativa. Todo Pull Request deve ser direcionado para `development`.
-   - Feature branches: Devem ser criadas a partir de `development` no formato `feat/nome-da-feature` ou `fix/nome-do-bug`.
-2. **Commits**:
-   - Padrao Conventional Commits estrito (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`).
-   - Sem mensagens genericas ou artefatos de IA.
-3. **Pull Requests**:
-   - Devem utilizar o template padrao do repositorio.
-   - Devem incluir testes em `tests/testthat/` para qualquer novo parser ou correcao.
-   - Devem passar limpos no `R CMD check` antes de serem aprovados.
-
----
-
-## 3. Desenvolvimento Local e Testes
+## Rodando localmente
 
 ```r
-devtools::load_all()    # Carregar codigo em desenvolvimento
-devtools::document()    # Atualizar documentacao e NAMESPACE
-devtools::test()        # Rodar suite de testes unitarios
-devtools::check()       # Executar R CMD check completo
+devtools::load_all()
+devtools::document()
+devtools::test()
 ```
 
-Ao adicionar suporte a novos formatos de arquivos (RIS, BibTeX, CSV, XML), adicione um arquivo minimo representativo em `inst/extdata/` e crie o respectivo teste de integracao em `tests/testthat/`.
+Antes de abrir PR, valide com `R CMD check --as-cran --no-manual` (ou `devtools::check()`). Ao suportar um novo formato local (CSV, RIS, BibTeX, XML), coloque um arquivo de exemplo pequeno em `inst/extdata/` e cubra com teste.

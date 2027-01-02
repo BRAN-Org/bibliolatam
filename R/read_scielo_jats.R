@@ -84,7 +84,7 @@ read_scielo_jats <- function(path, convert = TRUE) {
   out
 }
 
-# Helper interno para extrair ns via regex resiliente sem dependncia externa pesada
+# Extract XML tag contents via regex without requiring heavy external parsers
 extract_first_tag <- function(text, tag_name) {
   pattern <- sprintf("<%s\\b[^>]*>(.*?)</%s>", tag_name, tag_name)
   m <- regexec(pattern, text, perl = TRUE)
@@ -111,7 +111,7 @@ parse_single_scielo_jats <- function(file) {
   if (!grepl("<article\\b", xml_text, ignore.case = TRUE)) {
     return(null_or_empty_scielo())
   }
-  # Isola n front para metadados do artigo
+  # Isolate <front> section for article metadata
   m_front <- regexec("<front\\b[^>]*>(.*?)</front>", xml_text, perl = TRUE)
   reg_front <- regmatches(xml_text, m_front)[[1]]
   front_text <- if (length(reg_front) >= 2) reg_front[2] else xml_text
@@ -141,7 +141,7 @@ parse_single_scielo_jats <- function(file) {
   }
 
   # 4. Autores (AU)
-  # Extrai contrib contrib-type="author" ou qualquer contrib se nao houver author
+  # Extract author <contrib> elements, falling back to any <contrib>
   m_contrib <- gregexpr("<contrib\\b[^>]*contrib-type=[\"']author[\"'][^>]*>(.*?)</contrib>", front_text, perl = TRUE)
   contrib_matches <- regmatches(front_text, m_contrib)[[1]]
   if (length(contrib_matches) == 0L || (length(contrib_matches) == 1L && !nzchar(contrib_matches[1]))) {
@@ -172,7 +172,7 @@ parse_single_scielo_jats <- function(file) {
     }
   }
 
-  # Se ainda nao achou autores, checa collab direto em contrib-group
+  # Fall back to <collab> inside <contrib-group> when no authors matched
   if (length(raw_authors) == 0L) {
     m_cg <- regexec("<contrib-group\\b[^>]*>(.*?)</contrib-group>", front_text, perl = TRUE)
     reg_cg <- regmatches(front_text, m_cg)[[1]]
@@ -343,7 +343,7 @@ parse_scielo_reference <- function(ref_text) {
     if (length(parts) > 0) return(paste(parts, collapse = ", "))
   }
 
-  # Fallback para mixed-citation
+  # Fall back to <mixed-citation>
   if (grepl("<mixed-citation\\b", ref_text, ignore.case = TRUE)) {
     raw_mixed <- extract_first_tag(ref_text, "mixed-citation")
     if (!is.na(raw_mixed) && nzchar(raw_mixed)) {

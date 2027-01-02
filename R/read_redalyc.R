@@ -28,7 +28,7 @@ parse_redalyc_bibtex <- function(lines) {
       if (length(kv) >= 3L) {
         key <- tolower(trimws(kv[2]))
         val <- trimws(kv[3])
-        # limpa quebras e chaves internas
+        # Strip internal newlines and braces
         val <- gsub("[{}]", "", val)
         val <- gsub("\\s+", " ", val)
         rec[[key]] <- val
@@ -240,7 +240,7 @@ read_redalyc <- function(file, convert = TRUE) {
   } else if (grepl("^[A-Z0-9]{2}\\s*-", first_chunk) || grepl("\\.ris$", file, ignore.case = TRUE)) {
     raw_df <- parse_redalyc_ris(raw_lines)
   } else {
-    # Formato tabular CSV com deteccao de separador e validacao UTF-8
+    # Tabular CSV with delimiter detection and UTF-8 validation
     sep <- detect_tabular_sep(non_empty[1L])
     raw_df <- bl_read_csv_utf8(file, sep = sep)
     # Mapeia colunas comuns de forma deterministica multi-OS

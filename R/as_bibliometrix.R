@@ -183,12 +183,12 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
   }
 
   if (nrow(df) == 0L) {
-    stop("df esta vazio, nada pra converter.", call. = FALSE)
+    stop("O argumento df esta vazio; nenhum registro para converter.", call. = FALSE)
   }
 
   dbsource <- match.arg(dbsource)
 
-  # campos minimos que toda base tem que ter pra nao bugar no summary/analise
+  # Minimal columns required by downstream bibliometrix functions
   req_cols <- c("AU", "TI", "SO", "PY")
   missing_req <- setdiff(req_cols, names(df))
   if (length(missing_req) > 0) {
@@ -198,13 +198,13 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
     )
   }
 
-  # tags padrao wos/scopus que o bibliometrix espera no convert2df
+  # Standard WoS/Scopus tags expected by bibliometrix::convert2df
   std_tags <- c(
     "AU", "TI", "SO", "PY", "DE", "ID", "AB", "C1", "RP",
     "CR", "TC", "DI", "DT", "SN", "LA", "UT", "DB"
   )
 
-  # se nao veio na base de origem, preenche NA sem inventar dado
+  # Fill missing source tags with NA
   for (tag in std_tags) {
     if (!tag %in% names(df)) {
       df[[tag]] <- NA_character_
@@ -216,7 +216,7 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
   df$TC <- suppressWarnings(as.numeric(as.character(df$TC)))
   df$TC[is.na(df$TC)] <- 0
 
-  # garante que colunas de texto nao fiquem como factor
+  # Keep text fields as character vectors
   char_tags <- c("AU", "TI", "SO", "DE", "ID", "AB", "C1", "RP", "CR", "DI", "DT", "SN", "LA", "UT")
   for (tag in char_tags) {
     if (tag %in% names(df) && is.factor(df[[tag]])) {
@@ -224,7 +224,7 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
     }
   }
 
-  # gera SR (Standard Reference) se ausente ou vazio, obrigatorio para cocMatrix e redes
+  # Generate SR (Standard Reference) required by cocMatrix and network builders
   if (!"SR" %in% names(df) || all(is.na(df$SR))) {
     first_author <- gsub(";.*$", "", df$AU)
     first_author <- trimws(first_author)
@@ -264,12 +264,12 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
     df$J9 <- substr(toupper(df$SO), 1, 29)
   }
 
-  # se ID (Keywords Plus) nao veio na base regional, espelha DE (Author Keywords) para compatibilidade com bibliometrix
+  # Mirror DE (Author Keywords) into ID (Keywords Plus) when ID is absent
   if ("DE" %in% names(df) && (all(is.na(df$ID)) || !any(nzchar(df$ID[!is.na(df$ID)])))) {
     df$ID <- df$DE
   }
 
-  # deriva AU_UN/AU1_UN/AU_CO/AU1_CO em caixa alta preservando C1 original para compatibilidade com bibliometrix
+  # Derive uppercase AU_UN/AU1_UN/AU_CO/AU1_CO while preserving original C1
   if ("C1" %in% names(df) && any(!is.na(df$C1) & nzchar(trimws(df$C1)))) {
     df$C1 <- ifelse(
       is.na(df$C1),

@@ -1,5 +1,5 @@
 ---
-title: "Introduction to bibliolatam: Latin American Bibliographic Data Parsers"
+title: "Introduction to bibliolatam"
 author: "Gabriel Gama"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
@@ -16,19 +16,13 @@ knitr::opts_chunk$set(
 )
 ```
 
-## 1. Overview
+## Overview
 
-`bibliolatam` is an R package designed to bridge Latin American and Iberian diamond open-access literature into mainstream bibliometric pipelines (`bibliometrix` and `biblioshiny`).
+`bibliolatam` reads local exports and queries public APIs from Latin American and Iberian open-access platforms (SciELO, Redalyc, SPELL, BDTD, Oasisbr, LA Referencia, Dialnet, and TESEO). It outputs `bibliometrixDB` data frames so regional records can be analyzed either with standard R tools or inside `bibliometrix` and `biblioshiny`.
 
-While major commercial bibliometric indexes (such as Web of Science and Scopus) under-represent regional scholarship, platforms like **SciELO**, **Redalyc**, **BDTD** (theses and dissertations), **Oasisbr**, and **LA Referencia** host millions of peer-reviewed articles and research outputs. `bibliolatam` provides robust parsers, author normalization engines, and API clients to adapt these heterogeneous outputs into canonical `bibliometrixDB` objects.
+## Author name normalization
 
----
-
-## 2. Author Name Normalization
-
-Latin American author naming patterns frequently include generational suffixes (*Junior*, *Filho*, *Neto*, *Sobrinho*) and compound particles (*da*, *de*, *do*, *del*, *van*). Traditional parsers often split these incorrectly.
-
-`normalize_authors()` standardizes names into the canonical `SOBRENOME INICIAIS` format while preserving suffixes:
+Brazilian and Hispanic author names often include generational suffixes (*Junior*, *Filho*, *Neto*, *Sobrinho*) and compound particles (*da*, *de*, *do*, *del*, *van*). `normalize_authors()` formats them as `SURNAME INITIALS` while keeping suffixes attached:
 
 ```{r setup}
 library(bibliolatam)
@@ -44,19 +38,19 @@ authors_vec <- c("Gama, Gabriel", "Antonio Carlos Neto", "Maria das Gracas Souza
 normalize_authors(authors_vec)
 ```
 
----
+## Reading local files
 
-## 3. Parsing Local Files
+Offline readers handle common export formats with delimiter and UTF-8/Latin-1 detection:
 
-`bibliolatam` includes dedicated offline parsers with automated delimiter and encoding detection:
+- `read_scielo()`: CSV/TSV exports from SciELO.
+- `read_scielo_jats()`: NLM/JATS XML articles, including cited references (`CR`).
+- `read_spell()`: CSV, TSV, RIS, and BibTeX exports from SPELL / ANPAD.
+- `read_bdtd()` / `read_oasisbr()`: CSV/TSV exports of Brazilian theses, dissertations, and repository records.
+- `read_dialnet()` / `read_teseo()`: RIS, BibTeX, CSV, and HTML exports from Dialnet and TESEO.
+- `read_redalyc()`: BibTeX, RIS, and CSV exports from Redalyc / AmeliCA.
+- `read_bibliolatam()`: auto-detects formats across mixed local files and merges them into one table.
 
-- `read_scielo()`: Tabular CSV/TSV exports from SciELO.
-- `read_scielo_jats()`: Full-text NLM/JATS XML articles, reconstructing cited references (`CR`).
-- `read_spell()`: Administration and accounting exports from SPELL / ANPAD.
-- `read_bdtd()` / `read_oasisbr()`: Brazilian theses, dissertations, and institutional repository records.
-- `read_redalyc()`: BibTeX, RIS, or CSV exports from Redalyc / AmeliCA.
-
-Example reading a bundled sample:
+Reading the bundled SciELO sample:
 
 ```{r parsing}
 sample_scielo <- system.file("extdata", "scielo_sample.csv", package = "bibliolatam")
@@ -66,11 +60,9 @@ if (nzchar(sample_scielo)) {
 }
 ```
 
----
+## The `bibliometrixDB` structure
 
-## 4. The `bibliometrixDB` Data Contract
-
-All converters enforce the `bibliometrixDB` class contract via `as_bibliometrix()`, ensuring full compatibility with `bibliometrix::biblioAnalysis()`:
+`as_bibliometrix()` checks required fields and assigns the `bibliometrixDB` class so output works with `bibliometrix::biblioAnalysis()` and network functions:
 
 ```{r convert}
 raw_df <- data.frame(
@@ -87,11 +79,9 @@ class(bdf)
 head(bdf$SR)
 ```
 
----
+## Merging and deduplication
 
-## 5. Merging & Deduplication
-
-When combining records from multiple regional platforms (e.g. SciELO and Oasisbr), `merge_bibliolatam()` resolves entities using DOI matching and Levenshtein title distance:
+When combining records from multiple sources (for example SciELO and Oasisbr), `merge_bibliolatam()` matches copies by DOI and Levenshtein title similarity:
 
 ```{r merge}
 df1 <- as_bibliometrix(raw_df[1, , drop = FALSE], dbsource = "scielo")
@@ -101,22 +91,18 @@ merged <- merge_bibliolatam(df1, df2, match_by = c("doi", "title"), verbose = FA
 nrow(merged)
 ```
 
----
+## Metadata conventions
 
-## 6. Methodological Transparency and Regional Conventions
+- `TC` (times cited): populated from upstream APIs when available (OpenAlex `cited_by_count` on Dialnet/TESEO; Crossref `is-referenced-by-count` on SciELO/SPELL). On sources without citation indexing (BDTD, Oasisbr, LA Referencia, local exports), `as_bibliometrix()` sets missing `TC` to `0` so `bibliometrix` routines do not fail on `NA`. That `0` means unindexed in that source, not zero citations.
+- `ID` (Keywords Plus): copies author keywords (`DE`) when Keywords Plus is absent so conceptual-structure functions in `bibliometrix` run without extra preprocessing.
+- `CR` (cited references): extracted from SciELO NLM/JATS XML and mapped from OpenAlex work IDs on Dialnet/TESEO. Aggregators and thesis catalogs without structured reference lists stay `NA`.
+- Deduplication guardrails: `merge_bibliolatam()` blocks title-based merges when records have conflicting valid DOIs, incompatible document types (thesis vs. article), differing part/volume numbers, unambiguous PT vs. ES language mismatches, or incompatible author surnames.
 
-To ensure reproducible scientometric workflows and seamless downstream compatibility with `{bibliometrix}`, `bibliolatam` adopts explicit methodological conventions:
+For the full field-by-source table and fusion priority order, see `vignette("field-mapping-and-audit", package = "bibliolatam")`.
 
-- **Times Cited (`TC = 0`):** In regional repositories without global citation indexing (such as BDTD, Oasisbr, LA Referencia, and SPELL), citation counts are absent. `as_bibliometrix()` imputes `0` for missing `TC` values because `{bibliometrix}` calculation routines fail on `NA` or non-numeric values. This indicates that citations are *not indexed in that source*, rather than confirming zero real-world citations.
-- **Keywords Plus (`ID <- DE`):** In platforms where Keywords Plus is not provided, `as_bibliometrix()` mirrors Author Keywords (`DE`) into `ID` so that conceptual structure algorithms in `{bibliometrix}` can function without manual intervention.
-- **Cited References (`CR`):** For co-citation and bibliographic coupling analyses, structured cited references are extracted from SciELO NLM/JATS XML. In aggregators and thesis catalogs lacking structured references, `CR` remains `NA`.
-- **Entity Resolution Guardrails:** `merge_bibliolatam()` enforces deterministic guardrails, preventing false merges when records have conflicting valid DOIs, incompatible document types (thesis vs. journal article), differing series/volume tokens, or incompatible author surnames.
+## Shiny interface
 
----
-
-## 7. Standalone Interactive Application
-
-`bibliolatam` provides a complete standalone Shiny web interface integrating all search, download, parsing, and merging capabilities:
+`run_app()` opens the interactive workbench without requiring `bibliometrix`:
 
 ```{r app, eval=FALSE}
 if (interactive()) {
@@ -124,20 +110,15 @@ if (interactive()) {
 }
 ```
 
----
-
-## 8. Citation
-
-If you use `bibliolatam` in your research, please cite:
+## Citation
 
 ```bibtex
 @manual{bibliolatam2026,
   title  = {bibliolatam: Latin American Bibliographic Data Parsers for 'bibliometrix'},
   author = {Gama, Gabriel and {BRAN Org}},
   year   = {2026},
-  note   = {R package version 1.0.0},
+  note   = {R package version 1.1.1},
   url    = {https://github.com/BRAN-Org/bibliolatam},
   doi    = {10.5281/zenodo.23623700}
 }
 ```
-

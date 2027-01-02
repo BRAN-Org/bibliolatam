@@ -427,7 +427,6 @@ parse_ris_lines <- function(lines, default_source = "UNKNOWN") {
 
   if (length(records) == 0L) return(data.frame())
 
-  n <- length(records)
   pick <- function(field, default = NA_character_) {
     vapply(records, function(r) {
       val <- r[[field]]

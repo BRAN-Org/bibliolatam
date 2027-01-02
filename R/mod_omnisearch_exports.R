@@ -35,7 +35,7 @@ mod_omnisearch_exports_server <- function(ctx) {
       size = "l",
       easyClose = TRUE,
       shiny::tags$pre(
-        style = "background:var(--surface-soft);color:var(--text-primary);border:1px solid var(--border);padding:12px;border-radius:8px;font-family:var(--font-mono);font-size:0.821rem;overflow-x:auto;",
+        class = "bl-code-pre",
         build_reproducible_r_code()
       ),
       footer = shiny::modalButton("Fechar")
@@ -52,14 +52,14 @@ mod_omnisearch_exports_server <- function(ctx) {
       size = "m",
       easyClose = TRUE,
       shiny::p(
-        style = "font-size:0.86rem;color:var(--text-muted);margin:0 0 8px;",
+        class = "bl-thesaurus-hint",
         "Padronize variantes de palavras-chave (DE/ID) ou peri\u00f3dicos (SO) no formato: termo original ; termo padronizado"
       ),
       shiny::tags$textarea(
         id = "omniThesaurusInput",
         rows = "6",
         class = "form-control",
-        style = "width:100%;font-family:var(--font-mono);font-size:0.80rem;",
+        class = "bl-thesaurus-ta",
         omni_thesaurus_text()
       ),
       footer = shiny::tagList(
@@ -168,11 +168,11 @@ mod_omnisearch_exports_server <- function(ctx) {
     shiny::div(
       # Readiness Matrix
       shiny::div(
-        style = "border:1px solid var(--border);background:var(--card);border-radius:10px;overflow:hidden;margin-bottom:16px;",
+        class = "bl-step4-card",
         shiny::div(
-          style = "padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-soft);display:flex;justify-content:space-between;",
-          shiny::strong("Matriz de Prontid\u00e3o Anal\u00edtica (Bibliometrix & VOSviewer)", style = "font-size:0.857rem;"),
-          shiny::span(sprintf("%d estudos inclu\u00eddos", n_inc), style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:0.786rem;font-weight:500;color:var(--dw-accent);")
+          class = "bl-step4-head",
+          shiny::strong("Matriz de Prontid\u00e3o Anal\u00edtica (Bibliometrix & VOSviewer)", class = "bl-step4-head-title"),
+          shiny::span(sprintf("%d estudos inclu\u00eddos", n_inc), class = "bl-step4-head-count")
         ),
         shiny::tags$table(
           class = "dw-grid-table",
@@ -187,20 +187,20 @@ mod_omnisearch_exports_server <- function(ctx) {
           shiny::tags$tbody(
             shiny::tags$tr(
               shiny::tags$td("Produ\u00e7\u00e3o anual, Autoria, Lotka & Bradford"),
-              shiny::tags$td(style = "font-family:var(--font-sans);font-size:0.786rem;color:var(--text-muted);", "AU, PY, SO"),
-              shiny::tags$td(style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-weight:500;", sprintf("%d%%", p_au)),
+              shiny::tags$td(class = "bl-step4-td-fields", "AU, PY, SO"),
+              shiny::tags$td(class = "bl-step4-td-pct", sprintf("%d%%", p_au)),
               shiny::tags$td(if (n_inc > 0L) "Pronto para execu\u00e7\u00e3o" else "Aguardando coleta")
             ),
             shiny::tags$tr(
               shiny::tags$td("Co-ocorr\u00eancia lexical & Mapa Tem\u00e1tico"),
-              shiny::tags$td(style = "font-family:var(--font-sans);font-size:0.786rem;color:var(--text-muted);", "DE, ID, AB"),
-              shiny::tags$td(style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-weight:500;", sprintf("%d%%", p_de)),
+              shiny::tags$td(class = "bl-step4-td-fields", "DE, ID, AB"),
+              shiny::tags$td(class = "bl-step4-td-pct", sprintf("%d%%", p_de)),
               shiny::tags$td(if (p_de >= 60L) "Cobertura adequada" else "Cobertura baixa de descritores/resumos")
             ),
             shiny::tags$tr(
               shiny::tags$td("Co-cita\u00e7\u00e3o & Acoplamento Bibliogr\u00e1fico"),
-              shiny::tags$td(style = "font-family:var(--font-sans);font-size:0.786rem;color:var(--text-muted);", "CR (Cited Refs)"),
-              shiny::tags$td(style = "font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-weight:500;", sprintf("%d%%", p_cr)),
+              shiny::tags$td(class = "bl-step4-td-fields", "CR (Cited Refs)"),
+              shiny::tags$td(class = "bl-step4-td-pct", sprintf("%d%%", p_cr)),
               shiny::tags$td(if (p_cr >= 50L) "Pronto para redes de cita\u00e7\u00e3o" else "Ative 'Refs. JATS (CR)' em Configurar bases para enriquecer artigos SciELO")
             )
           )
@@ -213,9 +213,9 @@ mod_omnisearch_exports_server <- function(ctx) {
           shiny::div(
             class = "dw-box",
             shiny::div(class = "dw-sec-head", shiny::h4("Pacotes de Sa\u00edda", class = "dw-sec-title")),
-            shiny::actionButton("omniStep4LoadBtn", sprintf("Carregar no Biblioshiny (%d obras)", n_inc), class = "btn-primary-clean", style = "width:100%;margin-bottom:8px;", onclick = "$('#omniReloadBiblioshinyBtn').click();"),
+            shiny::actionButton("omniStep4LoadBtn", sprintf("Carregar no Biblioshiny (%d obras)", n_inc), class = "btn-primary-clean bl-full-btn", onclick = "$('#omniReloadBiblioshinyBtn').click();"),
             shiny::div(
-              style = "display:grid;grid-template-columns:1fr 1fr;gap:6px;",
+              class = "bl-step4-export-grid",
               shiny::tags$button(type = "button", class = "btn-subtle", onclick = "document.getElementById('omniDownloadRData').click();", "Bibliometrix (.RData)"),
               shiny::tags$button(type = "button", class = "btn-subtle", onclick = "document.getElementById('omniDownloadCSV').click();", "Planilha (.CSV)"),
               shiny::tags$button(type = "button", class = "btn-subtle", onclick = "document.getElementById('omniDownloadRIS').click();", "Zotero / Rayyan (.RIS)"),
@@ -228,9 +228,9 @@ mod_omnisearch_exports_server <- function(ctx) {
         shiny::column(
           width = 7,
           shiny::div(
-            style = "border:1px solid var(--border);background:var(--card);border-radius:10px;overflow:hidden;",
+            class = "bl-step4-card bl-step4-card-flat",
             shiny::div(
-              style = "display:grid;grid-template-columns:1fr 1fr;height:30px;border-bottom:1px solid var(--border);background:var(--surface-soft);",
+              class = "bl-step4-doc-tabs",
               shiny::tags$button(
                 type = "button",
                 class = if (identical(doc_tab, "prisma")) "dw-subtab-btn active" else "dw-subtab-btn",
@@ -245,7 +245,7 @@ mod_omnisearch_exports_server <- function(ctx) {
               )
             ),
             shiny::tags$pre(
-              style = "margin:0;padding:12px;font-family:var(--font-mono);font-size:0.786rem;line-height:1.5;overflow-x:auto;white-space:pre-wrap;background:var(--card);color:var(--text-primary);border:none;",
+              class = "bl-step4-doc-pre",
               doc_text
             )
           )
@@ -277,16 +277,16 @@ mod_omnisearch_exports_server <- function(ctx) {
     shiny::div(
       class = "bl-footer-bar",
       shiny::div(
-        style = "display:flex;align-items:center;gap:10px;min-width:0;",
+        class = "bl-footer-status",
         shiny::span(
           class = "dw-mono-tag",
-          style = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;",
+          class = "bl-footer-status-txt",
           sprintf("%d inclu\u00eddos%s \u00b7 %s", n_inc, if (n_exc > 0L) sprintf(" \u00b7 %d exclu\u00eddos", n_exc) else "", ses_tag)
         )
       ),
       shiny::div(
         class = "bl-menu-wrap",
-        # Hidden canonical Shiny download/action controls (preserves handlers & test contracts)
+        # Hidden Shiny download and action triggers bound to menu items
         shiny::div(
           class = "sr-only-shiny",
           shiny::downloadButton("omniDownloadCSV", label = bl_i18n("download_csv", lang)),

@@ -243,7 +243,6 @@ importHubServer <- function(input, output, session, values = NULL, settings = NU
     if (is.null(sm)) return(NULL)
     inc <- hub_included()
     n_inc <- if (!is.null(inc)) nrow(inc) else 0L
-    n_excl <- length(hub_excluded_ids())
 
     file_pills <- if (is.data.frame(sm$files)) {
       lapply(seq_len(nrow(sm$files)), function(i) {

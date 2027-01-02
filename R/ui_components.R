@@ -33,7 +33,7 @@ bl_switch <- function(inputId, label_node, value = FALSE) {
   )
 }
 
-#' Borderless Pastel Status Badge (Reference Image 4 Style)
+#' Status Badge Component
 #'
 #' @param text Character scalar badge text.
 #' @param tone Character tone: `"neutral"`, `"info"`, `"success"`, `"warn"`, `"danger"`.
@@ -51,7 +51,7 @@ bl_badge <- function(text,
   shiny::tags$span(class = cls, ico_node, shiny::tags$span(text))
 }
 
-#' Pulsing Shimmer Skeleton Table Overlay (Reference Image 3 Style)
+#' Skeleton Loading Table Overlay
 #'
 #' Rendered inside `.dw-table-viewport` and revealed only while a live search
 #' request is running so the workspace feels calm and responsive.

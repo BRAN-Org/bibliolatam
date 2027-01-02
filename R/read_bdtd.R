@@ -19,7 +19,7 @@ read_bdtd <- function(file, convert = TRUE) {
     stop("Arquivo nao encontrado ou caminho invalido.", call. = FALSE)
   }
 
-  # detecta separador olhando a primeira linha nao vazia (com validacao UTF-8 estrita)
+  # Detect delimiter from the first non-empty line (strict UTF-8 check)
   primeira_linha <- bl_read_lines_utf8(file, n = 5L)
   primeira_linha <- primeira_linha[nzchar(trimws(primeira_linha))][1]
   if (is.na(primeira_linha) || !nzchar(primeira_linha)) {
@@ -34,7 +34,7 @@ read_bdtd <- function(file, convert = TRUE) {
     stop("Nenhum registro encontrado no arquivo da BDTD/Oasisbr.", call. = FALSE)
   }
 
-  # normaliza nomes de colunas para caixa baixa e sem acentos (deterministico multi-OS)
+  # Normalize column names to lowercase ASCII
   cnames_raw <- strip_utf8_bom(names(raw_df))
   cnames_clean <- bl_strip_accents_ascii(cnames_raw)
   cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
@@ -71,7 +71,7 @@ read_bdtd <- function(file, convert = TRUE) {
     stop("Nao foi possivel identificar as colunas obrigatorias (Titulo, Autores) da BDTD/Oasisbr.", call. = FALSE)
   }
 
-  # constroi SO (Source) a partir de Instituicao e Programa se SO nao existir
+  # Build SO from institution and program when SO is missing
   if (!"SO" %in% names(out)) {
     has_inst <- "INST" %in% names(out)
     has_prog <- "PROG" %in% names(out)
@@ -88,11 +88,11 @@ read_bdtd <- function(file, convert = TRUE) {
     }
   }
 
-  # limpa colunas auxiliares INST e PROG
+  # Drop auxiliary INST and PROG columns
   out$INST <- NULL
   out$PROG <- NULL
 
-  # ano de publicacao/defesa: extrai 4 digitos
+  # Extract 4-digit publication/defense year
   if ("PY" %in% names(out)) {
     year_match <- regmatches(out$PY, regexpr("[12][0-9]{3}", out$PY))
     out$PY <- ifelse(nzchar(year_match), year_match, out$PY)
@@ -100,10 +100,10 @@ read_bdtd <- function(file, convert = TRUE) {
     out$PY <- NA_character_
   }
 
-  # normaliza autores
+  # Normalize authors
   out$AU <- vapply(out$AU, normalize_authors, FUN.VALUE = character(1L), USE.NAMES = FALSE)
 
-  # normaliza orientador (RP) se presente
+  # Normalize advisor (RP) when present
   if ("RP" %in% names(out)) {
     out$RP <- vapply(out$RP, normalize_authors, FUN.VALUE = character(1L), USE.NAMES = FALSE)
   }
@@ -120,7 +120,7 @@ read_bdtd <- function(file, convert = TRUE) {
     out$DT <- "THESIS"
   }
 
-  # padroniza idioma (LA)
+  # Standardize language (LA)
   if ("LA" %in% names(out)) {
     la_raw <- tolower(trimws(out$LA))
     out$LA <- ifelse(
@@ -132,12 +132,12 @@ read_bdtd <- function(file, convert = TRUE) {
     )
   }
 
-  # limpa DOI se houver
+  # Clean DOI when present
   if ("DI" %in% names(out)) {
     out$DI <- gsub("^https?://(dx\\.)?doi\\.org/", "", out$DI, ignore.case = TRUE)
   }
 
-  # se tem URI e nao tem UT, preenche UT como identificador unico
+  # Copy URI into UT when UT is missing
   if ("URI" %in% names(out) && (!"UT" %in% names(out) || all(is.na(out$UT)))) {
     out$UT <- out$URI
   }

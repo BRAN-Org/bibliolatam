@@ -155,7 +155,7 @@ resolve_scielo_xml_url <- function(id) {
     }
     start_url <- id_https
   } else if (grepl("^10\\.", id_clean)) {
-    # Resolve DOI via doi.org com redirect = FALSE para capturar e forcar HTTPS no SciELO
+    # Resolve DOI without auto-redirect so SciELO URLs are forced to HTTPS
     doi_url <- paste0("https://doi.org/", id_clean)
     h_doi <- get_headers_with_retry(doi_url, redirect = FALSE)
     start_url <- NULL

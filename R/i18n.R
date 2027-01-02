@@ -352,9 +352,9 @@ BL_I18N_DICT <- list(
     es = "<strong>Redalyc:</strong> lectura de archivos locales exportados del portal (BibTeX, RIS y CSV)."
   ),
   info_tc_method_note = list(
-    en = "<em>Note on citations (<code>TC</code>):</em> thesis and repository sources (BDTD, Oasisbr, LA Referencia, SPELL) do not supply citation counts; there <code>TC</code> is set to <code>0</code> only to satisfy <code>bibliometrix</code> (it means not indexed in that source, not zero real citations). Records from OpenAlex (Dialnet/TESEO) carry the citation count reported there.",
-    pt = "<em>Nota sobre cita\u00e7\u00f5es (<code>TC</code>):</em> bases de teses e reposit\u00f3rios (BDTD, Oasisbr, LA Referencia, SPELL) n\u00e3o fornecem contagem de cita\u00e7\u00f5es; nesses casos <code>TC</code> recebe <code>0</code> apenas por exig\u00eancia estrutural do <code>bibliometrix</code> (significa \"n\u00e3o indexado na fonte\", n\u00e3o zero cita\u00e7\u00f5es reais). J\u00e1 registros vindos via OpenAlex (Dialnet/TESEO) trazem a contagem registrada l\u00e1.",
-    es = "<em>Nota sobre citas (<code>TC</code>):</em> las bases de tesis y repositorios (BDTD, Oasisbr, LA Referencia, SPELL) no ofrecen conteo de citas; en esos casos <code>TC</code> recibe <code>0</code> solo por requisito estructural de <code>bibliometrix</code> (significa no indexado en la fuente, no cero citas reales). Los registros de OpenAlex (Dialnet/TESEO) traen el conteo registrado all\u00ed."
+    en = "<em>Note on citations (<code>TC</code>):</em> OpenAlex (Dialnet/TESEO) and Crossref (SciELO/SPELL) provide citation counts when available. Thesis and repository sources without citation indexing (BDTD, Oasisbr, LA Referencia, local exports) get <code>TC = 0</code> only because <code>bibliometrix</code> expects numeric values (it means not indexed in that source, not zero citations).",
+    pt = "<em>Nota sobre cita\u00e7\u00f5es (<code>TC</code>):</em> OpenAlex (Dialnet/TESEO) e Crossref (SciELO/SPELL) trazem contagem de cita\u00e7\u00f5es quando dispon\u00edvel. Bases de teses e reposit\u00f3rios sem \u00edndice de cita\u00e7\u00f5es (BDTD, Oasisbr, LA Referencia e exporta\u00e7\u00f5es locais) recebem <code>TC = 0</code> apenas porque o <code>bibliometrix</code> exige valor num\u00e9rico (n\u00e3o indexado na fonte, n\u00e3o zero cita\u00e7\u00f5es).",
+    es = "<em>Nota sobre citas (<code>TC</code>):</em> OpenAlex (Dialnet/TESEO) y Crossref (SciELO/SPELL) devuelven conteo de citas cuando est\u00e1 disponible. Las bases de tesis y repositorios sin \u00edndice de citas (BDTD, Oasisbr, LA Referencia y exportaciones locales) reciben <code>TC = 0</code> solo porque <code>bibliometrix</code> exige valores num\u00e9ricos (no indexado en la fuente, no cero citas)."
   ),
   info_repos_title = list(
     en = "Sources covered",
@@ -363,34 +363,34 @@ BL_I18N_DICT <- list(
   ),
   info_badge_active = list(en = "ACTIVE", pt = "ATIVO", es = "ACTIVO"),
   info_scielo_desc = list(
-    en = "Scientific Electronic Library Online. Multidisciplinary diamond OA network across 16 countries. Full NLM/JATS XML parsing with cited references (CR) extraction and direct DOI/PID download engine.",
-    pt = "Scientific Electronic Library Online. Rede multidisciplinar de acesso aberto diamante presente em 16 paises. Processamento completo de XML NLM/JATS com extracao de referencias citadas (CR) e mecanismo de download direto por DOI/PID.",
-    es = "Scientific Electronic Library Online. Red multidisciplinar de acceso abierto diamante en 16 paises. Procesamiento completo de XML NLM/JATS con extraccion de referencias citadas (CR) y motor de descarga directa por DOI/PID."
+    en = "Scientific Electronic Library Online. Open-access journal network across Latin America, the Caribbean, Spain, and Portugal. Supports CSV and NLM/JATS XML with cited references (CR).",
+    pt = "Scientific Electronic Library Online. Rede de peri\u00f3dicos em acesso aberto na Am\u00e9rica Latina, Caribe, Espanha e Portugal. L\u00ea CSV e XML NLM/JATS com refer\u00eancias citadas (CR).",
+    es = "Scientific Electronic Library Online. Red de revistas de acceso abierto en Am\u00e9rica Latina, el Caribe, Espa\u00f1a y Portugal. Lee CSV y XML NLM/JATS con referencias citadas (CR)."
   ),
   info_bdtd_desc = list(
-    en = "Brazilian Digital Library of Theses and Dissertations (IBICT). Online API search and tabular parsing for theses (Doutorado) and dissertations (Mestrado), graduate programs, and advisor mapping.",
-    pt = "Biblioteca Digital Brasileira de Teses e Dissertacoes (IBICT). Busca online via API e analise tabular de teses (Doutorado) e dissertacoes (Mestrado), programas de pos-graduacao e mapeamento de orientadores.",
-    es = "Biblioteca Digital Brasilena de Tesis y Disertaciones (IBICT). Busqueda en linea por API y analisis tabular de tesis (Doctorado) y disertaciones (Maestria), programas de posgrado y mapeo de asesores."
+    en = "Brazilian Digital Library of Theses and Dissertations (IBICT). VuFind API search and CSV/TSV reading with graduate program names and advisor mapping (RP).",
+    pt = "Biblioteca Digital Brasileira de Teses e Disserta\u00e7\u00f5es (IBICT). Busca via API VuFind e leitura de CSV/TSV com programas de p\u00f3s-gradua\u00e7\u00e3o e orientadores (RP).",
+    es = "Biblioteca Digital Brasile\u00f1a de Tesis y Disertaciones (IBICT). B\u00fasqueda v\u00eda API VuFind y lectura de CSV/TSV con programas de posgrado y directores (RP)."
   ),
   info_oasisbr_desc = list(
-    en = "Brazilian Open Access Portal (IBICT). Online search and tabular parsing for multidisciplinary production: articles, theses, books, and conference proceedings across institutional repositories.",
-    pt = "Portal Brasileiro de Publicacoes Cientificas em Acesso Aberto (IBICT). Busca online e analise tabular de producao multidisciplinar: artigos, teses, livros e anais em repositorios institucionais.",
-    es = "Portal Brasileno de Publicaciones Cientificas en Acceso Abierto (IBICT). Busqueda en linea y analisis tabular de produccion multidisciplinaria: articulos, tesis, libros y memorias en repositorios institucionales."
+    en = "Brazilian Open Access Portal (IBICT). VuFind API search and CSV/TSV reading across institutional repositories (articles, theses, books, proceedings).",
+    pt = "Portal Brasileiro de Publica\u00e7\u00f5es Cient\u00edficas em Acesso Aberto (IBICT). Busca via API VuFind e leitura de CSV/TSV em reposit\u00f3rios institucionais (artigos, teses, livros e anais).",
+    es = "Portal Brasile\u00f1o de Publicaciones Cient\u00edficas en Acceso Abierto (IBICT). B\u00fasqueda v\u00eda API VuFind y lectura de CSV/TSV en repositorios institucionales (art\u00edculos, tesis, libros y actas)."
   ),
   info_spell_desc = list(
-    en = "Scientific Periodicals Electronic Library. Specialized index by ANPAD for Business Administration, Accounting, Economics, and Public Management.",
-    pt = "Scientific Periodicals Electronic Library. Indice especializado da ANPAD para Administracao, Contabilidade, Economia e Gestao Publica.",
-    es = "Scientific Periodicals Electronic Library. Indice especializado de ANPAD para Administracion, Contabilidad, Economia y Gestion Publica."
+    en = "Scientific Periodicals Electronic Library (ANPAD). Index for Business Administration, Accounting, Economics, and Public Management.",
+    pt = "Scientific Periodicals Electronic Library (ANPAD). \u00cdndice de Administra\u00e7\u00e3o, Contabilidade, Economia e Gest\u00e3o P\u00fablica.",
+    es = "Scientific Periodicals Electronic Library (ANPAD). \u00cdndice de Administraci\u00f3n, Contabilidad, Econom\u00eda y Gesti\u00f3n P\u00fablica."
   ),
   info_redalyc_desc = list(
-    en = "Network of Scientific Journals from Latin America and the Caribbean, Spain and Portugal (UAEMex). Parses BibTeX, RIS, and CSV formats with Hispanic compound author name resolution.",
-    pt = "Rede de Periodicos Cientificos da America Latina e Caribe, Espanha e Portugal (UAEMex). Analise de formatos BibTeX, RIS e CSV com resolucao de sobrenomes compostos hispanicos.",
-    es = "Red de Revistas Cientificas de America Latina y el Caribe, Espana y Portugal (UAEMex). Analisis de formatos BibTeX, RIS y CSV con resolucion de apellidos compuestos hispanos."
+    en = "Network of Scientific Journals from Latin America and the Caribbean, Spain and Portugal (UAEMex). Reads local BibTeX, RIS, and CSV exports.",
+    pt = "Rede de Peri\u00f3dicos Cient\u00edficos da Am\u00e9rica Latina e Caribe, Espanha e Portugal (UAEMex). L\u00ea exporta\u00e7\u00f5es locais em BibTeX, RIS e CSV.",
+    es = "Red de Revistas Cient\u00edficas de Am\u00e9rica Latina y el Caribe, Espa\u00f1a y Portugal (UAEMex). Lee exportaciones locales en BibTeX, RIS y CSV."
   ),
   info_lareferencia_desc = list(
-    en = "Federated Network of Institutional Repositories of Scientific Publications. Continental aggregator connecting university research outputs from 12 Latin American nations with live VuFind API integration.",
-    pt = "Rede Federada de Repositorios Institucionais de Publicacoes Cientificas. Agregador continental integrando a producao cientifica universitaria de 12 paises latino-americanos via API VuFind.",
-    es = "Red Federada de Repositorios Institucionales de Publicaciones Cientificas. Agregador continental que integra la produccion cientifica universitaria de 12 paises latinoamericanos mediante API VuFind."
+    en = "Federated Network of Institutional Repositories. Connects university repositories from 12 countries via the VuFind REST v1 API.",
+    pt = "Rede Federada de Reposit\u00f3rios Institucionais. Conecta reposit\u00f3rios universit\u00e1rios de 12 pa\u00edses via API REST VuFind v1.",
+    es = "Red Federada de Repositorios Institucionales. Conecta repositorios universitarios de 12 pa\u00edses mediante la API REST VuFind v1."
   ),
   info_omnisearch_box_title = list(
     en = "Omnisearch (7 online sources)",
@@ -403,59 +403,59 @@ BL_I18N_DICT <- list(
     es = "Pantalla \u00fanica de b\u00fasqueda cubriendo SciELO, SPELL, Dialnet, BDTD, TESEO, Oasisbr y LA Referencia con filtros booleanos, expansi\u00f3n opcional PT/ES/EN, deduplicaci\u00f3n autom\u00e1tica, cribado y exportaciones."
   ),
   info_gov_title = list(
-    en = "Principles & Governance",
-    pt = "Principios e Governanca",
-    es = "Principios y Gobernanza"
+    en = "Project info & licensing",
+    pt = "Informa\u00e7\u00f5es do projeto e licen\u00e7a",
+    es = "Informaci\u00f3n del proyecto y licencia"
   ),
   info_gov_fair_title = list(
-    en = "FAIR Principles: ",
-    pt = "Principios FAIR: ",
+    en = "FAIR principles: ",
+    pt = "Princ\u00edpios FAIR: ",
     es = "Principios FAIR: "
   ),
   info_gov_fair_desc = list(
-    en = "Findable, Accessible, Interoperable, and Reusable data standards for regional science.",
-    pt = "Padroes de dados Localizaveis, Acessiveis, Interoperaveis e Reutilizaveis para a ciencia regional.",
-    es = "Estandares de datos Localizables, Accesibles, Interoperables y Reutilizables para la ciencia regional."
+    en = "Standardized output tables built for reproducible reuse across R workflows.",
+    pt = "Tabelas padronizadas para reuso reproduz\u00edvel em fluxos de trabalho no R.",
+    es = "Tablas estandarizadas para reutilizaci\u00f3n reproducible en flujos de trabajo en R."
   ),
   info_gov_boai_title = list(
-    en = "BOAI Adherence: ",
-    pt = "Adesao a BOAI: ",
-    es = "Adhesion a BOAI: "
+    en = "Open access: ",
+    pt = "Acesso aberto: ",
+    es = "Acceso abierto: "
   ),
   info_gov_boai_desc = list(
-    en = "Committed to the Budapest Open Access Initiative and non-commercial scientific communication.",
-    pt = "Compromisso com a Iniciativa de Acesso Aberto de Budapeste e comunicacao cientifica nao-comercial.",
-    es = "Compromiso con la Iniciativa de Acceso Abierto de Budapest y la comunicacion cientifica no comercial."
+    en = "Focused on public, non-commercial scientific repositories aligned with BOAI.",
+    pt = "Focado em reposit\u00f3rios cient\u00edficos p\u00fablicos e n\u00e3o comerciais alinhados \u00e0 BOAI.",
+    es = "Enfocado en repositorios cient\u00edficos p\u00fablicos y no comerciales alineados con BOAI."
   ),
   info_gov_license_title = list(
-    en = "Dual Licensing: ",
-    pt = "Licenciamento Duplo: ",
-    es = "Licenciamiento Doble: "
+    en = "Licensing: ",
+    pt = "Licenciamento: ",
+    es = "Licencias: "
   ),
   info_gov_license_desc = list(
-    en = "Source code licensed under GNU GPL-3.0. Metadata fixtures protected under CC BY-NC-SA 4.0 with Anti-AI commercial ingestion restrictions.",
-    pt = "Codigo-fonte sob licenca GNU GPL-3.0. Amostras de metadados sob licenca CC BY-NC-SA 4.0 com restricoes contra ingestao comercial por IA.",
-    es = "Codigo fuente bajo licencia GNU GPL-3.0. Muestras de metadatos bajo licencia CC BY-NC-SA 4.0 con restricciones contra ingestion comercial por IA."
+    en = "Source code under GNU GPL-3.0. Sample fixture files in inst/extdata/ under CC BY-NC-SA 4.0.",
+    pt = "C\u00f3digo-fonte sob GNU GPL-3.0. Arquivos de exemplo em inst/extdata/ sob CC BY-NC-SA 4.0.",
+    es = "C\u00f3digo fuente bajo GNU GPL-3.0. Archivos de muestra en inst/extdata/ bajo CC BY-NC-SA 4.0."
   ),
   info_gov_dev_title = list(
-    en = "Open Development: ",
-    pt = "Desenvolvimento Aberto: ",
-    es = "Desarrollo Abierto: "
+    en = "Repository: ",
+    pt = "Reposit\u00f3rio: ",
+    es = "Repositorio: "
   ),
   info_gov_dev_repo = list(
-    en = "GitHub Repository (BRAN-Org/bibliolatam)",
-    pt = "Repositorio no GitHub (BRAN-Org/bibliolatam)",
-    es = "Repositorio en GitHub (BRAN-Org/bibliolatam)"
+    en = "GitHub (BRAN-Org/bibliolatam)",
+    pt = "GitHub (BRAN-Org/bibliolatam)",
+    es = "GitHub (BRAN-Org/bibliolatam)"
   ),
   info_gov_conventions_title = list(
-    en = "Methodological Transparency: ",
-    pt = "Transparencia Metodologica: ",
-    es = "Transparencia Metodologica: "
+    en = "Metadata notes: ",
+    pt = "Notas de metadados: ",
+    es = "Notas de metadatos: "
   ),
   info_gov_conventions_desc = list(
-    en = "Times Cited (TC = 0) reflects unindexed citation counts in regional aggregators rather than confirmed zero citations. Keywords Plus (ID <- DE) mirrors Author Keywords when absent for bibliometrix downstream compatibility.",
-    pt = "Citacoes (TC = 0) reflete ausencia de indexacao de citacoes no agregador regional e nao zero citacoes reais. Keywords Plus (ID <- DE) espelha palavras-chave do autor quando ausente para compatibilidade com bibliometrix.",
-    es = "Citas (TC = 0) refleja falta de indexacion de citas en el agregador regional y no cero citas reales. Keywords Plus (ID <- DE) refleja palabras clave del autor cuando ausente para compatibilidad con bibliometrix."
+    en = "TC = 0 on unindexed sources means not indexed, not zero citations. ID mirrors DE when Keywords Plus is absent.",
+    pt = "TC = 0 em fontes sem \u00edndice de cita\u00e7\u00f5es significa n\u00e3o indexado, n\u00e3o zero cita\u00e7\u00f5es. ID espelha DE quando Keywords Plus est\u00e1 ausente.",
+    es = "TC = 0 en fuentes sin \u00edndice de citas significa no indexado, no cero citas. ID copia DE cuando falta Keywords Plus."
   ),
   info_fair = list(en = "FAIR Principles & Regional Sovereignty", pt = "Principios FAIR e Soberania Regional", es = "Principios FAIR y Soberania Regional"),
 

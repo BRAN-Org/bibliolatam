@@ -84,7 +84,7 @@ mod_omnisearch_insights_server <- function(ctx) {
         shiny::span(
           class = "metric-number",
           n_inc,
-          if (n_excl > 0L) shiny::tags$small(sprintf(" (-%d)", n_excl), style = "color:var(--warn-accent);font-size:0.75rem;") else NULL
+          if (n_excl > 0L) shiny::tags$small(sprintf(" (-%d)", n_excl), class = "bl-metric-sub") else NULL
         )
       ),
       shiny::div(
@@ -100,7 +100,7 @@ mod_omnisearch_insights_server <- function(ctx) {
       shiny::div(
         class = "metric-cell",
         shiny::span(class = "metric-label", bl_i18n("omni_stat_sources", lang), `data-i18n` = "omni_stat_sources"),
-        shiny::span(style = "font-family:var(--font-sans);font-size:0.80rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;", src_summary)
+        shiny::span(class = "bl-metric-src", src_summary)
       )
     )
   })
@@ -127,10 +127,10 @@ mod_omnisearch_insights_server <- function(ctx) {
           class = "bl-year-bar-btn",
           onclick = sprintf("Shiny.setInputValue('omniInsightsYearClick', '%s', {priority: 'event'})", yr),
           title = sprintf("%s: %d", yr, cnt),
-          style = "display:inline-flex;flex-direction:column;align-items:center;flex:1;min-width:26px;",
-          shiny::tags$span(cnt, style = "font-family:var(--font-sans);font-size:0.73rem;font-weight:500;color:var(--text-muted);margin-bottom:3px;font-variant-numeric:tabular-nums;"),
+          class = "bl-year-bar-col",
+          shiny::tags$span(cnt, class = "bl-year-bar-lbl bl-year-bar-top"),
           shiny::tags$div(style = sprintf("width:100%%;max-width:28px;height:%dpx;background:%s;border-radius:4px 4px 0 0;", h_px, bar_col)),
-          shiny::tags$span(substr(yr, 3, 4), style = "font-family:var(--font-sans);font-size:0.73rem;font-weight:500;color:var(--text-muted);margin-top:4px;")
+          shiny::tags$span(substr(yr, 3, 4), class = "bl-year-bar-lbl bl-year-bar-bot")
         )
       })
     } else shiny::tags$span("N/A", class = "dw-mono-tag")
@@ -142,10 +142,10 @@ mod_omnisearch_insights_server <- function(ctx) {
         cnt <- as.integer(stb[[s]])
         pct <- round(100 * cnt / tot)
         shiny::div(
-          style = "display:grid;grid-template-columns:108px 1fr 78px;align-items:center;gap:10px;font-size:0.84rem;margin-bottom:10px;",
-          shiny::span(s, style = "font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"),
-          shiny::div(style = "height:8px;background:var(--surface-soft);border-radius:999px;overflow:hidden;", shiny::div(style = sprintf("width:%d%%;height:100%%;background:var(--dw-accent);border-radius:999px;", pct))),
-          shiny::span(sprintf("%d (%d%%)", cnt, pct), style = "font-family:var(--font-sans);font-size:0.77rem;font-weight:500;text-align:right;color:var(--text-muted);font-variant-numeric:tabular-nums;")
+          class = "bl-bar-row-src",
+          shiny::span(s, class = "bl-bar-label-trunc"),
+          shiny::div(class = "bl-bar-track", shiny::div(style = sprintf("width:%d%%;height:100%%;background:var(--dw-accent);border-radius:999px;", pct))),
+          shiny::span(sprintf("%d (%d%%)", cnt, pct), class = "bl-bar-stat")
         )
       })
     } else NULL
@@ -168,10 +168,10 @@ mod_omnisearch_insights_server <- function(ctx) {
     comp_bars <- lapply(comp_items, function(ci) {
       bar_col <- if (ci$pct >= 80L) "var(--bl-success)" else if (ci$pct >= 40L) "var(--warn-accent)" else "var(--danger-accent)"
       shiny::div(
-        style = "display:grid;grid-template-columns:138px 1fr 44px;align-items:center;gap:10px;font-size:0.84rem;margin-bottom:10px;",
-        shiny::span(ci$label, style = "color:var(--text-body);"),
-        shiny::div(style = "height:8px;background:var(--surface-soft);border-radius:999px;overflow:hidden;", shiny::div(style = sprintf("width:%d%%;height:100%%;background:%s;border-radius:999px;", ci$pct, bar_col))),
-        shiny::span(sprintf("%d%%", ci$pct), style = "font-family:var(--font-sans);font-size:0.77rem;font-weight:500;text-align:right;color:var(--text-muted);font-variant-numeric:tabular-nums;")
+        class = "bl-bar-row-comp",
+        shiny::span(ci$label, class = "bl-bar-label-body"),
+        shiny::div(class = "bl-bar-track", shiny::div(style = sprintf("width:%d%%;height:100%%;background:%s;border-radius:999px;", ci$pct, bar_col))),
+        shiny::span(sprintf("%d%%", ci$pct), class = "bl-bar-stat")
       )
     })
 
@@ -185,24 +185,24 @@ mod_omnisearch_insights_server <- function(ctx) {
     } else NULL
 
     shiny::div(
-      style = "padding:18px 20px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;",
+      class = "bl-insights-grid",
       shiny::div(
-        style = "grid-column:1 / -1;border:1px solid var(--border);border-radius:var(--bl-r-lg);background:var(--card);padding:16px 18px;",
+        class = "bl-insights-card bl-insights-card-wide",
         shiny::div(
-          style = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;",
-          shiny::span(bl_i18n("omni_insights_years", lang), `data-i18n` = "omni_insights_years", style = "font-size:0.88rem;font-weight:600;color:var(--text-primary);"),
+          class = "bl-insights-head",
+          shiny::span(bl_i18n("omni_insights_years", lang), `data-i18n` = "omni_insights_years", class = "bl-insights-title"),
           clear_yr_btn
         ),
-        shiny::div(style = "display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding-top:4px;min-height:142px;", year_bars)
+        shiny::div(class = "bl-insights-chart-row", year_bars)
       ),
       shiny::div(
-        style = "border:1px solid var(--border);border-radius:var(--bl-r-lg);background:var(--card);padding:16px 18px;",
-        shiny::div(bl_i18n("omni_insights_sources", lang), `data-i18n` = "omni_insights_sources", style = "font-size:0.88rem;font-weight:600;color:var(--text-primary);margin-bottom:14px;"),
+        class = "bl-insights-card",
+        shiny::div(bl_i18n("omni_insights_sources", lang), `data-i18n` = "omni_insights_sources", class = "bl-insights-title bl-insights-title-mb"),
         src_bars
       ),
       shiny::div(
-        style = "border:1px solid var(--border);border-radius:var(--bl-r-lg);background:var(--card);padding:16px 18px;",
-        shiny::div(bl_i18n("omni_insights_completeness", lang), `data-i18n` = "omni_insights_completeness", style = "font-size:0.88rem;font-weight:600;color:var(--text-primary);margin-bottom:14px;"),
+        class = "bl-insights-card",
+        shiny::div(bl_i18n("omni_insights_completeness", lang), `data-i18n` = "omni_insights_completeness", class = "bl-insights-title bl-insights-title-mb"),
         comp_bars
       )
     )

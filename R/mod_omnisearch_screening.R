@@ -192,7 +192,7 @@ mod_omnisearch_screening_server <- function(ctx) {
       tryCatch(session$sendCustomMessage("blSyncSideDecision", "none"), error = function(e) NULL)
       return(
         shiny::div(
-          style = "color:var(--text-muted);font-size:0.86rem;line-height:1.55;",
+          class = "bl-insp-empty",
           shiny::div(class = "dw-sec-head", shiny::h4("Detalhes", class = "dw-sec-title")),
           "Busque ou importe registros para ler o resumo, ver palavras-chave e fazer a triagem ([I], [M], [E])."
         )
@@ -226,7 +226,7 @@ mod_omnisearch_screening_server <- function(ctx) {
     )
   })
 
-  # Modal fallback & expanded reading view (preserves omniInspectRow contract in test-shiny_omnisearch.R)
+  # Expanded record inspection modal
   shiny::observeEvent(input$omniInspectRow, {
     rec_id <- as.character(input$omniInspectRow)
     omni_selected_row_id(rec_id)
@@ -266,16 +266,16 @@ mod_omnisearch_screening_server <- function(ctx) {
       title = bl_i18n("omni_modal_inspect_title", lang),
       size = "l",
       easyClose = TRUE,
-      shiny::tags$h4(shiny::HTML(bl_highlight_html(ti_m, pos_terms, neg_terms)), style = "font-size:1.15rem;font-weight:600;line-height:1.4;margin-top:0;color:var(--text-primary);"),
-      shiny::p(style = "font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;", paste(get_val("AU"), "|", get_val("SO"), "|", get_val("PY"))),
+      shiny::tags$h4(shiny::HTML(bl_highlight_html(ti_m, pos_terms, neg_terms)), class = "bl-modal-ti"),
+      shiny::p(class = "bl-modal-meta", paste(get_val("AU"), "|", get_val("SO"), "|", get_val("PY"))),
       shiny::div(
-        style = "display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-family:var(--font-sans);font-size:0.82rem;font-weight:500;",
-        if (di_m != "N/A") shiny::tags$a(href = paste0("https://doi.org/", di_m), target = "_blank", style = "color:var(--dw-accent);", paste0("DOI: ", di_m, " \u2197")) else NULL,
-        if (grepl("^https?://", ut_m, ignore.case = TRUE)) shiny::tags$a(href = ut_m, target = "_blank", style = "color:var(--dw-accent);", "Texto completo / Reposit\u00f3rio \u2197") else NULL
+        class = "bl-modal-links",
+        if (di_m != "N/A") shiny::tags$a(href = paste0("https://doi.org/", di_m), target = "_blank", paste0("DOI: ", di_m, " \u2197")) else NULL,
+        if (grepl("^https?://", ut_m, ignore.case = TRUE)) shiny::tags$a(href = ut_m, target = "_blank", "Texto completo / Reposit\u00f3rio \u2197") else NULL
       ),
-      shiny::div(class = "dw-insp-abstract", style = "font-size:1.02rem;line-height:1.72;padding:1rem;margin-bottom:12px;", shiny::HTML(bl_highlight_html(ab_m, pos_terms, neg_terms))),
+      shiny::div(class = "dw-insp-abstract bl-modal-abstract", shiny::HTML(bl_highlight_html(ab_m, pos_terms, neg_terms))),
       if (length(kw_m) > 0L) {
-        shiny::div(class = "dw-kw-wrap", style = "margin-bottom:12px;", lapply(kw_m, function(kw) shiny::span(class = "dw-kw-chip", kw)))
+        shiny::div(class = "dw-kw-wrap bl-mb-12", lapply(kw_m, function(kw) shiny::span(class = "dw-kw-chip", kw)))
       } else NULL,
       shiny::selectInput("omniModalExcludeReason", bl_i18n("omni_reason_label", lang), choices = reason_choices),
       footer = shiny::tagList(

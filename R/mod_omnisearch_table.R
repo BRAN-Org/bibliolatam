@@ -90,7 +90,7 @@ mod_omnisearch_table_server <- function(ctx) {
     view_mode <- omni_screening_view()
 
     shiny::div(
-      style = "padding:7px 12px;border-bottom:1px solid var(--border);background:var(--bl-canvas-bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;",
+      class = "bl-preview-header",
       shiny::div(
         class = "dw-seg-group",
         shiny::tags$button(
@@ -153,20 +153,19 @@ mod_omnisearch_table_server <- function(ctx) {
 
     shiny::div(
       class = "omni-toolbar",
-      style = "padding:5px 10px;border-bottom:1px solid var(--border);background:var(--card);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;",
+      class = "bl-preview-toolbar",
       shiny::div(
-        style = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;",
-        shiny::div(style = "margin:0;", shiny::selectInput("omniPreviewSourceFilter", label = NULL, choices = src_choices, selected = omni_preview_source_filter(), selectize = FALSE, width = "12.4rem")),
+        class = "bl-toolbar-group",
+        shiny::div(class = "bl-toolbar-select", shiny::selectInput("omniPreviewSourceFilter", label = NULL, choices = src_choices, selected = omni_preview_source_filter(), selectize = FALSE, width = "12.4rem")),
         shiny::tags$input(
           id = "omniPreviewSearchInput",
           type = "text",
-          class = "form-control",
+          class = "form-control bl-toolbar-search",
           placeholder = bl_i18n("preview_search_ph", lang),
           value = omni_preview_search(),
-          onkeyup = "Shiny.setInputValue('omniPreviewSearchInput', this.value);",
-          style = "width:12.8rem;"
+          onkeyup = "Shiny.setInputValue('omniPreviewSearchInput', this.value);"
         ),
-        shiny::div(style = "margin:0;", shiny::selectInput("omniPreviewSort", label = NULL, choices = sort_choices, selected = omni_preview_sort(), selectize = FALSE, width = "12rem")),
+        shiny::div(class = "bl-toolbar-select", shiny::selectInput("omniPreviewSort", label = NULL, choices = sort_choices, selected = omni_preview_sort(), selectize = FALSE, width = "12rem")),
         if (!in_trash) {
           shiny::actionButton("omniBulkExcludeBtn", label = bl_i18n("omni_btn_bulk_exclude", lang), class = "btn-subtle")
         } else {
@@ -175,8 +174,8 @@ mod_omnisearch_table_server <- function(ctx) {
         if (can_undo) shiny::actionButton("omniUndoExcludeBtn", label = bl_i18n("omni_btn_undo", lang), class = "btn-subtle") else NULL
       ),
       shiny::div(
-        style = "display:flex;align-items:center;gap:5px;",
-        shiny::div(style = "margin:0;", shiny::selectInput("omniPreviewPageSizeSelect", label = NULL, choices = c("10" = 10, "20" = 20, "50" = 50, "100" = 100, "200" = 200, "5" = 5), selected = omni_preview_page_size(), selectize = FALSE, width = "4.9rem")),
+        class = "bl-toolbar-pager",
+        shiny::div(class = "bl-toolbar-select", shiny::selectInput("omniPreviewPageSizeSelect", label = NULL, choices = c("10" = 10, "20" = 20, "50" = 50, "100" = 100, "200" = 200, "5" = 5), selected = omni_preview_page_size(), selectize = FALSE, width = "4.9rem")),
         shiny::actionButton("omniPreviewPrevBtn", label = bl_icon("chevron-left", 14), class = "btn-subtle bl-icon-btn", title = bl_i18n("preview_btn_prev", lang)),
         shiny::uiOutput("omniPreviewPageInfoText", inline = TRUE),
         shiny::actionButton("omniPreviewNextBtn", label = bl_icon("chevron-right", 14), class = "btn-subtle bl-icon-btn", title = bl_i18n("preview_btn_next", lang))
@@ -194,7 +193,7 @@ mod_omnisearch_table_server <- function(ctx) {
 
     shiny::tags$span(
       sprintf(bl_i18n("preview_page_label", lang), curr_page, total_pages, total_items),
-      style = "font-family:var(--font-sans);font-size:0.80rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-muted);margin:0 6px;"
+      class = "bl-page-info"
     )
   })
 
@@ -208,7 +207,7 @@ mod_omnisearch_table_server <- function(ctx) {
     if (is.null(df_sub) || nrow(df_sub) == 0L) {
       return(
         shiny::div(
-          style = "padding:28px 16px;text-align:center;color:var(--text-muted);border-bottom:1px solid var(--border);",
+          class = "bl-table-empty",
           bl_i18n("preview_no_match", lang)
         )
       )
@@ -259,7 +258,7 @@ mod_omnisearch_table_server <- function(ctx) {
       row_act_lbl <- if (is_row_exc || in_trash) bl_i18n("omni_btn_restore_row", lang) else bl_i18n("omni_btn_exclude_row", lang)
 
       tag_val <- if (!is.null(tags_map[[rid]]) && nzchar(tags_map[[rid]])) {
-        sprintf(' <span class="dw-mono-tag" style="color:var(--dw-accent);">[%s]</span>', bl_html_escape(tags_map[[rid]]))
+        sprintf(' <span class="dw-mono-tag bl-tag-accent">[%s]</span>', bl_html_escape(tags_map[[rid]]))
       } else ""
 
       sprintf(
@@ -308,14 +307,14 @@ mod_omnisearch_table_server <- function(ctx) {
       '</colgroup><thead><tr>',
       '<th class="bl-col-num">#</th>',
       '<th>Fonte</th>',
-      '<th style="text-align:right;">Ano</th>',
+      '<th class="bl-th-right">Ano</th>',
       '<th>T\u00edtulo</th>',
       '<th>Autores</th>',
       '<th>Publica\u00e7\u00e3o</th>',
-      '<th style="text-align:center;" title="DOI">DOI</th>',
-      '<th style="text-align:center;" title="Refer\u00eancias">Refs</th>',
-      '<th style="text-align:right;" title="Cita\u00e7\u00f5es">Cita\u00e7\u00f5es</th>',
-      '<th style="text-align:center;" title="Triagem"> </th>',
+      '<th class="bl-th-center" title="DOI">DOI</th>',
+      '<th class="bl-th-center" title="Refer\u00eancias">Refs</th>',
+      '<th class="bl-th-right" title="Cita\u00e7\u00f5es">Cita\u00e7\u00f5es</th>',
+      '<th class="bl-th-center" title="Triagem"> </th>',
       '</tr></thead><tbody>',
       paste(rows_html, collapse = ""),
       '</tbody></table>'
