@@ -12,10 +12,10 @@ permissions:
 
 jobs:
   auto-assign:
-    name: Atribuir GabrielBaiano
+    name: Assign maintainer
     runs-on: ubuntu-latest
     steps:
-      - name: Obter Token da CRONA (GitHub App)
+      - name: Create CRONA app token
         id: app-token
         uses: actions/create-github-app-token@v1
         continue-on-error: true
@@ -23,7 +23,7 @@ jobs:
           app-id: ${{ secrets.CRONA_APP_ID }}
           private-key: ${{ secrets.CRONA_PRIVATE_KEY }}
 
-      - name: Atribuir Issue/PR e Solicitar Review
+      - name: Assign issue or PR and request review
         uses: actions/github-script@v7
         with:
           github-token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
@@ -41,9 +41,9 @@ jobs:
                   issue_number: item.number,
                   assignees: [maintainer]
                 });
-                core.info(`Assignee '${maintainer}' adicionado em #${item.number}.`);
+                core.info(`Assigned '${maintainer}' to #${item.number}.`);
               } catch (err) {
-                core.warning(`Não foi possível atribuir '${maintainer}': ${err.message}`);
+                core.warning(`Could not assign '${maintainer}': ${err.message}`);
               }
             }
 
@@ -57,9 +57,9 @@ jobs:
                     pull_number: item.number,
                     reviewers: [maintainer]
                   });
-                  core.info(`Review solicitado para '${maintainer}' no PR #${item.number}.`);
+                  core.info(`Requested review from '${maintainer}' on PR #${item.number}.`);
                 } catch (err) {
-                  core.info(`Aviso ao solicitar review: ${err.message}`);
+                  core.info(`Could not request review: ${err.message}`);
                 }
               }
             }

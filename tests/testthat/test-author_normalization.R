@@ -23,17 +23,17 @@ test_that("normalize_authors formata Nome Sobrenome direto", {
 })
 
 test_that("normalize_authors preserva sufixos geracionais brasileiros", {
-  # formato Nome Sobrenome Sufixo
+  # First Last Suffix format
   expect_equal(normalize_authors("Jose da Silva Junior"), "SILVA JUNIOR J")
   expect_equal(normalize_authors("Antonio Carlos Neto"), "CARLOS NETO A")
   expect_equal(normalize_authors("Paulo Roberto Filho"), "ROBERTO FILHO P")
   expect_equal(normalize_authors("Lucas Mendes Sobrinho"), "MENDES SOBRINHO L")
 
-  # formato Sobrenome Sufixo, Nome
+  # Last Suffix, First format
   expect_equal(normalize_authors("Silva Junior, Jose da"), "SILVA JUNIOR J")
   expect_equal(normalize_authors("Moraes Filho, Carlos"), "MORAES FILHO C")
 
-  # formato Sobrenome, Nome Meio Sufixo
+  # Last, First Middle Suffix format
   expect_equal(normalize_authors("Batista, Jose Rodrigues Filho"), "BATISTA FILHO JR")
 })
 
@@ -56,7 +56,7 @@ test_that("normalize_authors lida com multiplos autores e espacamento sujo", {
   res <- normalize_authors(raw_mult)
   expect_equal(res, "SILVA C; SANTOS MC; OLIVEIRA L")
 
-  # Com ponto e virgula no final
+  # Trailing semicolon
   expect_equal(normalize_authors("Silva, Carlos;"), "SILVA C")
 })
 
@@ -66,17 +66,17 @@ test_that("normalize_authors suporta vetores de caracteres diretamente", {
   res <- normalize_authors(input_vec)
   expect_equal(res, expected_vec)
 
-  # Vetor todo vazio
+  # All-empty vector
   expect_equal(normalize_authors(c(NA_character_, NA_character_)), c(NA_character_, NA_character_))
 })
 
 test_that("normalize_authors preserva sobrenomes compostos hispanicos com conectivos", {
-  # conectivo y / e
+  # Connector y / e
   expect_equal(normalize_authors("Jose Ortega y Gasset"), "ORTEGA Y GASSET J")
   expect_equal(normalize_authors("Santiago Ramon y Cajal"), "RAMON Y CAJAL S")
   expect_equal(normalize_authors("Ortega y Gasset, Jose"), "ORTEGA Y GASSET J")
 
-  # locucao del / de la
+  # Locution del / de la
   expect_equal(normalize_authors("Fernando Gomez del Castillo"), "GOMEZ DEL CASTILLO F")
   expect_equal(normalize_authors("Maria Perez de la Hoz"), "PEREZ DE LA HOZ M")
 })

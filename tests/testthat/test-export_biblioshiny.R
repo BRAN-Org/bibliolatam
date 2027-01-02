@@ -16,13 +16,13 @@ test_that("export_biblioshiny salva RData compativel e le variavel M", {
   M_orig <- read_spell(sample_file, convert = TRUE)
 
   tmp_file <- tempfile(fileext = "")
-  # passa sem extensao pra testar adicao automatica de .RData
+  # Omit extension to verify automatic .RData suffix
   res_path <- export_biblioshiny(M_orig, tmp_file)
 
   expect_true(grepl("\\.RData$", res_path))
   expect_true(file.exists(res_path))
 
-  # carrega em ambiente isolado pra validar como o biblioshiny faz
+  # Load in an isolated environment matching biblioshiny behavior
   test_env <- new.env()
   load(res_path, envir = test_env)
 
@@ -32,6 +32,6 @@ test_that("export_biblioshiny salva RData compativel e le variavel M", {
   expect_equal(nrow(test_env$M), nrow(M_orig))
   expect_equal(test_env$M$AU, M_orig$AU)
 
-  # limpa arquivo temporario
+  # Clean up temp file
   unlink(res_path)
 })

@@ -1,15 +1,15 @@
 ---
-name: 'Nova base ou melhoria'
-about: Sugerir suporte a uma nova base, formato de exportação ou melhoria no app.
-title: '[PROPOSTA] '
+name: 'Feature or source request'
+about: Suggest a new Latin American/Iberian source, export format, or app improvement.
+title: '[FEATURE] '
 labels: 'enhancement'
 ---
 
-## Proposta
-- Base ou recurso:
-- País / cobertura (se for nova base):
-- URL pública:
-- Formatos ou API disponíveis (CSV, RIS, BibTeX, OAI-PMH, REST):
+## Proposal
+- Database or feature name:
+- Country / regional scope (if a new source):
+- Public URL:
+- Available formats or API (CSV, RIS, BibTeX, OAI-PMH, REST):
 
-## Contexto e amostra
-Por que isso ajuda no fluxo de pesquisa e, se possível, link ou trecho de um arquivo de exemplo público.
+## Context and sample
+Explain how this fits into research workflows and link or paste a small public sample file if available.

@@ -1,51 +1,54 @@
 # Changelog
 
-Registro de mudanças do `bibliolatam`. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e [Semantic Versioning](https://semver.org/lang/pt-BR/).
+Notable changes to `bibliolatam`. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Refatoração e testes (`development`)
-- Registro central de fontes (`R/search_registry.R`), cliente HTTP unificado (`R/http_client.R`) e backends por protocolo (`R/backend_crossref.R`, `R/backend_openalex.R`, `R/backend_vufind.R`).
-- Divisão de `R/merge_bibliolatam.R` em `R/merge_normalize.R`, `R/merge_dedup.R` e `R/merge_fuse.R`, com `apply_merge_guardrails()` único, normalização canônica de `DT`, blocking por hash/ano e fusão por prioridade de fonte e completude.
-- Divisão de `R/shiny_omnisearch.R` em 6 submódulos (`R/mod_omnisearch_*.R`) e de `components.css` em `sidebar.css`, `inspector.css`, `modals.css` e `components.css`.
-- 7 fixtures reais de contrato em `tests/testthat/fixtures/contracts/`, testes offline/live em `tests/testthat/test-api_contracts.R` e workflow semanal `.github/workflows/api-contract-monitor.yml`.
-- Limpeza de comentários internos e variáveis mortas (`codetools`), extração de 74 `style = "..."` estáticos do Omnisearch para CSS.
+### Changed
+- Centralized source configuration (`R/search_registry.R`), unified HTTP client (`R/http_client.R`), and protocol backends (`R/backend_crossref.R`, `R/backend_openalex.R`, `R/backend_vufind.R`).
+- Split `R/merge_bibliolatam.R` into `R/merge_normalize.R`, `R/merge_dedup.R`, and `R/merge_fuse.R`, with a shared `apply_merge_guardrails()` helper, `normalize_doc_type_token()`, hash/year blocking, and source-priority metadata fusion.
+- Split `R/shiny_omnisearch.R` into six server submodules (`R/mod_omnisearch_*.R`) and split `components.css` into `sidebar.css`, `inspector.css`, `modals.css`, and `components.css`.
+- Removed internal banner walls, leftover design-prompt references, unused locals flagged by `codetools`, and static inline `style = "..."` attributes in Omnisearch modules.
+- Standardized repository guides, templates, code/test comments, and GitHub PR conventions in English (keeping translated user READMEs in `README.pt-BR.md` and `README.es.md`).
 
-### Documentação
-- Nova vignette `vignettes/field-mapping-and-audit.Rmd` com matriz de campos `bibliometrixDB`, travas de deduplicação, hierarquia de fusão e exemplo offline reproduzível.
-- Reescrita de `README*.md`, `NEWS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SUPPORT.md`, `TODO.md`, `vignettes/introduction-to-bibliolatam.Rmd` e templates do `.github/` em texto técnico direto; remoção da cópia desatualizada `docs/todo.md`.
-- Registro do baseline empírico do SciELO atual (`8edc506`) no `TODO.md` para nortear os testes de 2027.
+### Added
+- Seven recorded API contract fixtures under `tests/testthat/fixtures/contracts/`, offline and opt-in live tests in `tests/testthat/test-api_contracts.R`, and weekly monitor `.github/workflows/api-contract-monitor.yml`.
+- New vignette `vignettes/field-mapping-and-audit.Rmd` covering the `bibliometrixDB` field matrix, deduplication guardrails, source-priority fusion, and a reproducible offline example.
+- Empirical SciELO baseline notes (`8edc506`) in `TODO.md` for 2027 connector testing.
+
+### Removed
+- Removed outdated duplicate `docs/todo.md`.
 
 ## [1.1.1] - 2026-12-28
 
-### Correções
-- Issue #50: removidos fallbacks fixos `"PORTUGUESE"` / `"SPANISH"` nos conectores online; adicionados `bl_infer_language_label()` e `bl_detect_text_lang()`, pushdown `language:` no OpenAlex e filtro por idioma antes de `limit_per_source`.
-- Encoding multi-OS: substituídos os usos restantes de `iconv(..., "ASCII//TRANSLIT")` e `from = ""` por `bl_strip_accents_ascii()` e validação UTF-8 estrita antes do fallback Latin-1.
-- HTTP e paginação: `query_vufind_api()` e `download_scielo_search()` migrados para `bl_http_get_text()` com `HTTP 429` / `Retry-After`; OpenAlex migrado para paginação por cursor.
-- Conformidade CRAN: `R (>= 4.0.0)`, `bibliolatam_last_run(copy = FALSE)` por padrão e `tempdir()` em sessões não-interativas.
+### Fixed
+- Issue #50: removed hardcoded `"PORTUGUESE"` / `"SPANISH"` fallbacks in online connectors; added `bl_infer_language_label()` and `bl_detect_text_lang()`, native OpenAlex `language:` pushdown, and per-source language filtering before `limit_per_source`.
+- Cross-OS encoding: replaced remaining `iconv(..., "ASCII//TRANSLIT")` and `from = ""` calls with `bl_strip_accents_ascii()` and strict UTF-8 validation prior to Latin-1 fallback.
+- HTTP and pagination: moved `query_vufind_api()` and `download_scielo_search()` onto `bl_http_get_text()` with `HTTP 429` / `Retry-After` backoff; migrated OpenAlex connectors to cursor pagination.
+- CRAN policy compliance: added `Depends: R (>= 4.0.0)`, defaulted `bibliolatam_last_run(copy = FALSE)`, and isolated non-interactive storage in `tempdir()`.
 
-### Adições
-- Modal trilíngue de notas da versão e feedback (`R/release_notes.R`), aberto pelo badge de versão e exibido na aba `Sobre` junto com transparência das APIs.
-- Testes em `tests/testthat/test-encoding_and_http.R`.
+### Added
+- Trilingual release-notes and feedback modal (`R/release_notes.R`), opened from the version badge and embedded in the About tab with API source transparency notes.
+- Unit tests in `tests/testthat/test-encoding_and_http.R`.
 
 ## [1.1.0] - 2026-12-23
 
-### Adições
-- Motor booleano `build_bibliolatam_query()` e expansão trilíngue opcional `expand_query_multilingual()` (léxico PT/ES/EN + Wikidata opcional).
-- Suporte a Dialnet e TESEO via OpenAlex e parsers locais (`download_dialnet`, `read_dialnet`, `download_teseo`, `read_teseo`).
-- Busca online SPELL via Crossref filtrado por ISSNs (`download_spell`, `inst/extdata/spell_issns.csv`) e melhorias no `read_spell`.
-- Redesign do workbench `run_app()` com 3 painéis redimensionáveis, modos simples/avançado, sub-configurações por fonte, temas claro/escuro, sessões locais e `.rds` (`R/sessions.R`), triagem em 3 estados e diagnósticos `bibliolatam_last_run()`.
-- `read_bibliolatam()`, aba de status das APIs (`settingsUI`/`settingsServer`) e exportadores `export_ris()`, `export_bibtex()` e `export_prisma_report()`.
+### Added
+- Boolean query builder (`build_bibliolatam_query()`) and optional PT/ES/EN term expansion (`expand_query_multilingual()` with static lexicon and optional Wikidata lookup).
+- Dialnet and TESEO connectors via OpenAlex plus local RIS/BibTeX/CSV/HTML parsers (`download_dialnet`, `read_dialnet`, `download_teseo`, `read_teseo`).
+- Online SPELL search via Crossref filtered by curated journal ISSNs (`download_spell`, `inst/extdata/spell_issns.csv`) and updated `read_spell`.
+- Redesigned `run_app()` workbench with three resizable panes, simple/advanced search modes, per-source settings, light/dark themes, local sessions and `.rds` snapshots (`R/sessions.R`), three-state screening, and `bibliolatam_last_run()`.
+- `read_bibliolatam()` auto-detecting importer, API status tab (`settingsUI`/`settingsServer`), and exporters `export_ris()`, `export_bibtex()`, and `export_prisma_report()`.
 
-### Correções
-- Extração de `AU_UN`, `AU1_UN`, `AU_CO` e `AU1_CO` em caixa alta em `as_bibliometrix()` preservando `C1`.
-- Escape LaTeX em `export_bibtex()`, correção da prévia `Query APIs` e newline final em `export_prisma_report()`.
-- Guardrails anti-falso positivo no `merge_bibliolatam()` (conflito de DOI, `DT`, partes/séries, PT/ES, sobrenomes hispânicos, deduplicação intra-fonte) e otimizações de poda por comprimento e match exato.
+### Fixed
+- Extracted uppercase `AU_UN`, `AU1_UN`, `AU_CO`, and `AU1_CO` in `as_bibliometrix()` while preserving `C1`.
+- Escaped LaTeX specials in `export_bibtex()`, fixed `Query APIs` preview compilation, and added a trailing newline to `export_prisma_report()`.
+- Added DOI conflict, document-type, series/part, PT/ES, Hispanic compound surname, and intra-source dedup guardrails in `merge_bibliolatam()` plus length-bound pruning and exact-match fast paths.
 
-### Testes e CI
-- Matriz multi-OS (`ubuntu-latest` release/devel, `windows-latest`, `macos-latest`) e checagem `node --check` em `.github/workflows/check.yml`.
+### CI
+- Added multi-OS matrix (`ubuntu-latest` release/devel, `windows-latest`, `macos-latest`) and `node --check` in `.github/workflows/check.yml`.
 
 ## [1.0.0] - 2026-10-20
 
-- Primeira versão publicada no CRAN com leitores locais (`read_scielo`, `read_scielo_jats`, `read_spell`, `read_bdtd`, `read_oasisbr`, `read_redalyc`), clientes online (`download_scielo_search`, `download_scielo_jats`, `download_bdtd`, `download_oasisbr`, `download_lareferencia`, `omnisearch_bibliolatam`), `normalize_authors()`, `as_bibliometrix()`, `merge_bibliolatam()`, `export_biblioshiny()` e interface Shiny trilíngue (`run_app()`).
-- Licença dual: GNU GPL-3.0 para código e CC BY-NC-SA 4.0 para amostras em `inst/extdata/`.
+- Initial CRAN release with local readers (`read_scielo`, `read_scielo_jats`, `read_spell`, `read_bdtd`, `read_oasisbr`, `read_redalyc`), online clients (`download_scielo_search`, `download_scielo_jats`, `download_bdtd`, `download_oasisbr`, `download_lareferencia`, `omnisearch_bibliolatam`), `normalize_authors()`, `as_bibliometrix()`, `merge_bibliolatam()`, `export_biblioshiny()`, and trilingual Shiny UI (`run_app()`).
+- Dual licensing: GNU GPL-3.0 for code and CC BY-NC-SA 4.0 for sample fixtures under `inst/extdata/`.
