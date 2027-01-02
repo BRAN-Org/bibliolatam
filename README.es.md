@@ -8,8 +8,8 @@
 <h1>bibliolatam</h1>
 
 <p>
-  <strong>Bibliometría de acceso abierto para América Latina e Iberia en R</strong><br />
-  SciELO, SPELL, BDTD, Oasisbr, LA Referencia, Dialnet, TESEO y Redalyc en <code>bibliometrixDB</code>.
+  <strong>💎 Búsqueda multibase en indexadores de acceso abierto diamante de América Latina e Iberia, hecho en R<br />
+  Consulta, deduplica y criba SciELO, SPELL, BDTD, Oasisbr, LA Referencia, Dialnet, TESEO y Redalyc en <code>bibliometrixDB</code></strong>
 </p>
 
 <p>
