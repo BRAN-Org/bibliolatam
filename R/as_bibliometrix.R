@@ -211,7 +211,7 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
     }
   }
 
-  # bibliometrix quebra em plot/rede se PY ou TC vierem como character
+  # Coerce PY and TC to numeric so bibliometrix plot and network routines do not fail
   df$PY <- suppressWarnings(as.numeric(as.character(df$PY)))
   df$TC <- suppressWarnings(as.numeric(as.character(df$TC)))
   df$TC[is.na(df$TC)] <- 0

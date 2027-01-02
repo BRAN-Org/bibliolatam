@@ -1,21 +1,21 @@
 ---
-name: 'Bug em parser, busca ou interface'
-about: Relatar erro de leitura, falha em consulta online, idioma errado ou problema na interface.
+name: 'Bug report'
+about: Report a parser error, failed online search, wrong language filter, or UI bug.
 title: '[BUG] '
 labels: 'bug'
 ---
 
-## O que aconteceu
-- Base / fonte:
-- Formato do arquivo (se for importação local):
-- O que era esperado:
-- O que ocorreu:
+## What happened
+- Source / database:
+- File format (for local imports):
+- Expected behavior:
+- Actual behavior:
 
-## Como reproduzir
+## Reproduction
 ```r
 library(bibliolatam)
-# código ou passos
+# minimal code or steps
 ```
 
-## Log da última busca (se aplicável)
-Cole aqui a saída de `bibliolatam::bibliolatam_last_run(copy = TRUE)` ou um trecho mínimo do arquivo que deu erro.
+## Last search log (if applicable)
+Paste the output of `bibliolatam::bibliolatam_last_run(copy = TRUE)` or a minimal anonymized sample of the input file.

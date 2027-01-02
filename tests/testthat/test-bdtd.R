@@ -23,39 +23,39 @@ test_that("read_bdtd le fixture da BDTD/Oasisbr e normaliza colunas", {
   expect_equal(M$PY[3], 2023)
   expect_equal(M$PY[4], 2020)
 
-  # tipos de documento (tese vs dissertacao)
+  # Document types (thesis vs dissertation)
   expect_equal(M$DT[1], "THESIS")
   expect_equal(M$DT[2], "DISSERTATION")
   expect_equal(M$DT[3], "THESIS")
   expect_equal(M$DT[4], "DISSERTATION")
 
-  # normalizacao de autoria
+  # Author normalization
   expect_equal(M$AU[1], "SILVA MA; SANTOS MC")
   expect_equal(M$AU[2], "ALMEIDA NETO LF")
   expect_equal(M$AU[3], "LIMA FILHO JR; SOUZA CP")
   expect_equal(M$AU[4], "RIBEIRO GG; OLIVEIRA AR")
 
-  # orientadores em RP
+  # Advisors mapped to RP
   expect_equal(M$RP[1], "FERREIRA RC")
   expect_equal(M$RP[2], "MORAES BN")
 
-  # SO estruturado com instituicao e programa
+  # SO built from institution and program
   expect_true(grepl("UNIVERSIDADE DE SAO PAULO", M$SO[1]))
   expect_true(grepl("COMPUTACAO", M$SO[1]))
 
-  # idioma
+  # Language
   expect_equal(M$LA[1], "PORTUGUESE")
   expect_equal(M$LA[4], "ENGLISH")
 
-  # identificador UT mapeado da URI
+  # UT identifier mapped from URI
   expect_true(grepl("bdtd.ibict.br", M$UT[1]))
 
-  # compatibilidade com alias read_oasisbr
+  # Compatibility with read_oasisbr alias
   O <- read_oasisbr(sample_file, convert = TRUE)
   expect_equal(nrow(O), 4L)
   expect_equal(O$AU, M$AU)
 
-  # teste com convert = FALSE
+  # Test convert = FALSE
   df_raw <- read_bdtd(sample_file, convert = FALSE)
   expect_false("bibliometrixDB" %in% class(df_raw))
   expect_true(is.data.frame(df_raw))

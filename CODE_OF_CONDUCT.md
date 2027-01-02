@@ -1,35 +1,33 @@
-# Código de Conduta da BRAN Org
+# Code of Conduct
 
-## Nosso Compromisso
+## Our Pledge
 
-Com o objetivo de promover um ambiente aberto e acolhedor, nós, como colaboradores e mantenedores da **BRAN Org**, nos comprometemos a fazer da participação em nosso projeto uma experiência livre de assédio para todos, independentemente de idade, tamanho corporal, deficiência, etnia, identidade e expressão de gênero, nível de experiência, nacionalidade, aparência pessoal, raça, religião ou orientação sexual.
+Contributors and maintainers of `bibliolatam` (BRAN Org) are committed to keeping participation respectful and harassment-free for everyone, regardless of age, body size, disability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, or sexual orientation.
 
-## Nossos Padrões
+## Our Standards
 
-Exemplos de comportamento que contribuem para criar um ambiente positivo incluem:
+Positive behavior includes:
+- Using welcoming and inclusive language
+- Respecting differing viewpoints and experience levels
+- Accepting constructive criticism gracefully
+- Focusing on what is best for the community and open science
+- Showing empathy toward other participants
 
-* Usar linguagem receptiva e inclusiva
-* Ser respeitoso com diferentes pontos de vista e experiências
-* Aceitar críticas construtivas de forma graciosa
-* Focar no que é melhor para a comunidade e para a ciência aberta latino-americana
-* Demonstrar empatia pelos outros membros da comunidade
+Unacceptable behavior includes:
+- Sexualized language or imagery and unwelcome sexual attention
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing others' private information without explicit permission
+- Other conduct reasonably considered inappropriate in a professional setting
 
-Exemplos de comportamento inaceitável pelos participantes incluem:
+## Maintainer Responsibilities
 
-* O uso de linguagem ou imagens sexualizadas e atenção sexual indesejada
-* *Trolling*, comentários insultuosos ou depreciativos e ataques pessoais ou políticos
-* Assédio público ou privado
-* Publicação de informações privadas de terceiros sem permissão explícita
-* Outras condutas que possam ser razoavelmente consideradas inadequadas em um ambiente profissional
+Maintainers clarify standards of acceptable behavior and take fair corrective action in response to unacceptable conduct.
 
-## Responsabilidades dos Mantenedores
+## Scope
 
-Os mantenedores do projeto são responsáveis por esclarecer os padrões de comportamento aceitável e tomarão medidas corretivas apropriadas e justas em resposta a quaisquer instâncias de comportamento inadequado.
+This Code of Conduct applies within project spaces and in public spaces when an individual is representing the project or its community.
 
-## Escopo
+## Enforcement
 
-Este Código de Conduta aplica-se tanto nos espaços do projeto quanto nos espaços públicos quando um indivíduo está representando o projeto ou sua comunidade.
-
-## Aplicação
-
-Instâncias de comportamento abusivo, intimidador ou inaceitável podem ser relatadas entrando em contato com a equipe do projeto em `gabrielngama@gmail.com`. Todas as queixas serão analisadas e investigadas e resultarão em uma resposta necessária e apropriada às circunstâncias.
+Report abusive, harassing, or otherwise unacceptable behavior to `gabrielngama@gmail.com`. Reports will be reviewed and addressed appropriately.

@@ -1,17 +1,12 @@
-# Politica de Seguranca da BRAN Org
+# Security Policy
 
-A BRAN Org leva a serio a seguranca dos dados, scripts de automacao e pacotes de software.
+## Reporting a Vulnerability
 
-## Relatando Vulnerabilidades
+If you find a security vulnerability or accidental credential leak in this repository, please do not open a public issue.
 
-Se voce encontrar uma falha de seguranca, vulnerabilidade ou vazamento inadvertido nos nossos repositorios, pedimos que nao abra uma Issue publica.
+Send an email to [gabrielngama@gmail.com](mailto:gabrielngama@gmail.com) with:
+- A description of the vulnerability
+- Steps to reproduce it
+- Estimated impact
 
-Envie um e-mail confidencial para:
-[gabrielngama@gmail.com](mailto:gabrielngama@gmail.com)
-
-### O que incluir no seu relato:
-- Descricao detalhada da vulnerabilidade
-- Passos para reproduzir o problema
-- Impacto potencial estimado
-
-Agradecemos o apoio de pesquisadores e desenvolvedores na protecao da infraestrutura de ciencia aberta.
+We will review the report and respond as quickly as possible.

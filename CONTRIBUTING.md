@@ -1,19 +1,24 @@
-# Como contribuir
+# Contributing
 
-## Dados e compatibilidade
+## Data fidelity and compatibility
 
-- Não invente metadados ausentes na fonte original. Se o campo não existir no arquivo ou na API, deixe como `NA`.
-- Todo parser ou conversor deve devolver `c("bibliometrixDB", "data.frame")` com o atributo `dbsource` preenchido e passar nos testes de integração com `bibliometrix`.
+- Do not fabricate metadata absent from the upstream file or API. Leave missing fields as `NA`.
+- Every parser or converter should return `c("bibliometrixDB", "data.frame")` with the `dbsource` attribute set and remain compatible with `bibliometrix`.
 
-## Fluxo de Git
+## Language conventions
 
-- `main`: reservada para releases estáveis enviadas ao CRAN. Não faça commits diretos.
-- `development`: branch de integração ativa. Todo PR deve apontar para `development`.
-- Branches de trabalho: crie a partir de `development` usando nomes curtos em kebab-case (`feat/...`, `fix/...`, `refactor/...`, `docs/...`).
+- Code, comments, commit messages, pull requests, issues, and primary repository documentation are written in English.
+- Translated user-facing documentation lives in `README.pt-BR.md` and `README.es.md`; the Shiny UI supports English, Portuguese, and Spanish through `R/i18n.R`.
+
+## Git workflow
+
+- `main`: reserved for stable CRAN releases. Do not commit directly.
+- `development`: active integration branch. Target all pull requests to `development`.
+- Topic branches: branch off `development` using short kebab-case names (`feat/...`, `fix/...`, `refactor/...`, `docs/...`).
 - Commits: use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`).
-- Abra um PR por vez usando `.github/PULL_REQUEST_TEMPLATE.md` e inclua testes em `tests/testthat/` para código novo ou correções.
+- Keep one PR open at a time, fill out `.github/PULL_REQUEST_TEMPLATE.md`, and include tests under `tests/testthat/` for code changes.
 
-## Rodando localmente
+## Local checks
 
 ```r
 devtools::load_all()
@@ -21,4 +26,4 @@ devtools::document()
 devtools::test()
 ```
 
-Antes de abrir PR, valide com `R CMD check --as-cran --no-manual` (ou `devtools::check()`). Ao suportar um novo formato local (CSV, RIS, BibTeX, XML), coloque um arquivo de exemplo pequeno em `inst/extdata/` e cubra com teste.
+Before opening a PR, run `R CMD check --as-cran --no-manual` (or `devtools::check()`). When adding support for a new local export format (CSV, RIS, BibTeX, XML), add a small sample file in `inst/extdata/` and cover it with a test.

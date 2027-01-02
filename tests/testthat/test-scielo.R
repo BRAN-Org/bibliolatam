@@ -11,7 +11,7 @@ test_that("read_scielo le fixture do scielo e mapeia tags wos", {
 
   expect_true(file.exists(sample_file))
 
-  # testa com convert = TRUE
+  # Test convert = TRUE
   M <- read_scielo(sample_file, convert = TRUE)
 
   expect_s3_class(M, "bibliometrixDB")
@@ -21,24 +21,24 @@ test_that("read_scielo le fixture do scielo e mapeia tags wos", {
   expect_equal(M$PY[1], 2021)
   expect_equal(M$DT[1], "ARTICLE")
 
-  # normalizacao de autoria
+  # Author normalization
   expect_equal(M$AU[1], "SOUZA AP; SANTOS MR; OLIVEIRA JM")
   expect_equal(M$AU[4], "GOMEZ S; PEREZ V")
 
-  # sanitizacao de doi
+  # DOI cleanup
   expect_true(!grepl("^https?://", M$DI[1]))
   expect_equal(M$DI[1], "10.11606/s1518-8787.2021055002934")
 
-  # colunas opcionais
+  # Optional columns
   expect_true("SN" %in% names(M))
   expect_equal(M$SN[1], "0034-8910")
 
-  # testa com convert = FALSE
+  # Test convert = FALSE
   raw_df <- read_scielo(sample_file, convert = FALSE)
   expect_false("bibliometrixDB" %in% class(raw_df))
   expect_true(is.data.frame(raw_df))
 
-  # testa pipeline de export para biblioshiny com dados do scielo
+  # Test biblioshiny export pipeline using SciELO records
   tmp_rdata <- tempfile(fileext = ".RData")
   export_path <- export_biblioshiny(M, tmp_rdata)
   expect_true(file.exists(export_path))

@@ -1,5 +1,5 @@
 test_that("read_spell lida com delimitador ponto-e-virgula e tabulacao", {
-  # cria csv com ponto-e-virgula
+  # Create semicolon-delimited CSV
   tmp_csv_semicolon <- tempfile(fileext = ".csv")
   writeLines(
     c(
@@ -16,7 +16,7 @@ test_that("read_spell lida com delimitador ponto-e-virgula e tabulacao", {
   expect_equal(M_semi$AU[2], "COSTA A")
   unlink(tmp_csv_semicolon)
 
-  # cria tsv com tabulacao
+  # Create tab-delimited TSV
   tmp_tsv <- tempfile(fileext = ".tsv")
   writeLines(
     c(
@@ -50,7 +50,7 @@ test_that("read_scielo lida com delimitador ponto-e-virgula e campos multilinha"
 })
 
 test_that("as_bibliometrix higieniza tipos nao-padrao", {
-  # testa com factors e strings
+  # Test factors and strings
   df_dirty <- data.frame(
     AU = factor(c("SILVA J", "GAMA G")),
     TI = c("Artigo 1", "Artigo 2"),
@@ -81,7 +81,7 @@ test_that("pipeline completo encadeado de SPELL e SciELO bate com biblioshiny", 
   M_spell <- read_spell(spell_file, convert = TRUE)
   M_scielo <- read_scielo(scielo_file, convert = TRUE)
 
-  # testa export do spell
+  # Test SPELL export
   tmp_spell_rdata <- tempfile(fileext = ".RData")
   export_biblioshiny(M_spell, tmp_spell_rdata)
   env_spell <- new.env()
@@ -89,7 +89,7 @@ test_that("pipeline completo encadeado de SPELL e SciELO bate com biblioshiny", 
   expect_equal(attr(env_spell$M, "dbsource"), "spell")
   unlink(tmp_spell_rdata)
 
-  # testa export do scielo
+  # Test SciELO export
   tmp_scielo_rdata <- tempfile(fileext = ".RData")
   export_biblioshiny(M_scielo, tmp_scielo_rdata)
   env_scielo <- new.env()

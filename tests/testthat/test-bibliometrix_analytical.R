@@ -9,19 +9,19 @@ test_that("biblioAnalysis runs cleanly on real SciELO JATS dataset", {
   df <- read_scielo_jats(real_dir, convert = TRUE)
   expect_s3_class(df, "bibliometrixDB")
 
-  # 1. Analise bibliometrica principal
+  # 1. Core bibliometric analysis
   res <- suppressMessages(bibliometrix::biblioAnalysis(df))
   expect_s3_class(res, "bibliometrix")
   expect_equal(res$Articles, 5L)
   expect_gt(res$nAuthors, 0L)
   expect_true(all(res$Years >= 1990 & res$Years <= 2030))
 
-  # 2. Resumo estatistico
+  # 2. Statistical summary
   s <- suppressMessages(summary(res, k = 5, pause = FALSE))
   expect_type(s, "list")
   expect_true("MainInformation" %in% names(s) || "MainInformationData" %in% names(s) || length(s) > 0)
 
-  # 3. Rede de co-citacao via Cited References (CR)
+  # 3. Reference co-citation network (CR)
   net_cocit <- suppressMessages(
     bibliometrix::biblioNetwork(df, analysis = "co-citation", network = "references")
   )
@@ -29,7 +29,7 @@ test_that("biblioAnalysis runs cleanly on real SciELO JATS dataset", {
   expect_gt(nrow(net_cocit), 0L)
   expect_equal(nrow(net_cocit), ncol(net_cocit))
 
-  # 4. Rede de colaboracao de autores (AU)
+  # 4. Author collaboration network (AU)
   net_collab <- suppressMessages(
     bibliometrix::biblioNetwork(df, analysis = "collaboration", network = "authors")
   )
@@ -37,7 +37,7 @@ test_that("biblioAnalysis runs cleanly on real SciELO JATS dataset", {
   expect_gt(nrow(net_collab), 0L)
   expect_equal(nrow(net_collab), ncol(net_collab))
 
-  # 5. Rede de co-ocorrencia de palavras-chave (author_keywords via DE e keywords via ID)
+  # 5. Keyword co-occurrence network (DE and ID)
   net_kwd_de <- suppressMessages(
     bibliometrix::biblioNetwork(df, analysis = "co-occurrences", network = "author_keywords")
   )
@@ -52,7 +52,7 @@ test_that("biblioAnalysis runs cleanly on real SciELO JATS dataset", {
   expect_gt(nrow(net_kwd_id), 0L)
   expect_equal(nrow(net_kwd_id), ncol(net_kwd_id))
 
-  # 6. Acoplamento bibliografico de autores via CR
+  # 6. Author bibliographic coupling (CR)
   net_coup <- suppressMessages(
     bibliometrix::biblioNetwork(df, analysis = "coupling", network = "authors")
   )
@@ -93,17 +93,17 @@ test_that("biblioAnalysis and biblioNetwork tolerate edge cases and institutiona
   df_edges <- read_scielo_jats(edge_dir, convert = TRUE)
   expect_s3_class(df_edges, "bibliometrixDB")
 
-  # Artigo sem CR e entidades devem processar sem interrupcao
+  # Articles without CR and XML entities should process cleanly
   res_edges <- suppressMessages(bibliometrix::biblioAnalysis(df_edges))
   expect_s3_class(res_edges, "bibliometrix")
   expect_equal(res_edges$Articles, 4L)
 
-  # Redes de colaboracao com autores institucionais (<collab>)
+  # Collaboration network with institutional authors (<collab>)
   net_edges_collab <- suppressMessages(
     bibliometrix::biblioNetwork(df_edges, analysis = "collaboration", network = "authors")
   )
   expect_true(inherits(net_edges_collab, "Matrix") || inherits(net_edges_collab, "matrix") || inherits(net_edges_collab, "igraph"))
-  # Valida presenca do autor institucional como vertice da rede
+  # Verify institutional author appears as a network vertex
   collab_names <- rownames(net_edges_collab)
   expect_true(any(grepl("MINISTERIO DA SAUDE DO BRASIL", collab_names)))
 })

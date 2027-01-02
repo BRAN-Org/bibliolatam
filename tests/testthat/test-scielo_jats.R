@@ -10,16 +10,16 @@ test_that("read_scielo_jats reads single XML file and populates canonical tags",
   expect_equal(attr(df, "dbsource"), "scielo")
   expect_equal(nrow(df), 1L)
 
-  # Valida tags obrigatorias
+  # Required tags
   expect_true(all(c("AU", "TI", "SO", "PY") %in% names(df)))
   expect_equal(df$PY[1], 2014)
   expect_equal(df$SO[1], "Revista de Saude Publica")
   expect_match(df$TI[1], "HIV/AIDS knowledge", fixed = TRUE)
 
-  # Valida normalizacao de autor
+  # Author normalization
   expect_equal(df$AU[1], "GOMES RR; BATISTA FILHO JR")
 
-  # Valida identificadores e metadados adicionais
+  # Identifiers and extra metadata
   expect_equal(df$DI[1], "10.1590/S0034-8910.2014048004911")
   expect_equal(df$SN[1], "0034-8910")
   expect_equal(df$VL[1], "48")
@@ -30,7 +30,7 @@ test_that("read_scielo_jats reads single XML file and populates canonical tags",
   expect_match(df$C1[1], "Universidade Federal de Minas Gerais", fixed = TRUE)
   expect_equal(df$LA[1], "ENGLISH")
 
-  # Valida Cited References (CR)
+  # Cited references (CR)
   expect_false(is.na(df$CR[1]))
   expect_match(df$CR[1], "AARO, 2011, HEALTH EDUC RES, V26, P212, DOI: 10.1093/her/cyq086", fixed = TRUE)
   expect_match(df$CR[1], "ADAM, 2009, J ACQUIR IMMUNE DEFIC SYNDR, V52, P143, DOI: 10.1097/QAI.0b013e3181baf111", fixed = TRUE)
@@ -78,13 +78,13 @@ test_that("read_scielo_jats raises informative errors on invalid input", {
   expect_error(read_scielo_jats(123), "Arquivo ou diretorio nao encontrado")
   expect_error(read_scielo_jats(c("a.xml", "b.xml")), "Arquivo ou diretorio nao encontrado")
 
-  # Arquivo nao XML nem zip
+  # Non-XML / non-zip file
   tmp_txt <- tempfile(fileext = ".txt")
   writeLines("hello", tmp_txt)
   expect_error(read_scielo_jats(tmp_txt), "Formato nao suportado")
   unlink(tmp_txt)
 
-  # Diretorio vazio sem XMLs
+  # Empty directory without XML files
   tmp_empty_dir <- tempfile(pattern = "empty_dir_")
   dir.create(tmp_empty_dir)
   expect_error(read_scielo_jats(tmp_empty_dir), "Nenhum arquivo XML encontrado")

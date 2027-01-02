@@ -70,7 +70,7 @@ test_that("adversarial author permutations on real Iberian/Hispanic multi-author
     AU = rec$AU, TI = rec$TI, SO = rec$SO, PY = rec$PY, DI = NA_character_, stringsAsFactors = FALSE
   ), "scielo")
 
-  # Ordem invertida de coautores + titulo transliterado ASCII
+  # Reversed coauthor order + ASCII-transliterated title
   df2 <- as_bibliometrix(data.frame(
     AU = paste(rev(au_parts), collapse = "; "),
     TI = iconv(rec$TI, to = "ASCII//TRANSLIT"),
@@ -78,7 +78,7 @@ test_that("adversarial author permutations on real Iberian/Hispanic multi-author
   ), "redalyc")
   expect_equal(nrow(merge_bibliolatam(df1, df2, match_by = "title", similarity_threshold = 0.90)), 1L)
 
-  # Truncamento mantendo apenas o primeiro autor real
+  # Truncated to first real author only
   df3 <- df2
   df3$AU <- au_parts[1]
   expect_equal(nrow(merge_bibliolatam(df1, df3, match_by = "title", similarity_threshold = 0.90)), 1L)
@@ -88,12 +88,12 @@ test_that("real multilingual confusion matrix: 50 real duplicates vs 50 real-art
   real_df <- load_real_journals_fixture()
   expect_equal(nrow(real_df), 150L)
 
-  # 1. 50 Duplicatas Verdadeiras extraidas diretamente dos artigos reais (PT-BR, PT-PT, ES-MX, ES-OTHER)
+  # 1. 50 true duplicates drawn from real journal records (PT-BR, PT-PT, ES-MX, ES-OTHER)
   tp_src <- real_df[1:50, ]
   tp_src$DI <- NA_character_
   df_tp1 <- as_bibliometrix(tp_src, dbsource = "scielo")
 
-  # Perturbacao realista de indexacao secundaria (remocao de acentos UTF-8 -> ASCII, hifens espacados e variacao de caixa)
+  # Secondary-index perturbations (UTF-8 -> ASCII, spaced hyphens, casing changes)
   tp_sec <- tp_src
   tp_sec$TI <- iconv(tp_sec$TI, to = "ASCII//TRANSLIT")
   tp_sec$TI <- gsub("[-–—]", " ", tp_sec$TI)
@@ -105,8 +105,8 @@ test_that("real multilingual confusion matrix: 50 real duplicates vs 50 real-art
   recall <- true_matches / 50
   expect_gte(recall, 0.98)
 
-  # 2. 50 Armadilhas Adversariais construidas sobre artigos e autores REAIS distintos (linhas 51..150)
-  # 2a. 15 pares de series reais em PT e ES (Parte I/II, Volumen I/II com subtitulo)
+  # 2. 50 adversarial non-duplicate pairs from distinct real records (rows 51..150)
+  # 2a. 15 PT/ES series pairs (Parte I/II, Volumen I/II with subtitle)
   s_rows <- real_df[51:65, ]
   s_rows$DI <- NA_character_
   s1 <- s_rows; s2 <- s_rows
@@ -116,7 +116,7 @@ test_that("real multilingual confusion matrix: 50 real duplicates vs 50 real-art
                              match_by = "title", similarity_threshold = 0.90)
   expect_equal(nrow(res_s), 30L)
 
-  # 2b. 15 pares de titulos reais identicos atribuidos a autores reais disjuntos do corpus (linhas 66..80 vs 121..150)
+  # 2b. 15 identical titles assigned to disjoint real authors (rows 66..80 vs 121..150)
   h1 <- real_df[66:80, ]; h1$DI <- NA_character_
   h2 <- h1
   cand_au_pool <- real_df$AU[115:150]
@@ -137,7 +137,7 @@ test_that("real multilingual confusion matrix: 50 real duplicates vs 50 real-art
                              match_by = "title", similarity_threshold = 0.90)
   expect_equal(nrow(res_h), 30L)
 
-  # 2c. 10 pares reais com conflito explicito de DOIs (artigo original vs errata)
+  # 2c. 10 pairs with conflicting DOIs (original article vs erratum)
   d1 <- real_df[81:90, ]
   d1$DI <- ifelse(is.na(d1$DI) | !nzchar(d1$DI), paste0("10.1590/real.", 1:10), d1$DI)
   d2 <- d1
@@ -146,7 +146,7 @@ test_that("real multilingual confusion matrix: 50 real duplicates vs 50 real-art
                              match_by = c("doi", "title"), similarity_threshold = 0.85)
   expect_equal(nrow(res_d), 20L)
 
-  # 2d. 10 pares reais de conflito Document Type (THESIS vs ARTICLE do mesmo autor real sem DOI)
+  # 2d. 10 document-type conflict pairs (THESIS vs ARTICLE, same author, no DOI)
   dt1 <- real_df[91:100, ]; dt1$DI <- NA_character_; dt1$DT <- "THESIS"
   dt2 <- dt1; dt2$DT <- "ARTICLE"
   res_dt <- merge_bibliolatam(as_bibliometrix(dt1, "bdtd"), as_bibliometrix(dt2, "scielo"),
@@ -159,11 +159,11 @@ test_that("real multilingual confusion matrix: 50 real duplicates vs 50 real-art
 
 test_that("asymptotic optimizations: reordered Length-Bound, Exact-Match and Canopy instrument pruning stats on real corpus", {
   real_df <- load_real_journals_fixture()
-  # Forca todos no mesmo ano (2022) e sem DOI para estressar o Length-Bound Filter e o Canopy em dados reais
+  # Put all records in 2022 without DOIs to stress length-bound pruning and canopy blocking
   real_df$PY <- 2022L
   real_df$DI <- NA_character_
 
-  # 10 registros reais em df1 (sendo os 5 primeiros duplicados em df2 com transliteracao ASCII) contra 145 registros reais em df2
+  # 10 records in df1 (first 5 duplicated in df2 with ASCII transliteration) vs 145 in df2
   df1 <- real_df[1:10, ]
   df2 <- real_df[c(1:5, 11:150), ]
   df2$TI[1:5] <- iconv(df2$TI[1:5], to = "ASCII//TRANSLIT")
@@ -176,7 +176,7 @@ test_that("asymptotic optimizations: reordered Length-Bound, Exact-Match and Can
   stats <- attr(merged, "merge_stats")
   expect_equal(stats$total_duplicates, 5L)
   expect_equal(nrow(merged), 150L)
-  # Verifica instrumentacao real interna do Length-Bound Filter (> 70% podados em O(1))
+  # Check length-bound filter prunes > 70% of candidates in O(1)
   expect_gt(stats$length_bound_pruned, 0L)
   expect_gt(stats$length_bound_pruned / stats$candidates_before_len, 0.65)
   expect_lt(elapsed, 1.0)

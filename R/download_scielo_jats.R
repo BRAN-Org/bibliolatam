@@ -143,7 +143,7 @@ resolve_scielo_xml_url <- function(id) {
   id <- trimws(id)
   id_clean <- gsub("^https?://(dx\\.)?doi\\.org/", "", id, ignore.case = TRUE)
 
-  # Se ja for uma URL da SciELO
+  # Already a full SciELO URL
   if (grepl("^https?://.*scielo", id, ignore.case = TRUE)) {
     id_https <- sub("^http://", "https://", id, ignore.case = TRUE)
     if (grepl("format=xml", id_https, ignore.case = TRUE)) {

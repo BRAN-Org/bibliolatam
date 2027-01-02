@@ -1,6 +1,6 @@
-## Resumo
-Descreva o que mudou e por quê. PRs devem apontar para `development`.
+## Summary
+Describe what changed and why. Target pull requests to `development`.
 
-## Verificação
-- [ ] `devtools::test()` passou
-- [ ] `R CMD check --as-cran --no-manual` sem erros/warnings (se mexeu em código ou documentação)
+## Verification
+- [ ] `devtools::test()` passed
+- [ ] `R CMD check --as-cran --no-manual` passed without errors or warnings (when code or docs changed)
