@@ -22,7 +22,7 @@
 ## 2027 roadmap (toward `v2.0.0`)
 
 - [x] Baseline benchmark of current SciELO connector (`development` @ `8edc506`, 6 Crossref DOI prefixes + JATS probe): `n = 45` records across 3 queries (`"saude publica"`, `"educacion superior"`, `"open science"`), ~`3.6s`/query, `DI/TI/AU/SO/PY = 100%`, `VL = 80%`, `BP = 36%`, `TC > 0 = 69%`, `LA = 98%` (`82%` `ENGLISH`), `C1 = 27%`, `AB = 13%`, `DE = 0%`, `CR = 0%`. On the JATS probe (`limit = 3`), 2/3 `10.1590` DOIs failed URL resolution (`7.37s`). Also observed a schema mismatch (`26` vs `30` columns when `AU_UN`/`AU1_UN`/`AU_CO`/`AU1_CO` are only added if `C1` is non-empty).
-- [ ] Emit `AU_UN`, `AU1_UN`, `AU_CO`, and `AU1_CO` consistently across all connectors (even when `C1` is empty) so `do.call(rbind, ...)` never fails on mismatched columns.
+- [x] Emit `AU_UN`, `AU1_UN`, `AU_CO`, `AU1_CO`, and optional standard tags (`VL`, `IS`, `BP`, `EP`, `PU`) consistently in `as_bibliometrix()` (even when `C1` is empty) so `rbind()` works cleanly across connectors, and fix multi-row `SR` fallback when `VL`/`BP` are missing (`#61`).
 - [ ] Bundle the official ISSN catalog of the 17 active SciELO Network collections (`articlemeta.scielo.org`, ~2,286 journals) in `inst/extdata/scielo_journals.csv` (`ar`, `bo`, `br`, `cl`, `co`, `cr`, `cu`, `ec`, `es`, `mx`, `pe`, `pt`, `py`, `sp`, `za`, `uy`, `ve`).
 - [ ] Prototype a hybrid SciELO connector on an isolated branch (OpenAlex `primary_location.source.issn` + Crossref fallback + updated JATS resolution) and re-run the same 3-query benchmark (`AB >= 70%`, `DE >= 50%`, `>= 12/17` collections, JATS/CR `>= 80%`, latency `<= 6s`) before replacing the default.
 - [ ] Evaluate additional regional sources (`Biblat/CLASE`, `LILACS/PePSIC`, `Latindex`).

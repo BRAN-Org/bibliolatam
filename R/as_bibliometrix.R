@@ -201,7 +201,8 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
   # Standard WoS/Scopus tags expected by bibliometrix::convert2df
   std_tags <- c(
     "AU", "TI", "SO", "PY", "DE", "ID", "AB", "C1", "RP",
-    "CR", "TC", "DI", "DT", "SN", "LA", "UT", "DB"
+    "CR", "TC", "DI", "DT", "SN", "VL", "IS", "BP", "EP",
+    "PU", "LA", "UT", "DB"
   )
 
   # Fill missing source tags with NA
@@ -211,13 +212,18 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
     }
   }
 
+  n_rows <- nrow(df)
+
   # Coerce PY and TC to numeric so bibliometrix plot and network routines do not fail
   df$PY <- suppressWarnings(as.numeric(as.character(df$PY)))
   df$TC <- suppressWarnings(as.numeric(as.character(df$TC)))
   df$TC[is.na(df$TC)] <- 0
 
   # Keep text fields as character vectors
-  char_tags <- c("AU", "TI", "SO", "DE", "ID", "AB", "C1", "RP", "CR", "DI", "DT", "SN", "LA", "UT")
+  char_tags <- c(
+    "AU", "TI", "SO", "DE", "ID", "AB", "C1", "RP", "CR",
+    "DI", "DT", "SN", "VL", "IS", "BP", "EP", "PU", "LA", "UT"
+  )
   for (tag in char_tags) {
     if (tag %in% names(df) && is.factor(df[[tag]])) {
       df[[tag]] <- as.character(df[[tag]])
@@ -226,29 +232,29 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
 
   # Generate SR (Standard Reference) required by cocMatrix and network builders
   if (!"SR" %in% names(df) || all(is.na(df$SR))) {
-    first_author <- gsub(";.*$", "", df$AU)
+    first_author <- gsub(";.*$", "", as.character(df$AU))
     first_author <- trimws(first_author)
     first_author[is.na(first_author) | !nzchar(first_author)] <- "ANONYMOUS"
 
-    py_val <- if ("PY" %in% names(df)) df$PY else ""
+    py_val <- if ("PY" %in% names(df)) as.character(df$PY) else rep("", n_rows)
     py_val[is.na(py_val)] <- ""
 
-    so_val <- if ("SO" %in% names(df)) trimws(df$SO) else ""
+    so_val <- if ("SO" %in% names(df)) trimws(as.character(df$SO)) else rep("", n_rows)
     so_val[is.na(so_val)] <- ""
 
-    vl_val <- if ("VL" %in% names(df)) paste0("V", trimws(df$VL)) else ""
-    vl_val[is.na(df$VL) | !nzchar(df$VL)] <- ""
+    vl_raw <- if ("VL" %in% names(df)) trimws(as.character(df$VL)) else rep("", n_rows)
+    vl_val <- ifelse(is.na(vl_raw) | !nzchar(vl_raw), "", paste0("V", vl_raw))
 
-    bp_val <- if ("BP" %in% names(df)) paste0("P", trimws(df$BP)) else ""
-    bp_val[is.na(df$BP) | !nzchar(df$BP)] <- ""
+    bp_raw <- if ("BP" %in% names(df)) trimws(as.character(df$BP)) else rep("", n_rows)
+    bp_val <- ifelse(is.na(bp_raw) | !nzchar(bp_raw), "", paste0("P", bp_raw))
 
-    di_val <- if ("DI" %in% names(df)) paste0("DOI ", trimws(df$DI)) else ""
-    di_val[is.na(df$DI) | !nzchar(df$DI)] <- ""
+    di_raw <- if ("DI" %in% names(df)) trimws(as.character(df$DI)) else rep("", n_rows)
+    di_val <- ifelse(is.na(di_raw) | !nzchar(di_raw), "", paste0("DOI ", di_raw))
 
-    sr_vec <- character(nrow(df))
-    for (i in seq_len(nrow(df))) {
+    sr_vec <- character(n_rows)
+    for (i in seq_len(n_rows)) {
       parts <- c(first_author[i], py_val[i], so_val[i], vl_val[i], bp_val[i], di_val[i])
-      parts <- parts[nzchar(parts)]
+      parts <- parts[!is.na(parts) & nzchar(parts)]
       sr_vec[i] <- paste(parts, collapse = ", ")
     }
     df$SR <- make.unique(toupper(sr_vec), sep = "-")
@@ -269,32 +275,47 @@ as_bibliometrix <- function(df, dbsource = c("spell", "scielo", "bdtd", "oasisbr
     df$ID <- df$DE
   }
 
-  # Derive uppercase AU_UN/AU1_UN/AU_CO/AU1_CO while preserving original C1
-  if ("C1" %in% names(df) && any(!is.na(df$C1) & nzchar(trimws(df$C1)))) {
-    df$C1 <- ifelse(
-      is.na(df$C1),
-      NA_character_,
-      gsub("[ \t]+", " ", trimws(as.character(df$C1)))
-    )
-    aff_info <- bl_extract_aff_and_countries(df$C1, rp_vec = if ("RP" %in% names(df)) df$RP else NULL)
-    if (!"AU_UN" %in% names(df) || all(is.na(df$AU_UN) | !nzchar(trimws(as.character(df$AU_UN))))) {
-      df$AU_UN <- aff_info$AU_UN
-    }
-    if (!"AU1_UN" %in% names(df) || all(is.na(df$AU1_UN) | !nzchar(trimws(as.character(df$AU1_UN))))) {
-      df$AU1_UN <- aff_info$AU1_UN
-    }
-    if (!"AU_CO" %in% names(df) || all(is.na(df$AU_CO) | !nzchar(trimws(as.character(df$AU_CO))))) {
-      df$AU_CO <- aff_info$AU_CO
-    }
-    if (!"AU1_CO" %in% names(df) || all(is.na(df$AU1_CO) | !nzchar(trimws(as.character(df$AU1_CO))))) {
-      df$AU1_CO <- aff_info$AU1_CO
+  # Normalize C1 and always emit AU_UN/AU1_UN/AU_CO/AU1_CO so rbind() stays consistent
+  c1_chr <- as.character(df$C1)
+  c1_trim <- trimws(c1_chr)
+  df$C1 <- ifelse(
+    is.na(c1_chr) | !nzchar(c1_trim),
+    NA_character_,
+    gsub("[ \t]+", " ", c1_trim)
+  )
+
+  aff_cols <- c("AU_UN", "AU1_UN", "AU_CO", "AU1_CO")
+  for (col in aff_cols) {
+    if (!col %in% names(df)) {
+      df[[col]] <- rep(NA_character_, n_rows)
+    } else if (is.factor(df[[col]])) {
+      df[[col]] <- as.character(df[[col]])
     }
   }
 
-  # preenche dbsource
+  rp_has_vals <- "RP" %in% names(df) && any(!is.na(df$RP) & nzchar(trimws(as.character(df$RP))))
+  c1_has_vals <- any(!is.na(df$C1))
+  if (c1_has_vals || rp_has_vals) {
+    aff_info <- bl_extract_aff_and_countries(df$C1, rp_vec = if ("RP" %in% names(df)) df$RP else NULL)
+    for (col in aff_cols) {
+      cur <- as.character(df[[col]])
+      if (all(is.na(cur) | !nzchar(trimws(cur)))) {
+        df[[col]] <- aff_info[[col]]
+      }
+    }
+    # Clear unparseable C1 entries when no AU_UN could be extracted so biblioAnalysis() skips empty aggregation
+    if (c1_has_vals && all(is.na(df$AU_UN))) {
+      df$C1[is.na(df$AU_UN)] <- NA_character_
+    }
+  }
+
+  # Set database tag and S3 class
   df$DB <- dbsource
 
-  # contrato canonico
+  canonical_order <- c(std_tags, "SR", "SR_FULL", "JI", "J9", aff_cols)
+  extra_cols <- setdiff(names(df), canonical_order)
+  df <- df[, c(canonical_order, extra_cols), drop = FALSE]
+
   class(df) <- unique(c("bibliometrixDB", class(df)))
   attr(df, "dbsource") <- dbsource
 

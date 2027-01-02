@@ -1,4 +1,4 @@
-test_that("as_bibliometrix rejeita entradas invalidas", {
+test_that("as_bibliometrix rejects invalid inputs", {
   expect_error(as_bibliometrix("nao sou df"), "precisa ser um data.frame")
   expect_error(as_bibliometrix(data.frame()), "df esta vazio")
   expect_error(
@@ -7,7 +7,7 @@ test_that("as_bibliometrix rejeita entradas invalidas", {
   )
 })
 
-test_that("as_bibliometrix converte com sucesso e bate no contrato", {
+test_that("as_bibliometrix converts records and builds clean multi-row SR", {
   raw_df <- data.frame(
     AU = c("SILVA, J; SANTOS, M", "GAMA, G"),
     TI = c("Estudo Bibliometrico", "Ciencia Aberta"),
@@ -29,9 +29,70 @@ test_that("as_bibliometrix converte com sucesso e bate no contrato", {
   expect_true(all(c("SR", "SR_FULL", "JI", "J9") %in% names(res)))
   expect_true(!is.na(res$SR[1]) && nzchar(res$SR[1]))
   expect_equal(res$SR[1], "SILVA, J, 2023, REVISTA XPTO")
+  expect_equal(res$SR[2], "GAMA, G, 2024, REVISTA ABC")
 })
 
-test_that("as_bibliometrix preserva TC e CR quando ja existentes", {
+test_that("as_bibliometrix keeps columns consistent for rbind across connectors", {
+  d_no_c1 <- as_bibliometrix(data.frame(
+    AU = c("SILVA, J", "GAMA, G"),
+    TI = c("Study 1", "Study 2"),
+    SO = c("Journal A", "Journal B"),
+    PY = c(2023, 2024),
+    stringsAsFactors = FALSE
+  ), dbsource = "bdtd")
+
+  d_blank_c1 <- as_bibliometrix(data.frame(
+    AU = c("LIMA, P", "SOUZA, A"),
+    TI = c("Study 3", "Study 4"),
+    SO = c("Journal C", "Journal D"),
+    PY = c(2022, 2023),
+    C1 = c("", "   "),
+    stringsAsFactors = FALSE
+  ), dbsource = "scielo")
+
+  d_with_c1 <- as_bibliometrix(data.frame(
+    AU = "SANTOS, M",
+    TI = "Study 5",
+    SO = "Journal E",
+    PY = 2024,
+    C1 = "Univ Sao Paulo, Brazil",
+    VL = "12",
+    IS = "3",
+    BP = "45",
+    EP = "60",
+    PU = "Editora X",
+    stringsAsFactors = FALSE
+  ), dbsource = "scielo")
+
+  expected_cols <- c("AU_UN", "AU1_UN", "AU_CO", "AU1_CO", "VL", "IS", "BP", "EP", "PU")
+  expect_true(all(expected_cols %in% names(d_no_c1)))
+  expect_true(all(expected_cols %in% names(d_blank_c1)))
+  expect_true(all(expected_cols %in% names(d_with_c1)))
+  expect_identical(names(d_no_c1), names(d_blank_c1))
+  expect_identical(names(d_no_c1), names(d_with_c1))
+  expect_true(all(is.na(d_blank_c1$C1)))
+  expect_true(all(is.na(d_no_c1$AU_UN)))
+  expect_equal(d_with_c1$AU1_CO, "BRAZIL")
+
+  combined <- rbind(d_no_c1, d_blank_c1, d_with_c1)
+  expect_equal(nrow(combined), 5L)
+})
+
+test_that("as_bibliometrix clears punctuation-only C1 when no AU_UN can be extracted", {
+  d_punct <- as_bibliometrix(data.frame(
+    AU = "SILVA, J",
+    TI = "Study",
+    SO = "Journal",
+    PY = 2023,
+    C1 = "; , ;",
+    stringsAsFactors = FALSE
+  ), dbsource = "scielo")
+
+  expect_true(is.na(d_punct$C1[1]))
+  expect_true(is.na(d_punct$AU_UN[1]))
+})
+
+test_that("as_bibliometrix preserves existing TC and CR", {
   raw_df <- data.frame(
     AU = "ALMEIDA R",
     TI = "Impacto da Ciencia",
@@ -49,7 +110,7 @@ test_that("as_bibliometrix preserva TC e CR quando ja existentes", {
   expect_equal(res$DI, "10.1590/test")
 })
 
-test_that("as_bibliometrix trata fatores e anos ausentes defensivamente", {
+test_that("as_bibliometrix handles factors and missing years", {
   raw_df <- data.frame(
     AU = factor("COSTA L"),
     TI = factor("Titulo em Fator"),
@@ -64,7 +125,7 @@ test_that("as_bibliometrix trata fatores e anos ausentes defensivamente", {
   expect_true(is.na(res$PY[1]))
 })
 
-test_that("as_bibliometrix idempotencia quando objeto ja e bibliometrixDB", {
+test_that("as_bibliometrix is idempotent on bibliometrixDB objects", {
   raw_df <- data.frame(
     AU = "SILVA J",
     TI = "Artigo Idempotente",
@@ -76,4 +137,5 @@ test_that("as_bibliometrix idempotencia quando objeto ja e bibliometrixDB", {
   res2 <- as_bibliometrix(res1, dbsource = "scielo")
   expect_s3_class(res2, "bibliometrixDB")
   expect_equal(nrow(res1), nrow(res2))
+  expect_identical(names(res1), names(res2))
 })
