@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Logo bibliolatam (Apple App Store squircle G2, prisma arco-íris LatAm e diamante 3D)">
+  <defs>
+    <path id="icon-shape" d="       M 0.50 175.24       C 0.50 109.80, 0.50 92.07, 9.20 71.07       A 114.31 114.31 0 0 1 71.07 9.20       C 92.07 0.50, 109.80 0.50, 175.24 0.50       L 336.76 0.50       C 402.20 0.50, 419.93 0.50, 440.93 9.20       A 114.31 114.31 0 0 1 502.80 71.07       C 511.50 92.07, 511.50 109.80, 511.50 175.24       L 511.50 336.76       C 511.50 402.20, 511.50 419.93, 502.80 440.93       A 114.31 114.31 0 0 1 440.93 502.80       C 419.93 511.50, 402.20 511.50, 336.76 511.50       L 175.24 511.50       C 109.80 511.50, 92.07 511.50, 71.07 502.80       A 114.31 114.31 0 0 1 9.20 440.93       C 0.50 419.93, 0.50 402.20, 0.50 336.76       Z" />
+    <clipPath id="icon-clip">
+      <use href="#icon-shape" />
+    </clipPath>
+    <path id="beam-shape" d="M 0 120.0 C 96 182.4, 209 208.7, 327.1 208.1 C 328.3 300.0, 329.6 400.0, 369.0 512.0 L 0 512.0 Z">
+      </path>
+    <clipPath id="beam-clip">
+      <use href="#beam-shape" />
+    </clipPath>
+    <path id="gem-shape" d="M 343.9 91.7 Q 348.0 86.0, 355.0 86.0 L 413.0 86.0 Q 420.0 86.0, 424.1 91.7 L 440.9 115.3 Q 445.0 121.0, 440.5 126.4 L 388.5 188.6 Q 384.0 194.0, 379.5 188.6 L 327.5 126.4 Q 323.0 121.0, 327.1 115.3 Z">
+      </path>
+    <clipPath id="gem-clip">
+      <use href="#gem-shape" />
+    </clipPath>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050506" />
+      <stop offset="55%" stop-color="#0d0d10" />
+      <stop offset="100%" stop-color="#19191d" />
+    </linearGradient>
+    <radialGradient id="beam-base-grad" cx="327" cy="208" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff8dd">
+        </stop>
+      <stop offset="28%" stop-color="#f1fff8">
+        </stop>
+      <stop offset="56%" stop-color="#f4faff">
+        </stop>
+      <stop offset="84%" stop-color="#fcfdff">
+        </stop>
+      <stop offset="100%" stop-color="#ffffff">
+        </stop>
+    </radialGradient>
+    <linearGradient id="upper-wing-grad" x1="327" y1="208" x2="0" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffd24c" />
+      <stop offset="28%" stop-color="#ffe175" />
+      <stop offset="60%" stop-color="#ffa25c" />
+      <stop offset="86%" stop-color="#ff6f76" />
+      <stop offset="100%" stop-color="#ff9296" />
+    </linearGradient>
+    <linearGradient id="upper-ridge-grad" x1="327" y1="208" x2="0" y2="294" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffbe6" stop-opacity="0.90" />
+      <stop offset="48%" stop-color="#f4fff8" stop-opacity="0.94" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98" />
+    </linearGradient>
+    <radialGradient id="left-emerald-grad" cx="327" cy="208" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9eeecc">
+        </stop>
+      <stop offset="25%" stop-color="#6cedb1">
+        </stop>
+      <stop offset="50%" stop-color="#98f6cb">
+        </stop>
+      <stop offset="75%" stop-color="#e6fdf3">
+        </stop>
+      <stop offset="100%" stop-color="#f8fffb">
+        </stop>
+    </radialGradient>
+    <radialGradient id="right-cobalt-grad" cx="327" cy="208" r="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a2c2ff">
+        </stop>
+      <stop offset="25%" stop-color="#61a2ff">
+        </stop>
+      <stop offset="50%" stop-color="#77c2ff">
+        </stop>
+      <stop offset="75%" stop-color="#cbebff">
+        </stop>
+      <stop offset="100%" stop-color="#ecf8ff">
+        </stop>
+    </radialGradient>
+    <linearGradient id="right-rim-grad" x1="327" y1="208" x2="352" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffcf5c" />
+      <stop offset="36%" stop-color="#ff976d" />
+      <stop offset="72%" stop-color="#ff7584" />
+      <stop offset="100%" stop-color="#ffd2d8" />
+    </linearGradient>
+    <radialGradient id="left-coral-tint" cx="12" cy="220" r="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff7a82" stop-opacity="0.52" />
+      <stop offset="55%" stop-color="#ffa98f" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="corner-white-bloom" cx="42" cy="482" r="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.80" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bottom-coral-tint" cx="332" cy="488" r="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff8c96" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#ff8c96" stop-opacity="0" />
+    </radialGradient>
+    <filter id="ray-blur-soft" filterUnits="userSpaceOnUse" x="-40" y="100" width="460" height="460">
+      <feGaussianBlur stdDeviation="6.5" />
+    </filter>
+    <filter id="ray-blur-tight" filterUnits="userSpaceOnUse" x="-40" y="100" width="460" height="460">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <filter id="ridge-blur" filterUnits="userSpaceOnUse" x="-40" y="100" width="440" height="320">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+    <filter id="streak-blur" filterUnits="userSpaceOnUse" x="-40" y="100" width="460" height="460">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+  </defs>
+  <g clip-path="url(#icon-clip)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg-grad)" />
+    <g clip-path="url(#beam-clip)">
+      <rect x="-10" y="95" width="405" height="430" fill="url(#beam-base-grad)" />
+      <polygon points="327.1,208.1 0,104 0,288.8" fill="url(#upper-wing-grad)">
+        </polygon>
+      <circle cx="12" cy="220" r="105" fill="url(#left-coral-tint)" />
+      <polygon points="327.1,208.1 0,291.3 0,435.0" fill="url(#left-emerald-grad)" filter="url(#ray-blur-soft)">
+        </polygon>
+      <polygon points="327.1,208.1 127.0,512 311.8,512" fill="url(#right-cobalt-grad)" filter="url(#ray-blur-soft)">
+        </polygon>
+      <polygon points="327.1,208.1 0,251.8 0,302.5" fill="url(#upper-ridge-grad)" filter="url(#ridge-blur)">
+        </polygon>
+      <g filter="url(#streak-blur)">
+        <polygon points="-0.2,210.0 0.2,190.0 13.1,200.3" fill="#fff7d6" opacity="0.00">
+          </polygon>
+        <polygon points="21.7,360.1 10.6,335.4 140.4,291.9" fill="#eafff4" opacity="0.51">
+          </polygon>
+        <polygon points="277.0,377.7 261.7,372.4 309.2,259.5" fill="#eef7ff" opacity="0.49">
+          </polygon>
+      </g>
+      <polygon points="327.1,208.1 0,423.8 0,512 129.8,512" fill="#ffffff" filter="url(#ray-blur-tight)">
+        </polygon>
+      <polygon points="327.1,208.1 0,451.8 0,512 111.0,512" fill="#ffffff" opacity="0.95">
+        </polygon>
+      <path d="M 327.1 208.1 L 303.8 512 L 371.0 512 C 329.6 400, 328.3 300, 327.1 208.1 Z" fill="url(#right-rim-grad)" filter="url(#ray-blur-tight)">
+        </path>
+      <circle cx="332" cy="488" r="78" fill="url(#bottom-coral-tint)" />
+      <circle cx="42" cy="482" r="158" fill="url(#corner-white-bloom)" />
+    </g>
+    <use href="#gem-shape" fill="#eaf7ff" />
+    <g clip-path="url(#gem-clip)">
+      <polygon points="345.0,86.0 345.0,86.0 318.0,121.0 318.0,121.0" fill="#fffef8">
+          </polygon>
+      <polygon points="345.0,86.0 348.5,86.0 323.5,121.0 318.0,121.0" fill="#fdfef9">
+          </polygon>
+      <polygon points="347.5,86.0 369.6,86.0 359.2,121.0 322.5,121.0" fill="#f8fcfe">
+          </polygon>
+      <polygon points="368.6,86.0 399.4,86.0 409.8,121.0 358.2,121.0" fill="#effaff">
+          </polygon>
+      <polygon points="398.4,86.0 420.5,86.0 445.5,121.0 408.8,121.0" fill="#a4ccff">
+          </polygon>
+      <polygon points="318.0,121.0 318.0,121.0 384.0,194.0" fill="#fffef8">
+          </polygon>
+      <polygon points="318.0,121.0 323.5,121.0 384.0,194.0" fill="#fffefa">
+          </polygon>
+      <polygon points="322.5,121.0 359.2,121.0 384.0,194.0" fill="#ffffff">
+          </polygon>
+      <polygon points="358.2,121.0 409.8,121.0 384.0,194.0" fill="#daf4ff">
+          </polygon>
+      <polygon points="408.8,121.0 445.5,121.0 384.0,194.0" fill="#4d88ff">
+          </polygon>
+    </g>
+    <use href="#icon-shape" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3.0" />
+  </g>
+</svg>

@@ -1,19 +1,34 @@
-# bibliolatam
+> [!WARNING]
+> **O bibliolatam está em desenvolvimento ativo** e ainda não está perfeito — a usabilidade do app vai melhorar bastante e novas funcionalidades estão a caminho. Deixe uma **Star** ⭐ e ative o **Watch** 👀 no repositório para ser avisado quando sair uma nova release.
 
-<p align="left">
-  <a href="https://github.com/BRAN-Org/bibliolatam/blob/main/README.md"><img src="https://raw.githubusercontent.com/BRAN-Org/bibliolatam/main/docs/assets/badge-english.svg" alt="English Version" height="28" /></a>
-  <a href="https://github.com/BRAN-Org/bibliolatam/blob/main/README.pt-BR.md"><img src="https://raw.githubusercontent.com/BRAN-Org/bibliolatam/main/docs/assets/badge-portugues.svg" alt="Versão em Português" height="28" /></a>
-  <a href="https://github.com/BRAN-Org/bibliolatam/blob/main/README.es.md"><img src="https://raw.githubusercontent.com/BRAN-Org/bibliolatam/main/docs/assets/badge-espanol.svg" alt="Versión en Español" height="28" /></a>
+<div align="center">
+
+<img src="docs/assets/bibliolatam-logo-animated.svg" alt="bibliolatam" width="136" height="136" />
+
+<h1>bibliolatam</h1>
+
+<p>
+  <strong>Bibliometria de acesso aberto para América Latina e Península Ibérica em R</strong><br />
+  SciELO, SPELL, BDTD, Oasisbr, LA Referencia, Dialnet, TESEO e Redalyc em <code>bibliometrixDB</code>.
 </p>
 
-[![CRAN status](https://www.r-pkg.org/badges/version/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
-[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/bibliolatam)](https://CRAN.R-project.org/package=bibliolatam)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23623700.svg)](https://doi.org/10.5281/zenodo.23623700)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](#licença)
+<p>
+  <a href="https://CRAN.R-project.org/package=bibliolatam"><img src="https://www.r-pkg.org/badges/version/bibliolatam" alt="CRAN status" /></a>
+  <a href="https://CRAN.R-project.org/package=bibliolatam"><img src="https://cranlogs.r-pkg.org/badges/grand-total/bibliolatam" alt="CRAN downloads" /></a>
+  <a href="https://doi.org/10.5281/zenodo.23623700"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.23623700.svg" alt="DOI" /></a>
+  <img src="https://img.shields.io/badge/R-%3E%3D%204.0.0-276DC3" alt="R >= 4.0.0" />
+  <a href="#licença"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License: GPL v3" /></a>
+</p>
 
-O `bibliolatam` lê exportações locais e consulta APIs públicas de repositórios de acesso aberto da América Latina e Península Ibérica (SciELO, SPELL, BDTD, Oasisbr, LA Referencia, Dialnet, TESEO e Redalyc). O pacote normaliza nomes de autores brasileiros e hispânicos, remove duplicatas entre bases e devolve data frames `bibliometrixDB` nas tags padrão da Web of Science.
+<p>
+  <a href="README.md"><img src="https://img.shields.io/badge/English-808080?style=flat" alt="English" /></a>
+  <a href="README.pt-BR.md"><img src="https://img.shields.io/badge/Portugu%C3%AAs-007ec6?style=flat" alt="Português" /></a>
+  <a href="README.es.md"><img src="https://img.shields.io/badge/Espa%C3%B1ol-808080?style=flat" alt="Español" /></a>
+</p>
 
-Ele funciona sozinho no R ou via interface Shiny própria (`run_app()`, sem depender do `bibliometrix`). Quando o [`bibliometrix`](https://github.com/massimoaria/bibliometrix) está instalado, os dados entram direto em `biblioAnalysis()`, `biblioNetwork()` e no `biblioshiny`, complementando os parsers nativos voltados a bases globais (ver [issue #689 do bibliometrix](https://github.com/massimoaria/bibliometrix/issues/689)).
+</div>
+
+O `bibliolatam` normaliza nomes de autores brasileiros e hispânicos, remove duplicatas entre bases e devolve data frames `bibliometrixDB` nas tags padrão da Web of Science. Ele funciona sozinho no R ou via interface Shiny própria (`run_app()`, sem depender do `bibliometrix`). Quando o [`bibliometrix`](https://github.com/massimoaria/bibliometrix) está instalado, os dados entram direto em `biblioAnalysis()`, `biblioNetwork()` e no `biblioshiny`, complementando os parsers nativos voltados a bases globais (ver [issue #689 do bibliometrix](https://github.com/massimoaria/bibliometrix/issues/689)).
 
 ## Instalação
 
