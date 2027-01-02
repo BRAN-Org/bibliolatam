@@ -1,7 +1,7 @@
 #' Settings & API Diagnostics UI Component
 #'
 #' Provides global network, API quota (Crossref Polite Pool / OpenAlex key), export defaults,
-#' live endpoint health checks, and R environment diagnostics styled with the BRAN editorial system.
+#' live endpoint health checks, and R environment diagnostics.
 #'
 #' @param lang Character. Interface language: `"en"`, `"pt"`, or `"es"`. Default is `"en"`.
 #' @return A Shiny tag list (`shiny.tag.list`).

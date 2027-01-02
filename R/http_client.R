@@ -1,6 +1,4 @@
-# ==============================================================================
-# Unified HTTP Client, Retry/Backoff (HTTP 429), Batch Pool & API Health Check
-# ==============================================================================
+# Unified HTTP Client, Retry/Backoff (HTTP 429), Batch Pool and API Health Check
 
 #' Compute Retry Delay Respecting HTTP Retry-After Header
 #'

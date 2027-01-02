@@ -1,6 +1,4 @@
-# ==============================================================================
-# Merge Normalization, Multilingual Token Helpers & Blocking Indexes
-# ==============================================================================
+# Merge Normalization, Multilingual Token Helpers and Blocking Indexes
 
 #' Clean and standardize DOI strings
 #'

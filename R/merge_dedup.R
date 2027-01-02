@@ -1,6 +1,4 @@
-# ==============================================================================
-# Deduplication Candidate Indexing, Unified Guardrails & Pair Resolution
-# ==============================================================================
+# Deduplication Candidate Indexing, Unified Guardrails and Pair Resolution
 
 #' Retrieve Available Candidate Indices Compatible with +-1 Publication Year
 #'

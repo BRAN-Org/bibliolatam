@@ -1,9 +1,6 @@
 #' Build the Omnisearch Left Sidebar UI (Simple vs. Advanced)
 #'
-#' Symmetrical two-row header with pure CSS 50/50 mode switcher, crisp SVG
-#' disclosure chevrons (no raw Unicode triangles), full-width search box, clean
-#' 2-column database grid, calm sentence-case typography, progressive disclosure
-#' for Advanced mode, and local session history drawer.
+#' Builds the left search sidebar with Simple and Advanced modes and local session drawer.
 #'
 #' @param lang Character. Interface language (`"en"`, `"pt"`, or `"es"`).
 #' @return A `shiny.tag` aside element (`#dwLeftPane`).
@@ -37,7 +34,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
     id = "dwLeftPane",
     class = "dw-left-pane",
 
-    # Symmetrical Two-Row Sidebar Header
+    # Sidebar header and mode toggle
     shiny::div(
       class = "bl-sb-top",
       shiny::div(
@@ -87,7 +84,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
       )
     ),
 
-    # Animated Local Sessions & Portable .rds Project Drawer
+    # Local sessions and .rds project drawer
     shiny::div(
       id = "dwHistoryDrawerWrap",
       class = "dw-acc-body-wrap",
@@ -128,7 +125,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
     shiny::div(
       class = "dw-left-scroll",
 
-      # 1. TERMOS DE BUSCA
+      # Search terms
       shiny::div(
         class = "dw-pane-section",
         shiny::div(
@@ -185,7 +182,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
             )
           ),
 
-          # Advanced-only dynamic Boolean Builder
+          # Boolean query builder (Advanced mode)
           shiny::div(id = "dwExtraQueryRows", class = "dw-clause-list bl-adv-only-flex"),
           shiny::div(
             class = "dw-clause-add-bar bl-adv-only-flex",
@@ -223,7 +220,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
         )
       ),
 
-      # 2. BASES DE DADOS
+      # Data sources
       shiny::div(
         class = "dw-pane-section",
         shiny::div(
@@ -298,7 +295,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
           )
         ),
 
-        # Advanced-only: Limit per source + high-visibility SVG disclosure bar
+        # Per-source limit and source settings (Advanced mode)
         shiny::div(
           class = "bl-adv-only",
           shiny::div(
@@ -502,7 +499,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
         )
       ),
 
-      # 3. PERIODO & IDIOMA
+      # Year range and language
       shiny::div(
         class = "dw-pane-section",
         shiny::div(
@@ -553,7 +550,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
         shiny::uiOutput("omniMultilingualPreviewUI")
       ),
 
-      # 4A (ADVANCED): CRITERIOS DE INCLUSAO
+      # Inclusion filters (Advanced mode)
       shiny::div(
         id = "dwAccFilters",
         class = "dw-acc-sec bl-adv-only",
@@ -606,7 +603,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
         )
       ),
 
-      # 4B (ADVANCED): PROCESSAMENTO & EXPORTACAO
+      # Processing and export options (Advanced mode)
       shiny::div(
         id = "dwAccTech",
         class = "dw-acc-sec bl-adv-only",
@@ -679,7 +676,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
         )
       ),
 
-      # 4C (ADVANCED): ARQUIVOS LOCAIS
+      # Local files (Advanced mode)
       shiny::div(
         id = "dwAccLocalFiles",
         class = "dw-acc-sec bl-adv-only",
@@ -720,7 +717,7 @@ bl_omnisearch_sidebar_ui <- function(lang = "en") {
       )
     ),
 
-    # Clean Sticky Search Footer
+    # Sticky search footer
     shiny::div(
       class = "bl-sb-footer",
       shiny::actionButton(

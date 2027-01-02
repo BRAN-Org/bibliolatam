@@ -1,8 +1,6 @@
 #' Internal Lucide SVG Icon Library (ISC License)
 #'
-#' Generates crisp, uniform outline SVG icons (1.6px stroke, round caps/joins)
-#' modeled after Lucide / SF Symbols with zero external CDN requests and pure
-#' 7-bit ASCII paths.
+#' Generates inline Lucide-compatible outline SVG icons with no external CDN requests.
 #'
 #' @param name Character scalar icon name.
 #' @param size Numeric pixel size (width and height). Default `14`.

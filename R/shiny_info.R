@@ -1,6 +1,6 @@
 #' Bibliolatam Info UI Component for Biblioshiny and BRAN About Page
 #'
-#' Renders the information and documentation tab styled with the BRAN editorial design system.
+#' Renders the About tab with source transparency notes, release notes, and licensing.
 #'
 #' @param lang Character. Interface language: "en", "pt", or "es". Default is "en".
 #' @return A Shiny tag list (`shiny.tag.list`) containing the HTML documentation and governance overview for bibliolatam.

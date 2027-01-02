@@ -597,7 +597,7 @@ BL_I18N_DICT <- list(
     es = "Registro espanol de tesis doctorales via backend OpenAlex ES Dissertations y parser TESEO CSV/HTML/RIS (Director mapeado en RP)."
   ),
 
-  # Datawrapper-style 4-Step Scientometric Workbench keys
+  # Omnisearch workbench keys
   dw_step_1 = list(en = "Strategy & Collection", pt = "Estrat\u00e9gia & Coleta", es = "Estrategia y Colecta"),
   dw_step_2 = list(en = "Cleaning & Screening", pt = "Limpeza & Triagem", es = "Limpieza y Cribado"),
   dw_step_3 = list(en = "Duplicate Audit", pt = "Auditoria Duplicatas", es = "Auditor\u00eda Duplicados"),

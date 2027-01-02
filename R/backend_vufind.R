@@ -1,6 +1,4 @@
-# ==============================================================================
 # VuFind / Solr REST API Backend (Shared by BDTD, Oasisbr, and LA Referencia)
-# ==============================================================================
 
 #' Internal helper to query VuFind REST API
 #'

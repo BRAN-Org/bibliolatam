@@ -1,6 +1,4 @@
-/* ==========================================================================
- * bibliolatam UI - Atomic Controls, Tooltips, Badges & Progress Primitives
- * ========================================================================== */
+/* Shared controls, tooltips, badges, and progress elements */
 
 /* Instant Hover Help Tooltip Badges */
 .bl-help-badge {
@@ -103,7 +101,7 @@
   pointer-events: none !important;
 }
 
-/* Custom Apple-Style Pill Switch (bl_switch) */
+/* Toggle switch (bl_switch) */
 .bl-switch-row {
   margin: 0 0 6px 0 !important;
   width: 100%;

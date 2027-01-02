@@ -1,6 +1,4 @@
-# ==============================================================================
-# Omnisearch Server Submodule: Query Compilation, Search Execution & Diagnostics
-# ==============================================================================
+# Omnisearch Server Submodule: Query Compilation, Search Execution and Diagnostics
 
 #' Omnisearch Server Submodule: Query Compilation, Search Execution & Diagnostics
 #'

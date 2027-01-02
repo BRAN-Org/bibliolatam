@@ -39,7 +39,7 @@ read_bdtd <- function(file, convert = TRUE) {
   cnames_clean <- bl_strip_accents_ascii(cnames_raw)
   cnames_clean <- gsub("[^a-z0-9]", "", cnames_clean)
 
-  # dicionario de sinonimos do portal BDTD / Oasisbr / VuFind
+  # Column name aliases from BDTD / Oasisbr / VuFind exports
   mapa_tags <- list(
     TI = c("titulo", "title"),
     AU = c("autores", "autor", "authors", "author"),
@@ -66,7 +66,7 @@ read_bdtd <- function(file, convert = TRUE) {
 
   out <- as.data.frame(res_list, stringsAsFactors = FALSE)
 
-  # valida colunas essenciais
+  # Check required columns
   if (!"TI" %in% names(out) || !"AU" %in% names(out)) {
     stop("Nao foi possivel identificar as colunas obrigatorias (Titulo, Autores) da BDTD/Oasisbr.", call. = FALSE)
   }
@@ -108,7 +108,7 @@ read_bdtd <- function(file, convert = TRUE) {
     out$RP <- vapply(out$RP, normalize_authors, FUN.VALUE = character(1L), USE.NAMES = FALSE)
   }
 
-  # classifica tipo documental (DT)
+  # Map document type (DT)
   if ("DT" %in% names(out)) {
     out$DT <- toupper(out$DT)
     out$DT <- ifelse(

@@ -1,21 +1,12 @@
-# ==============================================================================
-# Central Editable Registry of External Bibliographic Sources & API Endpoints
-# ==============================================================================
+# Source registry and API endpoints.
 #
-# HOW TO UPDATE A SOURCE MANUALLY IF AN UPSTREAM API CHANGES:
-#   1. Endpoint URL changed (e.g., IBICT moved VuFind path):
-#      Edit `base_url` (and `health_url` if used) inside `BL_SOURCE_REGISTRY`.
-#   2. SciELO added a new national collection DOI prefix:
-#      Add `cc = "10.xxxxx"` under `BL_SOURCE_REGISTRY$scielo$doi_prefixes`.
-#   3. OpenAlex reassigned Dialnet's source ID:
-#      Update `BL_SOURCE_REGISTRY$dialnet$openalex_source_id`.
-#   4. VuFind changed returned field names or search type parameter:
-#      Edit `vufind_fields` or `vufind_field_types` on the affected source.
-#   5. Runtime override without editing package source (e.g., testing a mirror):
-#      Use `bibliolatam_configure_source("bdtd", base_url = "https://...")`.
-#
-# Keep all strings in this file pure 7-bit ASCII for CRAN portability.
-# ==============================================================================
+# To update a source when an upstream API changes:
+#   1. Endpoint URL changed: edit `base_url` (and `health_url`) in `BL_SOURCE_REGISTRY`.
+#   2. New SciELO DOI prefix: add `cc = "10.xxxxx"` under `BL_SOURCE_REGISTRY$scielo$doi_prefixes`.
+#   3. OpenAlex reassigned Dialnet's source ID: update `BL_SOURCE_REGISTRY$dialnet$openalex_source_id`.
+#   4. VuFind field/type changes: edit `vufind_fields` or `vufind_field_types`.
+#   5. Temporary runtime override: use `bibliolatam_configure_source("bdtd", base_url = "https://...")`.
+# Keep strings in this file 7-bit ASCII.
 
 #' Default Crossref Field Parameter Mapping
 #' @noRd

@@ -1,8 +1,6 @@
 #' Build the Omnisearch Right Inspector Pane UI
 #'
-#' Clean Apple/Zotero-inspired reading & screening inspector with minimal
-#' icon-only expand button (no redundant `<` / `>` or duplicate minimize icons)
-#' and tactile 3-state PRISMA screening dock.
+#' Builds the right-hand record details and three-state screening panel.
 #'
 #' @param lang Character. Interface language (`"en"`, `"pt"`, or `"es"`).
 #' @return A `shiny.tag` aside element.

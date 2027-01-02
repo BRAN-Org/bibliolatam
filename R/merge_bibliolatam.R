@@ -1,6 +1,4 @@
-# ==============================================================================
-# Public Merge & Intra-Source Deduplication Orchestrator
-# ==============================================================================
+# Public Merge and Intra-Source Deduplication entry points
 
 #' Internal deduplication for a single bibliographic dataset
 #'

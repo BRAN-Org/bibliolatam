@@ -13,7 +13,7 @@ bibliolatamInfoUI(lang = "en")
 A Shiny tag list (\code{shiny.tag.list}) containing the HTML documentation and governance overview for bibliolatam.
 }
 \description{
-Renders the information and documentation tab styled with the BRAN editorial design system.
+Renders the About tab with source transparency notes, release notes, and licensing.
 }
 \examples{
 if (interactive()) {

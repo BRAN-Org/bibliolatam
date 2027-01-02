@@ -1,15 +1,10 @@
-/* ==========================================================================
-   bibliolatam Design Tokens - Apple HIG Light & Dark System
-   SF Pro typography, cool porcelain light (#F5F5F7), deep graphite dark
-   (#161618 / #1C1C1E), Apple System Blue (#007AFF / #0A84FF), and vibrant
-   semantic status indicators (#34C759, #FF9500, #FF3B30).
-   ========================================================================== */
+/* Theme tokens (light and dark) */
 
 :root {
   --bl-zoom: 1;
   --dw-zoom: var(--bl-zoom);
 
-  /* Light Theme: Apple Porcelain & Pure Surface */
+  /* Light theme */
   --bl-bg-app: #f5f5f7;
   --bl-tabbar-bg: #e1e3e9;
   --bl-tab-hover: rgba(0, 0, 0, 0.065);
@@ -24,7 +19,7 @@
   --bl-border: rgba(0, 0, 0, 0.08);
   --bl-border-strong: rgba(0, 0, 0, 0.14);
 
-  /* Ink & Semantic Colors (Apple HIG Light) */
+  /* Text and status colors */
   --bl-text-1: #1d1d1f;
   --bl-text-2: #6e6e73;
   --bl-text-3: #8e8e93;
@@ -38,7 +33,7 @@
   --bl-warn: #ff9500;
   --bl-danger: #ff3b30;
 
-  /* Apple System Typography */
+  /* Typography */
   --bl-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --bl-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
   --bl-fs-xs: 0.786rem;

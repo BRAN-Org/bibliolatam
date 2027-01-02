@@ -1,6 +1,4 @@
-# ==============================================================================
-# Omnisearch Server Submodule: PRISMA-S Readiness, Thesaurus, R Script & Exports
-# ==============================================================================
+# Omnisearch Server Submodule: PRISMA-S Readiness, Thesaurus, R Script and Exports
 
 #' Omnisearch Server Submodule: PRISMA-S Readiness, Thesaurus, R Script & Exports
 #'
@@ -122,7 +120,7 @@ mod_omnisearch_exports_server <- function(ctx) {
     }
   )
 
-  # Step 4: Analytical Readiness Matrix + PRISMA-S Narrative + Export Workbench
+  # Readiness table, PRISMA-S summary, and export handlers
   shiny::observeEvent(input$omniStep4DocSwitch, {
     omni_step4_doc_tab(as.character(input$omniStep4DocSwitch))
   })

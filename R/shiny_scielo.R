@@ -652,7 +652,7 @@ scieloServer <- function(input, output, session, values = NULL) {
       }
 
       shiny::showNotification(
-        "SciELO collection loaded into Biblioshiny! Analysis menus are now unlocked.",
+        "SciELO collection loaded into Biblioshiny.",
         type = "message",
         duration = 6
       )

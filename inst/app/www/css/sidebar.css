@@ -1,8 +1,4 @@
-/* ==========================================================================
-   bibliolatam Left Search Sidebar & Shared UI Primitives
-   Clean Apple / Linear inspector geometry, elevated dark-mode thumb,
-   crisp SVG chevrons, full-width search box, and 2-column database grid.
-   ========================================================================== */
+/* Left search sidebar, mode toggle, and source grid */
 
 /* Symmetrical Two-Row Sidebar Header */
 .bl-sb-top {

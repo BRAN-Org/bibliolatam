@@ -298,7 +298,7 @@ bl_session_delete <- function(session_id) {
 #' Accepts a `bibliolatam_project` snapshot (schema v1) or a bare
 #' `bibliometrixDB` / `data.frame` exported with `saveRDS()`, normalizing the
 #' latter into a minimal `bibliolatam_project` list so `.rds` import works
-#' seamlessly across workflows.
+#' across R sessions.
 #'
 #' @param obj Arbitrary R object read from `.rds`.
 #' @return Normalized `bibliolatam_project` object, or `NULL` if invalid.
